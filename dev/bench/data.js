@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795909748971,
+  "lastUpdate": 1795909830958,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -13452,6 +13452,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.19,
             "range": "±1.19%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "38cc3ea6b04e89a880350e57617c47fcdeb66ef7",
+          "message": "chore(deps): bump js-yaml from 4.1.1 to 4.3.2 (#530)\n\nBumps [js-yaml](https://github.com/nodeca/js-yaml) from 4.1.1 to 4.3.2.\n<details>\n<summary>Changelog</summary>\n<p><em>Sourced from <a\nhref=\"https://github.com/nodeca/js-yaml/blob/4.3.2/CHANGELOG.md\">js-yaml's\nchangelog</a>.</em></p>\n<blockquote>\n<h2>4.3.2 - 2026-08-26</h2>\n<h3>Changed</h3>\n<ul>\n<li>[backport] Hard-limit merge sequence size to 100.</li>\n</ul>\n<h3>Security</h3>\n<ul>\n<li>[backport] Count empty mappings in merge sequences toward\n<code>maxTotalMergeKeys</code>\nto limit CPU usage, <a\nhref=\"https://redirect.github.com/nodeca/js-yaml/issues/797\">#797</a>.</li>\n</ul>\n<h2>4.3.1 - 2026-07-31</h2>\n<h3>Security</h3>\n<ul>\n<li>[backport] Remove quadratic complexity from <code>!!omap</code>\nduplicate key detection.</li>\n</ul>\n<h2>4.3.0 - 2026-06-27</h2>\n<h3>Added</h3>\n<ul>\n<li>[backport] Added <code>maxTotalMergeKeys</code> (10000) loader\noption to limit the total number of\nkeys processed by YAML merge (<code>&lt;&lt;</code>) across one\n<code>load()</code> / <code>loadAll()</code> call.</li>\n</ul>\n<h3>Fixed</h3>\n<ul>\n<li>Restore umd builds back to es5.</li>\n</ul>\n<h3>Removed</h3>\n<ul>\n<li>[backport] <code>maxMergeSeqLength</code> replaced with\n<code>maxTotalMergeKeys</code> for limiting YAML merge\nprocessing.</li>\n</ul>\n<h2>[4.2.0] - 2026-06-01</h2>\n<h3>Added</h3>\n<ul>\n<li>Added <code>docs/safety.md</code> with notes about processing\nuntrusted YAML.</li>\n<li>Added <code>maxDepth</code> (100) loader option. Not a problem, but\ngives a better\nexception instead of RangeError on stack overflow.</li>\n<li>Added <code>maxMergeSeqLength</code> (20) loader option. Not a\nproblem after <code>merge</code> fix,\nbut an additional restriction for safety.</li>\n<li>Added sourcemaps to <code>dist/</code> builds.</li>\n</ul>\n<h3>Changed</h3>\n<ul>\n<li>Stop resolving numbers with underscores as numeric scalars, <a\nhref=\"https://redirect.github.com/nodeca/js-yaml/issues/627\">#627</a>.</li>\n<li>Switched dev toolchains to Vite / neostandard.</li>\n<li>Updated demo.</li>\n<li>Reorganized tests.</li>\n<li><code>dist/</code> files are no longer kept in the repository.</li>\n</ul>\n<h3>Fixed</h3>\n<ul>\n<li>Fix parsing of properties on the first implicit block mapping key,\n<a\nhref=\"https://redirect.github.com/nodeca/js-yaml/issues/62\">#62</a>.</li>\n<li>Fix trailing whitespace handling when folding flow scalar lines, <a\nhref=\"https://redirect.github.com/nodeca/js-yaml/issues/307\">#307</a>.</li>\n<li>Reject top-level block scalars without content indentation, <a\nhref=\"https://redirect.github.com/nodeca/js-yaml/issues/280\">#280</a>.</li>\n<li>Ensure numbers survive round-trip, <a\nhref=\"https://redirect.github.com/nodeca/js-yaml/issues/737\">#737</a>.</li>\n<li>Fix test coverage for issue <a\nhref=\"https://redirect.github.com/nodeca/js-yaml/issues/221\">#221</a>.</li>\n<li>Fix flow scalar trailing whitespace folding, <a\nhref=\"https://redirect.github.com/nodeca/js-yaml/issues/307\">#307</a>.</li>\n</ul>\n<!-- raw HTML omitted -->\n</blockquote>\n<p>... (truncated)</p>\n</details>\n<details>\n<summary>Commits</summary>\n<ul>\n<li><a\nhref=\"https://github.com/nodeca/js-yaml/commit/79ca68d90f333fbe6d9e42827527e62636200191\"><code>79ca68d</code></a>\n4.3.2 released</li>\n<li><a\nhref=\"https://github.com/nodeca/js-yaml/commit/d90b6612a5a84385bdcb556c44578eac76dc0f6b\"><code>d90b661</code></a>\nBackport merge limits from v5.4.1</li>\n<li><a\nhref=\"https://github.com/nodeca/js-yaml/commit/86e91b815b8794c3c73a179c1770871e37ec2df8\"><code>86e91b8</code></a>\n4.3.1 released</li>\n<li><a\nhref=\"https://github.com/nodeca/js-yaml/commit/c3cc4b0bb9ddb9af2dd9b61e0d56f5ce7983cd4a\"><code>c3cc4b0</code></a>\nBackport quadratic complexity fix for !!omap</li>\n<li><a\nhref=\"https://github.com/nodeca/js-yaml/commit/33d05b5d29a8c21360f620f7e1c1706e24522eda\"><code>33d05b5</code></a>\n4.3.0 released</li>\n<li><a\nhref=\"https://github.com/nodeca/js-yaml/commit/663bfab6db2b4a146a9366fd685f069345be4ddb\"><code>663bfab</code></a>\nDrop demo publish, to not override new v5 one.</li>\n<li><a\nhref=\"https://github.com/nodeca/js-yaml/commit/1cb8c7b94bf75e15116869c1c0482dcb22785986\"><code>1cb8c7b</code></a>\nAdd v4-legacy tag for publish</li>\n<li><a\nhref=\"https://github.com/nodeca/js-yaml/commit/02f27afad532763263cd2b6be35c24ee8e1f6157\"><code>02f27af</code></a>\nRestore umd builds back to es5</li>\n<li><a\nhref=\"https://github.com/nodeca/js-yaml/commit/8be84edaf15e7c394fa3b813179d1bcc280e87fb\"><code>8be84ed</code></a>\nFix es5 compatibility</li>\n<li><a\nhref=\"https://github.com/nodeca/js-yaml/commit/59423c6f8cdc78742ac00e25a4dd39ef16b702e4\"><code>59423c6</code></a>\nReplace <code>maxMergeSeqLength</code> option with\n<code>maxTotalMergeKeys</code> (more robust). Ba...</li>\n<li>Additional commits viewable in <a\nhref=\"https://github.com/nodeca/js-yaml/compare/4.1.1...4.3.2\">compare\nview</a></li>\n</ul>\n</details>\n<br />\n\n\n[![Dependabot compatibility\nscore](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=js-yaml&package-manager=npm_and_yarn&previous-version=4.1.1&new-version=4.3.2)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)\n\nDependabot will resolve any conflicts with this PR as long as you don't\nalter it yourself. You can also trigger a rebase manually by commenting\n`@dependabot rebase`.\n\n[//]: # (dependabot-automerge-start)\n[//]: # (dependabot-automerge-end)\n\n---\n\n<details>\n<summary>Dependabot commands and options</summary>\n<br />\n\nYou can trigger Dependabot actions by commenting on this PR:\n- `@dependabot rebase` will rebase this PR\n- `@dependabot recreate` will recreate this PR, overwriting any edits\nthat have been made to it\n- `@dependabot show <dependency name> ignore conditions` will show all\nof the ignore conditions of the specified dependency\n- `@dependabot ignore this major version` will close this PR and stop\nDependabot creating any more for this major version (unless you reopen\nthe PR or upgrade to it yourself)\n- `@dependabot ignore this minor version` will close this PR and stop\nDependabot creating any more for this minor version (unless you reopen\nthe PR or upgrade to it yourself)\n- `@dependabot ignore this dependency` will close this PR and stop\nDependabot creating any more for this dependency (unless you reopen the\nPR or upgrade to it yourself)\nYou can disable automated security fix PRs for this repo from the\n[Security Alerts page](https://github.com/honkit/honkit/network/alerts).\n\n</details>\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-11-28T23:48:03Z",
+          "tree_id": "1aee172dcc796216407f8ea6e2f98554ff2979f1",
+          "url": "https://github.com/honkit/honkit/commit/38cc3ea6b04e89a880350e57617c47fcdeb66ef7"
+        },
+        "date": 1795909829781,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.18,
+            "range": "±2.11%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
