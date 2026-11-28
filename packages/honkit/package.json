@@ -20,7 +20,6 @@
   "license": "Apache-2.0",
   "author": "azu <azuciao@gmail.com>",
   "main": "lib/index.js",
-  "browser": "./lib/browser.js",
   "bin": {
     "honkit": "./bin/honkit.js"
   },
