@@ -1,7 +1,7 @@
 {
   "name": "@honkit/honkit-plugin-highlight",
   "description": "Default code highlighter for HonKit",
-  "version": "6.2.2",
+  "version": "7.0.3",
   "homepage": "https://github.com/honkit/honkit",
   "repository": {
     "type": "git",
@@ -23,7 +23,7 @@
     "less": "^3.13.1"
   },
   "scripts": {
-    "build": "npm run build:less --scripts-prepend-node-path && npm run build:css --scripts-prepend-node-path",
+    "build": "npm run build:less && npm run build:css",
     "build:less": "node ./scripts/build-less.js",
     "build:css": "lessc ./less/website.less ./css/website.css && lessc ./less/ebook.less ./css/ebook.css",
     "prepublish": "npm run build"

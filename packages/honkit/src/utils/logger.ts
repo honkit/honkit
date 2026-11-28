@@ -1,6 +1,5 @@
 import is from "is";
-import util from "util";
-import color from "bash-color";
+import util, { styleText } from "util";
 import Immutable from "immutable";
 
 const LEVELS = Immutable.Map({
@@ -12,10 +11,10 @@ const LEVELS = Immutable.Map({
 });
 
 const COLORS = Immutable.Map({
-    DEBUG: color.purple,
-    INFO: color.cyan,
-    WARN: color.yellow,
-    ERROR: color.red
+    DEBUG: (str: string) => styleText("magenta", str),
+    INFO: (str: string) => styleText("cyan", str),
+    WARN: (str: string) => styleText("yellow", str),
+    ERROR: (str: string) => styleText("red", str)
 });
 
 function Logger(write, logLevel) {
@@ -137,9 +136,9 @@ Logger.prototype.ok = function (level) {
     const args = Array.prototype.slice.apply(arguments, [1]);
     const msg = this.format.apply(this, args);
     if (arguments.length > 1) {
-        this.logLn(level, color.green(">> ") + msg.trim().replace(/\n/g, color.green("\n>> ")));
+        this.logLn(level, styleText("green", ">> ") + msg.trim().replace(/\n/g, styleText("green", "\n>> ")));
     } else {
-        this.log(level, color.green("OK"), "\n");
+        this.log(level, styleText("green", "OK"), "\n");
     }
 };
 
@@ -147,7 +146,7 @@ Logger.prototype.ok = function (level) {
  Log a "FAIL"
  */
 Logger.prototype.fail = function (level) {
-    return this.log(level, `${color.red("ERROR")}\n`);
+    return this.log(level, `${styleText("red", "ERROR")}\n`);
 };
 
 /**

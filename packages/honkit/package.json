@@ -1,6 +1,6 @@
 {
   "name": "honkit",
-  "version": "6.2.2",
+  "version": "7.0.3",
   "description": "HonKit is building beautiful books using Markdown.",
   "keywords": [
     "git",
@@ -20,7 +20,6 @@
   "license": "Apache-2.0",
   "author": "azu <azuciao@gmail.com>",
   "main": "lib/index.js",
-  "browser": "./lib/browser.js",
   "bin": {
     "honkit": "./bin/honkit.js"
   },
@@ -41,10 +40,10 @@
     "@honkit/asciidoc": "workspace:*",
     "@honkit/honkit-plugin-fontsettings": "workspace:*",
     "@honkit/honkit-plugin-highlight": "workspace:*",
+    "@honkit/honkit-plugin-lunr": "workspace:*",
     "@honkit/honkit-plugin-theme-default": "workspace:*",
     "@honkit/html": "workspace:*",
     "@honkit/markdown-legacy": "workspace:*",
-    "bash-color": "^0.0.4",
     "cheerio": "^1.0.0",
     "chokidar": "^3.6.0",
     "commander": "^5.1.0",
@@ -62,7 +61,6 @@
     "flat-cache": "^4.0.1",
     "front-matter": "^2.3.0",
     "gitbook-plugin-livereload": "^0.0.1",
-    "gitbook-plugin-lunr": "^1.2.0",
     "gitbook-plugin-search": "^2.2.1",
     "github-slugid": "^1.0.1",
     "i18n-t": "^1.0.1",

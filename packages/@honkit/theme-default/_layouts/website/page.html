@@ -16,62 +16,29 @@
 
 {% block javascript %}
     <noscript>
-        <style>
-            .honkit-cloak {
-                display: block !important;
-            }
-        </style>
+        <link rel="stylesheet" href="{{ "noscript.css"|resolveAsset }}">
     </noscript>
-    <script>
-        // Restore sidebar state as critical path for prevent layout shift
-        function __init__getSidebarState(defaultValue){
-            var baseKey = "";
-            var key = baseKey + ":sidebar";
-            try {
-                var value = localStorage[key];
-                if (value === undefined) {
-                    return defaultValue;
-                }
-                var parsed = JSON.parse(value);
-                return parsed == null ? defaultValue : parsed;
-            } catch (e) {
-                return defaultValue;
-            }
-        }
-        function __init__restoreLastSidebarState() {
-            var isMobile = window.matchMedia("(max-width: 600px)").matches;
-            if (isMobile) {
-                // Init last state if not mobile
-                return;
-            }
-            var sidebarState = __init__getSidebarState(true);
-            var book = document.querySelector(".book");
-            // Show sidebar if it enabled
-            if (sidebarState && book) {
-                book.classList.add("without-animation", "with-summary");
-            }
-        }
-
-        try {
-            __init__restoreLastSidebarState();
-        } finally {
-            var book = document.querySelector(".book");
-            book.classList.remove("honkit-cloak");
-        }
-    </script>
-    <script src="{{ "gitbook.js"|resolveAsset }}"></script>
-    <script src="{{ "theme.js"|resolveAsset }}"></script>
+    {### boot.js restores the sidebar state before the page is shown (no layout shift), and queues
+         `gitbook.push()`, `require()` and `$(fn)` calls until the deferred scripts run.
+         Every script is an external file, so that the page works with a Content-Security-Policy without 'unsafe-inline'
+         https://github.com/honkit/honkit/issues/487 ###}
+    <script src="{{ "boot.js"|resolveAsset }}"></script>
+    {### `defer` scripts do not block rendering. They run in this order before DOMContentLoaded ###}
+    <script src="{{ "gitbook.js"|resolveAsset }}" defer></script>
+    <script src="{{ "theme.js"|resolveAsset }}" defer></script>
     {% for resource in plugins.resources.js %}
         {% if resource.url %}
-        <script src="{{ resource.url }}"></script>
+        <script src="{{ resource.url }}" defer></script>
         {% else %}
-        <script src="{{ resource.path|resolveAsset }}"></script>
+        <script src="{{ resource.path|resolveAsset }}" defer></script>
         {% endif %}
     {% endfor %}
 {% endblock %}
 
 {% block body %}
-<div class="book honkit-cloak">
+{###- The classes of the font settings for the config of honkit-plugin-fontsettings (it has no config when the plugin is disabled). boot.js replaces them with the reader's saved choice -###}
+{%- set fontsettings = config.pluginsConfig.fontsettings %}
+<div class="book honkit-cloak{% if fontsettings %} font-size-{{ fontsettings.size or 2 }} font-family-{{ {"serif": 0, "sans": 1}[fontsettings.family] or 0 }}{% set fontTheme = {"white": 0, "sepia": 1, "night": 2}[fontsettings.theme] or 0 %}{% if fontTheme %} color-theme-{{ fontTheme }}{% endif %}{% endif %}">
     <div class="book-summary">
         {% block book_sidebar %}
             {% block search_input %}{% endblock %}
@@ -118,11 +85,7 @@
         {% endblock %}
     </div>
 
-    <script>
-        var gitbook = gitbook || [];
-        gitbook.push(function() {
-            gitbook.page.hasChanged({{ template.getJSContext()|dump|safe }});
-        });
-    </script>
+    {### The page context is read by gitbook.js. A JSON data block is not blocked by a Content-Security-Policy ###}
+    <script type="application/json" id="honkit-page-context">{{ template.getJSContext()|dump|replace("<", "\\u003c")|safe }}</script>
 </div>
 {% endblock %}

@@ -1,10 +1,11 @@
-var dropdown = require("./dropdown");
-var keyboard = require("./keyboard");
-var navigation = require("./navigation");
-var sidebar = require("./sidebar");
-var toolbar = require("./toolbar");
+const dropdown = require("./dropdown");
+const fontsettings = require("./fontsettings");
+const keyboard = require("./keyboard");
+const navigation = require("./navigation");
+const sidebar = require("./sidebar");
+const toolbar = require("./toolbar");
 
-var gitbook = window.gitbook;
+const gitbook = window.gitbook;
 
 function init() {
     // Init sidebar
@@ -26,11 +27,14 @@ function init() {
         onClick: function (e) {
             e.preventDefault();
             sidebar.toggle();
-        },
+        }
     });
 }
 
 gitbook.events.on("start", init);
+
+// Font settings (enabled by honkit-plugin-fontsettings). Its button is added after the sidebar button
+fontsettings.init();
 
 gitbook.keyboard = keyboard;
 gitbook.navigation = navigation;

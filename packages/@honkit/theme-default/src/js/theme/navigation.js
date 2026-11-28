@@ -1,30 +1,85 @@
-var $ = require("jquery");
-var url = require("url");
+const dom = require("./dom");
+const loading = require("./loading");
+const platform = require("./platform");
 
-var loading = require("./loading");
-var platform = require("./platform");
+const gitbook = window.gitbook;
 
-var gitbook = window.gitbook;
-
-var usePushState = typeof history.pushState !== "undefined";
+const usePushState = typeof history.pushState !== "undefined";
 
 /*
     Get current scroller element
 */
 function getScroller() {
     if (platform.isSmallScreen()) {
-        return $(".book-body");
+        return document.querySelector(".book-body");
     } else {
-        return $(".body-inner");
+        return document.querySelector(".body-inner");
     }
+}
+
+/*
+    Return the element targeted by a hash ("#id") inside the scroller
+*/
+function findHashTarget(hash) {
+    const scroller = getScroller();
+    if (!scroller || !hash || hash.charAt(0) !== "#" || hash.length < 2) {
+        return null;
+    }
+    let id = hash.slice(1);
+    try {
+        id = decodeURIComponent(id);
+    } catch {
+        // Malformed escape sequence: use the hash as is
+    }
+    const element = document.getElementById(id);
+    return element && scroller.contains(element) ? element : null;
+}
+
+/*
+    Return wether the element exists on the page
+ */
+function pageHasElement(hash) {
+    return Boolean(findHashTarget(hash));
+}
+
+/*
+    Scroll the scroller with the same easing as jQuery's "swing"
+*/
+let scrollAnimation = null;
+function animateScrollTop(scroller, dest, duration, done) {
+    if (scrollAnimation) {
+        cancelAnimationFrame(scrollAnimation);
+        scrollAnimation = null;
+    }
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = scroller.scrollTop;
+    if (reduceMotion || duration <= 0 || start === dest) {
+        scroller.scrollTop = dest;
+        done();
+        return;
+    }
+    let startTime = null;
+    function step(time) {
+        if (startTime === null) startTime = time;
+        const progress = Math.min(1, (time - startTime) / duration);
+        const eased = 0.5 - Math.cos(progress * Math.PI) / 2;
+        scroller.scrollTop = start + (dest - start) * eased;
+        if (progress < 1) {
+            scrollAnimation = requestAnimationFrame(step);
+        } else {
+            scrollAnimation = null;
+            done();
+        }
+    }
+    scrollAnimation = requestAnimationFrame(step);
 }
 
 /*
     Scroll to a specific hash tag in the content
 */
 function scrollToHash(hash) {
-    var $scroller = getScroller(),
-        dest = 0;
+    const scroller = getScroller();
+    let dest = 0;
 
     // Don't try to scroll if element doesn't exist
     if (!pageHasElement(hash)) {
@@ -36,131 +91,86 @@ function scrollToHash(hash) {
     }
 
     // Unbind scroll detection
-    $scroller.unbind("scroll");
-    $scroller.animate(
-        {
-            scrollTop: dest,
-        },
-        800,
-        "swing",
-        function () {
-            // Reset scroll binding when finished
-            $scroller.scroll(handleScrolling);
-        }
-    );
+    unbindScrolling();
+    animateScrollTop(scroller, dest, 800, function () {
+        // Reset scroll binding when finished
+        bindScrolling(getScroller());
+    });
 
     // Directly set chapter as active
     setChapterActive(null, hash);
 }
 
 /*
-    Return wether the element exists on the page
+    Return the top position of an element, relative to the content (.page-inner)
  */
-function pageHasElement(id) {
-    var $scroller = getScroller(),
-        $el = $scroller.find(id);
-
-    return !!$el.length;
-}
-
-/*
-    Utility functions
-*/
-
-// Checks if a jQuery element is empty
-function isEmpty(element) {
-    return element.length === 0;
-}
-
-// Any returns true if the predicate is true on any of the elements in the list
-function any(arr, predicate) {
-    return arr.length > 0 && arr.filter(predicate).length > 0;
-}
-
-/*
-    Return the top position of an element
- */
-function getElementTopPosition(id) {
-    // Get actual position of element if nested
-    var $scroller = getScroller(),
-        $container = $scroller.find(".page-inner"),
-        $el = $scroller.find(id),
-        $parent = $el.offsetParent(),
-        dest = 0;
+function getElementTopPosition(hash) {
+    const scroller = getScroller();
+    const container = scroller ? scroller.querySelector(".page-inner") : null;
+    const element = findHashTarget(hash);
 
     // Exit early if we can't find any of those elements
-    if (any([$scroller, $container, $el, $parent], isEmpty)) {
+    if (!scroller || !container || !element) {
         return 0;
     }
 
-    dest = $el.position().top;
+    const containerStyle = window.getComputedStyle(container);
+    const elementStyle = window.getComputedStyle(element);
+    const dest =
+        element.getBoundingClientRect().top -
+        (parseFloat(elementStyle.marginTop) || 0) -
+        (container.getBoundingClientRect().top + (parseFloat(containerStyle.borderTopWidth) || 0));
 
-    // Note: this could be a while loop, but to avoid any chances of infinite loops
-    // we'll limit the max iterations to 10
-    var MAX_ITERATIONS = 10;
-    for (var i = 0; i < MAX_ITERATIONS; i++) {
-        // Stop when we find the element's ancestor just below $container
-        // or if we hit the top of the dom (parent's parent is itself)
-        if ($parent.is($container) || $parent.is($parent.offsetParent())) {
-            break;
-        }
-
-        // Go up the DOM tree, to the next parent
-        $el = $parent;
-        dest += $el.position().top;
-        $parent = $el.offsetParent();
-    }
-
-    // Return rounded value since
-    // jQuery scrollTop() returns an integer
+    // Return rounded value since scrollTop is compared with integers
     return Math.floor(dest);
 }
 
 /*
     Handle updating summary at scrolling
 */
-var $chapters, $activeChapter;
+let chapters = [],
+    activeChapter = null;
 
 // Set a chapter as active in summary and update state
-function setChapterActive($chapter, hash) {
+function setChapterActive(chapter, hash) {
     // No chapter and no hash means first chapter
-    if (!$chapter && !hash) {
-        $chapter = $chapters.first();
+    if (!chapter && !hash) {
+        chapter = chapters[0] || null;
     }
 
     // If hash is provided, set as active chapter
     if (hash) {
         // Multiple chapters for this file
-        if ($chapters.length > 1) {
-            $chapter = $chapters
-                .filter(function () {
-                    var titleId = getChapterHash($(this));
-                    return titleId == hash;
-                })
-                .first();
+        if (chapters.length > 1) {
+            chapter =
+                chapters.filter(function (item) {
+                    return getChapterHash(item) == hash;
+                })[0] || null;
         }
         // Only one chapter, no need to search
         else {
-            $chapter = $chapters.first();
+            chapter = chapters[0] || null;
         }
     }
 
     // Don't update current chapter
-    if ($chapter.is($activeChapter)) {
+    if (!chapter || chapter === activeChapter) {
         return;
     }
 
     // Update current active chapter
-    $activeChapter = $chapter;
+    activeChapter = chapter;
 
     // Add class to selected chapter
-    $chapters.removeClass("active");
-    $chapter.addClass("active");
+    chapters.forEach(function (item) {
+        item.classList.remove("active");
+    });
+    chapter.classList.add("active");
 
     // Update history state if needed
-    hash = getChapterHash($chapter);
+    hash = getChapterHash(chapter);
 
-    var oldUri = window.location.pathname + window.location.hash,
+    const oldUri = window.location.pathname + window.location.hash,
         uri = window.location.pathname + hash;
 
     if (uri != oldUri) {
@@ -168,11 +178,19 @@ function setChapterActive($chapter, hash) {
     }
 }
 
+// Return the link that is a direct child of a chapter
+function getChapterLink(chapter) {
+    for (let i = 0; i < chapter.children.length; i++) {
+        if (chapter.children[i].tagName === "A") return chapter.children[i];
+    }
+    return null;
+}
+
 // Return the hash of link for a chapter
-function getChapterHash($chapter) {
-    var $link = $chapter.children("a"),
-        href = $link.attr("href"),
-        hash = href ? href.split("#")[1] : null;
+function getChapterHash(chapter) {
+    const link = getChapterLink(chapter);
+    const href = link ? link.getAttribute("href") : null;
+    let hash = href ? href.split("#")[1] : null;
 
     if (hash) hash = "#" + hash;
     return hash || "";
@@ -180,63 +198,162 @@ function getChapterHash($chapter) {
 
 // Handle user scrolling
 function handleScrolling() {
+    if (chapters.length === 0) {
+        return;
+    }
+
     // Get current page scroll
-    var $scroller = getScroller(),
-        scrollTop = $scroller.scrollTop(),
-        scrollHeight = $scroller.prop("scrollHeight"),
-        clientHeight = $scroller.prop("clientHeight"),
-        nbChapters = $chapters.length,
-        $chapter = null;
+    const scroller = getScroller();
+    const scrollTop = scroller.scrollTop;
+    const scrollHeight = scroller.scrollHeight;
+    const clientHeight = scroller.clientHeight;
+    const nbChapters = chapters.length;
+    let chapter = null;
 
     // Find each title position in reverse order
-    $($chapters.get().reverse()).each(function (index) {
-        var titleId = getChapterHash($(this)),
-            titleTop;
+    chapters
+        .slice()
+        .reverse()
+        .forEach(function (item, index) {
+            const titleId = getChapterHash(item);
+            let titleTop;
 
-        if (!!titleId && !$chapter) {
-            titleTop = getElementTopPosition(titleId);
+            if (!!titleId && !chapter) {
+                titleTop = getElementTopPosition(titleId);
 
-            // Set current chapter as active if scroller passed it
-            if (scrollTop >= titleTop) {
-                $chapter = $(this);
+                // Set current chapter as active if scroller passed it
+                if (scrollTop >= titleTop) {
+                    chapter = item;
+                }
             }
-        }
-        // If no active chapter when reaching first chapter, set it as active
-        if (index == nbChapters - 1 && !$chapter) {
-            $chapter = $(this);
-        }
-    });
+            // If no active chapter when reaching first chapter, set it as active
+            if (index == nbChapters - 1 && !chapter) {
+                chapter = item;
+            }
+        });
 
     // ScrollTop is at 0, set first chapter anyway
-    if (!$chapter && !scrollTop) {
-        $chapter = $chapters.first();
+    if (!chapter && !scrollTop) {
+        chapter = chapters[0];
     }
 
     // Set last chapter as active if scrolled to bottom of page
-    if (!!scrollTop && scrollHeight - scrollTop == clientHeight) {
-        $chapter = $chapters.last();
+    if (!!scrollTop && Math.abs(scrollHeight - scrollTop - clientHeight) < 1) {
+        chapter = chapters[chapters.length - 1];
     }
 
-    setChapterActive($chapter);
+    setChapterActive(chapter);
+}
+
+let boundScroller = null;
+function unbindScrolling() {
+    if (boundScroller) {
+        boundScroller.removeEventListener("scroll", handleScrolling);
+        boundScroller = null;
+    }
+}
+function bindScrolling(scroller) {
+    unbindScrolling();
+    if (scroller) {
+        scroller.addEventListener("scroll", handleScrolling);
+        boundScroller = scroller;
+    }
+}
+
+/*
+    Run the scripts of inserted content in document order, like jQuery's DOM insertion did.
+    An external script is loaded before the scripts after it run,
+    so an inline script can use what a preceding external script defines.
+    The page content has the page context as a JSON data block (or, in older layouts,
+    an inline script that calls `gitbook.page.hasChanged()`).
+*/
+function runScripts(container) {
+    const scripts = Array.prototype.slice.call(container.querySelectorAll("script"));
+    return scripts.reduce(function (previous, oldScript) {
+        return previous.then(function () {
+            return runScript(oldScript);
+        });
+    }, Promise.resolve());
+}
+
+function runScript(oldScript) {
+    // The page context of the new page (see _layouts/website/page.html)
+    if (oldScript.id === "honkit-page-context") {
+        gitbook.page.hasChanged(JSON.parse(oldScript.textContent));
+        return;
+    }
+    const type = oldScript.getAttribute("type");
+    if (type && !/^(text|application)\/(javascript|ecmascript)$|^module$/i.test(type)) {
+        return;
+    }
+    // Browsers that support modules skip `nomodule` scripts without firing load or error
+    if (oldScript.hasAttribute("nomodule") && "noModule" in HTMLScriptElement.prototype) {
+        return;
+    }
+    const newScript = document.createElement("script");
+    Array.prototype.forEach.call(oldScript.attributes, function (attribute) {
+        newScript.setAttribute(attribute.name, attribute.value);
+    });
+    if (!oldScript.src) {
+        // An inline script runs when it is inserted
+        newScript.textContent = oldScript.textContent;
+        oldScript.parentNode.replaceChild(newScript, oldScript);
+        return;
+    }
+    return new Promise(function (resolve) {
+        newScript.async = false;
+        // Continue with the next scripts even if this one fails to load
+        newScript.addEventListener("load", resolve);
+        newScript.addEventListener("error", resolve);
+        oldScript.parentNode.replaceChild(newScript, oldScript);
+    });
 }
 
 /*
     Handle a change of url withotu refresh the whole page
 */
-var prevUri = location.href;
+let prevUri = location.href;
 
-function handleNavigation(relativeUrl, push) {
-    var prevUriParsed = url.parse(prevUri);
+/*
+    Remember the scroll position of the current history entry,
+    so that going back to it restores the position
+    https://github.com/honkit/honkit/issues/339
+*/
+function saveScrollPosition() {
+    const scroller = getScroller();
+    if (!scroller) return;
+    const state = history.state && typeof history.state === "object" ? history.state : {};
+    const newState = {};
+    Object.keys(state).forEach(function (key) {
+        newState[key] = state[key];
+    });
+    newState.path = state.path || location.href;
+    newState.scrollTop = scroller.scrollTop;
+    history.replaceState(newState, "");
+}
 
-    var uri = url.resolve(window.location.pathname, relativeUrl);
-    var uriParsed = url.parse(uri);
-    var hash = uriParsed.hash;
+function isSearchOpen() {
+    // The search plugin shows its results in place of the page content
+    return document.body.classList.contains("with-search");
+}
+
+function restoreScrollTop(scrollTop) {
+    const scroller = getScroller();
+    if (scroller) scroller.scrollTop = scrollTop;
+}
+
+function handleNavigation(relativeUrl, push, scrollTop) {
+    const prevUriParsed = new URL(prevUri, location.href);
+    const uriParsed = new URL(relativeUrl, location.href);
+    const uri = uriParsed.pathname + uriParsed.search + uriParsed.hash;
+    const hash = uriParsed.hash;
 
     // Is it the same url (just hash changed?)
-    var pathHasChanged = uriParsed.pathname !== prevUriParsed.pathname;
+    const pathHasChanged = uriParsed.pathname !== prevUriParsed.pathname;
 
-    // Is it an absolute url
-    var isAbsolute = Boolean(uriParsed.hostname);
+    // Is it an absolute url (with a scheme or "//")? Load it normally, even on the same origin,
+    // because it can be another book that needs its own scripts and styles.
+    const isAbsolute = /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(relativeUrl) || uriParsed.origin !== location.origin;
 
     if (!usePushState || isAbsolute) {
         // Refresh the page to the new URL if pushState not supported
@@ -244,178 +361,172 @@ function handleNavigation(relativeUrl, push) {
         return;
     }
 
-    // Don't fetch same page
-    if (!pathHasChanged) {
+    const hasScrollTop = typeof scrollTop === "number";
+
+    if (push) {
+        saveScrollPosition();
+    }
+
+    // Don't fetch same page, except when a link to the page itself is clicked or the search results are shown:
+    // the page content is loaded again to show it
+    // https://github.com/honkit/honkit/issues/488
+    if (!pathHasChanged && (hash || !push) && !isSearchOpen()) {
         if (push) history.pushState({ path: uri }, null, uri);
+        if (hasScrollTop) {
+            return restoreScrollTop(scrollTop);
+        }
         return scrollToHash(hash);
     }
 
     prevUri = uri;
 
-    var promise = $.Deferred(function (deferred) {
-        $.ajax({
-            type: "GET",
-            url: uri,
-            cache: true,
-            headers: {
-                "Access-Control-Expose-Headers": "X-Current-Location",
-            },
-            success: function (html, status, xhr) {
-                // For GitBook.com, we handle redirection signaled by the server
-                var responseURL = xhr.getResponseHeader("X-Current-Location") || uri;
+    const promise = fetch(uriParsed.pathname + uriParsed.search, {
+        // Revalidate so that using the back button shows the latest page
+        cache: "no-cache",
+        credentials: "same-origin"
+    })
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error("Failed to load " + uri + ": " + response.status);
+            }
+            // For GitBook.com, we handle redirection signaled by the server
+            const responseURL = response.headers.get("X-Current-Location") || uri;
+            return response.text().then(function (html) {
+                return { html: html, responseURL: responseURL };
+            });
+        })
+        .then(function (result) {
+            const newDocument = new DOMParser().parseFromString(result.html, "text/html");
+            const pageBody = newDocument.querySelector(".book");
 
-                // Replace html content
-                // Replace first <html><head><body> at once https://github.com/honkit/honkit/issues/265
-                html = html.replace(/<(\/?)(html)([^>]*)>/i, function (a, b, c, d) {
-                    return "<" + b + "div" + (b ? "" : ' data-element="' + c + '"') + d + ">";
-                }).replace(/<(\/?)(head)([^>]*)>/i, function (a, b, c, d) {
-                    return "<" + b + "div" + (b ? "" : ' data-element="' + c + '"') + d + ">";
-                }).replace(/<(\/?)(body)([^>]*)>/i, function (a, b, c, d) {
-                    return "<" + b + "div" + (b ? "" : ' data-element="' + c + '"') + d + ">";
-                });
+            // We only use history.pushState for pages generated with HonKit
+            if (!pageBody) {
+                throw new Error("Invalid gitbook page, redirecting...");
+            }
 
-                var $page = $(html),
-                    $pageBody = $page.find(".book"),
-                    $pageHead;
+            // Push url to history
+            if (push) {
+                history.pushState(
+                    {
+                        path: result.responseURL
+                    },
+                    null,
+                    result.responseURL
+                );
+            }
 
-                // We only use history.pushState for pages generated with HonKit
-                if ($pageBody.length === 0) {
-                    var err = new Error("Invalid gitbook page, redirecting...");
-                    return deferred.reject(err);
-                }
+            // Merge heads
+            // !! Warning !!: we only update necessary portions to avoid strange behavior (page flickering etc ...)
 
-                // Push url to history
-                if (push) {
-                    history.pushState(
-                        {
-                            path: responseURL,
-                        },
-                        null,
-                        responseURL
-                    );
-                }
+            // Update title
+            document.title = newDocument.title;
 
-                // Force reparsing HTML to prevent wrong URLs in Safari
-                $page = $(html);
-                $pageHead = $page.find("[data-element=head]");
-                $pageBody = $page.find(".book");
+            // Update next & prev <link> tags
+            document.head.querySelectorAll("link[rel=prev], link[rel=next]").forEach(function (link) {
+                link.remove();
+            });
+            newDocument.head.querySelectorAll("link[rel=prev], link[rel=next]").forEach(function (link) {
+                document.head.appendChild(document.importNode(link, true));
+            });
 
-                // Merge heads
-                // !! Warning !!: we only update necessary portions to avoid strange behavior (page flickering etc ...)
+            // Merge body
+            const currentBook = document.querySelector(".book");
+            const bodyClass = currentBook.getAttribute("class");
+            const currentSummary = document.querySelector(".book-summary");
+            const scrollPosition = currentSummary ? currentSummary.scrollTop : 0;
 
-                // Update title
-                document.title = $pageHead.find("title").text();
+            const newBook = document.importNode(pageBody, true);
+            newBook.classList.toggle("with-summary", currentBook.classList.contains("with-summary"));
 
-                // Reference to $('head');
-                var $head = $("head");
-
-                // Update next & prev <link> tags
-                // Remove old
-                $head.find("link[rel=prev]").remove();
-                $head.find("link[rel=next]").remove();
-
-                // Add new next * prev <link> tags
-                $head.append($pageHead.find("link[rel=prev]"));
-                $head.append($pageHead.find("link[rel=next]"));
-
-                // Merge body
-                var bodyClass = $(".book").attr("class");
-                var scrollPosition = $(".book-summary").scrollTop();
-
-                $pageBody.toggleClass("with-summary", $(".book").hasClass("with-summary"));
-
-                $(".book").replaceWith($pageBody);
-                $(".book").attr("class", bodyClass);
-                $(".book-summary").scrollTop(scrollPosition);
+            currentBook.parentNode.replaceChild(newBook, currentBook);
+            return runScripts(newBook).then(function () {
+                newBook.setAttribute("class", bodyClass);
+                const newSummary = document.querySelector(".book-summary");
+                if (newSummary) newSummary.scrollTop = scrollPosition;
 
                 // Update state
-                gitbook.state.$book = $(".book");
-                preparePage(!hash);
+                gitbook.state.$book = dom.toJQuery(newBook);
+                preparePage(!hash && !hasScrollTop, true);
 
-                // Scroll to hashtag position
-                if (hash) {
+                if (hasScrollTop) {
+                    // Back/forward: restore the scroll position of the history entry
+                    restoreScrollTop(scrollTop);
+                } else if (hash) {
+                    // Scroll to hashtag position
                     scrollToHash(hash);
                 }
-
-                deferred.resolve();
-            },
+            });
         });
-    }).promise();
 
     return loading.show(
-        promise.fail(function (e) {
+        promise.catch(function (e) {
             console.log(e);
-            // location.href = relativeUrl;
+            // Fall back to a normal page load
+            location.href = uriParsed.href;
         })
     );
 }
 
-function updateNavigationPosition() {
-    var bodyInnerWidth, pageWrapperWidth;
-
-    bodyInnerWidth = parseInt($(".body-inner").css("width"), 10);
-    pageWrapperWidth = parseInt($(".page-wrapper").css("width"), 10);
-    $(".navigation-next").css("margin-right", bodyInnerWidth - pageWrapperWidth + "px");
-
-    // Reset scroll to get current scroller
-    var $scroller = getScroller();
-    // Unbind existing scroll event
-    $scroller.unbind("scroll");
-    $scroller.scroll(handleScrolling);
+function getWidth(element) {
+    return element ? parseInt(window.getComputedStyle(element).width, 10) || 0 : 0;
 }
 
-function preparePage(resetScroll) {
-    var $bookBody = $(".book-body");
-    var $bookInner = $bookBody.find(".body-inner");
-    var $pageWrapper = $bookInner.find(".page-wrapper");
+function updateNavigationPosition() {
+    const bodyInnerWidth = getWidth(document.querySelector(".body-inner")),
+        pageWrapperWidth = getWidth(document.querySelector(".page-wrapper"));
+    const next = document.querySelector(".navigation-next");
+    if (next) {
+        next.style.marginRight = bodyInnerWidth - pageWrapperWidth + "px";
+    }
+
+    // Reset scroll to get current scroller
+    bindScrolling(getScroller());
+}
+
+function preparePage(resetScroll, focusContent) {
+    const pageWrapper = document.querySelector(".book-body .body-inner .page-wrapper");
 
     // Update navigation position
     updateNavigationPosition();
 
-    // Focus on content
-    if ($pageWrapper && $pageWrapper[0]) {
+    // Focus on content after moving to another page, so that keyboard and screen reader users start from it.
+    // The initial page load does not move the focus: it would take the focus from an embedding page
+    // https://github.com/honkit/honkit/issues/367
+    if (focusContent && pageWrapper) {
         // use Native focus
         // https://developer.mozilla.org/en-US/docs/Web/API/HTMLOrForeignElement/focus
-        $pageWrapper[0].focus({ preventScroll: true });
+        pageWrapper.focus({ preventScroll: true });
     }
 
     // Get scroller
-    var $scroller = getScroller();
+    const scroller = getScroller();
 
     // Reset scroll
-    if (resetScroll) {
-        $scroller.scrollTop(0);
+    if (resetScroll && scroller) {
+        scroller.scrollTop = 0;
     }
 
     // Get current page summary chapters
-    $chapters = $(".book-summary .summary .chapter").filter(function () {
-        var $link = $(this).children("a"),
-            href = null;
+    chapters = Array.prototype.filter.call(
+        document.querySelectorAll(".book-summary .summary .chapter"),
+        function (chapter) {
+            const link = getChapterLink(chapter);
 
-        // Chapter doesn't have a link
-        if (!$link.length) {
-            return false;
-        } else {
-            var linkHref = $link.attr("href");
-            href = linkHref ? linkHref.split("#")[0] : null;
+            // Chapter doesn't have a link
+            if (!link) {
+                return false;
+            }
+            const linkHref = link.getAttribute("href");
+            const href = linkHref ? linkHref.split("#")[0] : null;
+            if (!href) {
+                return false;
+            }
+
+            return new URL(href, location.href).pathname === window.location.pathname;
         }
+    );
 
-        if (!href) {
-            return false;
-        }
-
-        var resolvedRef = url.resolve(window.location.pathname, href);
-        return window.location.pathname == resolvedRef;
-    });
-
-    // Bind scrolling if summary contains more than one link to this page
-    if ($chapters.length > 1) {
-        $scroller.scroll(handleScrolling);
-    }
-    // Else, set only chapter in summary as active
-    else {
-        $activeChapter = $chapters.first();
-    }
+    activeChapter = chapters[0] || null;
 }
 
 function isLeftClickEvent(e) {
@@ -427,42 +538,57 @@ function isModifiedEvent(e) {
 }
 
 /*
+    Is the link to a file that is not a HTML page, like "book.pdf"?
+    The browser opens such a file by itself.
+    https://github.com/honkit/honkit/issues/453
+*/
+function isLinkToNonPageFile(link) {
+    const href = link.getAttribute("href");
+    if (!href) return false;
+    const pathname = new URL(href, location.href).pathname;
+    const fileName = pathname.slice(pathname.lastIndexOf("/") + 1);
+    const extensionIndex = fileName.lastIndexOf(".");
+    if (extensionIndex <= 0) return false;
+    const extension = fileName.slice(extensionIndex + 1).toLowerCase();
+    return extension !== "html" && extension !== "htm";
+}
+
+/*
     Handle click on a link
 */
-function handleLinkClick(e) {
-    var $this = $(this);
-    var target = $this.attr("target");
+function handleLinkClick(e, link) {
+    const target = link.getAttribute("target");
 
-    if (isModifiedEvent(e) || !isLeftClickEvent(e) || target) {
+    if (isModifiedEvent(e) || !isLeftClickEvent(e) || target || link.hasAttribute("download")) {
+        return;
+    }
+
+    if (isLinkToNonPageFile(link)) {
         return;
     }
 
     e.stopPropagation();
     e.preventDefault();
 
-    var url = $this.attr("href");
+    const url = link.getAttribute("href");
     if (url) handleNavigation(url, true);
 }
 
 function goNext() {
-    var url = $(".navigation-next").attr("href");
+    const next = document.querySelector(".navigation-next");
+    const url = next ? next.getAttribute("href") : null;
     if (url) handleNavigation(url, true);
 }
 
 function goPrev() {
-    var url = $(".navigation-prev").attr("href");
+    const prev = document.querySelector(".navigation-prev");
+    const url = prev ? prev.getAttribute("href") : null;
     if (url) handleNavigation(url, true);
 }
 
 function init() {
-    // Prevent cache so that using the back button works
-    // See: http://stackoverflow.com/a/15805399/983070
-    $.ajaxSetup({
-        cache: false,
-    });
-
     // Recreate first page when the page loads.
-    history.replaceState({ path: window.location.href }, "");
+    history.replaceState({ path: location.pathname + location.search + location.hash }, "");
 
     // Back Button Hijacking :(
     window.onpopstate = function (event) {
@@ -470,15 +596,15 @@ function init() {
             return;
         }
 
-        return handleNavigation(event.state.path, false);
+        return handleNavigation(event.state.path, false, event.state.scrollTop);
     };
 
-    $(document).on("click", ".navigation-prev", handleLinkClick);
-    $(document).on("click", ".navigation-next", handleLinkClick);
-    $(document).on("click", ".summary [data-path] a", handleLinkClick);
-    $(document).on("click", ".page-inner a", handleLinkClick);
+    dom.delegate("click", ".navigation-prev", handleLinkClick);
+    dom.delegate("click", ".navigation-next", handleLinkClick);
+    dom.delegate("click", ".summary [data-path] a", handleLinkClick);
+    dom.delegate("click", ".page-inner a", handleLinkClick);
 
-    $(window).resize(updateNavigationPosition);
+    window.addEventListener("resize", updateNavigationPosition);
 
     // Prepare current page
     preparePage(false);
@@ -487,5 +613,5 @@ function init() {
 module.exports = {
     init: init,
     goNext: goNext,
-    goPrev: goPrev,
+    goPrev: goPrev
 };
