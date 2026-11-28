@@ -1,5 +1,5 @@
 import extend from "extend";
-import common from "./browser";
+import common from "./common";
 import init from "./init";
 import fs from "./fs/node";
 import output from "./output";
