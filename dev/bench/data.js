@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795908175359,
+  "lastUpdate": 1795909114924,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -13328,6 +13328,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.28,
             "range": "±3.74%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "bryanlundberg@outlook.com",
+            "name": "Bryan Lundberg",
+            "username": "bryanlundberg"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "06de8f65c3753fc09368c061652d33d8bb1ed3ec",
+          "message": "refactor: replace bash-color with node:util styleText (#569)\n\nCloses #272",
+          "timestamp": "2026-11-28T23:37:39Z",
+          "tree_id": "bbb3fabff5a9568b969a81dfc4e24bf609aa3550",
+          "url": "https://github.com/honkit/honkit/commit/06de8f65c3753fc09368c061652d33d8bb1ed3ec"
+        },
+        "date": 1795909113883,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.31,
+            "range": "±0.84%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
