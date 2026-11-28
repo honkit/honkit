@@ -28,8 +28,9 @@ function resolveLinks(currentFile, resolveFile, $) {
 
         // Split the path from the query string and the anchor: "page.md?q=1#anchor"
         // The query string is dropped, the anchor is added back after the resolution
-        // Like url.parse() did, surrounding spaces are ignored and "\\" in the path is read as "/"
-        href = href.trim();
+        // Like url.parse() did, a backslash in the path is read as "/" and surrounding spaces are ignored.
+        // Only ASCII whitespace is removed, as browsers do: U+3000 is a part of the URL.
+        href = href.replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, "");
         const hashIndex = href.indexOf("#");
         const hash = hashIndex === -1 ? "" : href.slice(hashIndex);
         href = (hashIndex === -1 ? href : href.slice(0, hashIndex)).split("?")[0].replace(/\\/g, "/");

@@ -91,6 +91,8 @@ describe("resolveLinks", () => {
             ["?q=1#an-anchor", "#an-anchor"],
             [" test/cool.md ", "test/cool.html"],
             [" #an-anchor ", "#an-anchor"],
+            ["\t#an-anchor\n", "#an-anchor"],
+            ["#an-anchor\u3000", "#an-anchor\u3000"],
             ["test\\cool.md#an\\anchor", "test/cool.html#an\\anchor"]
         ])("should resolve %s to %s", (href, expected) => {
             const $ = loadHtml("<p><a></a></p>");
