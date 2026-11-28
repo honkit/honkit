@@ -28,9 +28,11 @@ function resolveLinks(currentFile, resolveFile, $) {
 
         // Split the path from the query string and the anchor: "page.md?q=1#anchor"
         // The query string is dropped, the anchor is added back after the resolution
+        // Like url.parse() did, surrounding spaces are ignored and "\\" in the path is read as "/"
+        href = href.trim();
         const hashIndex = href.indexOf("#");
         const hash = hashIndex === -1 ? "" : href.slice(hashIndex);
-        href = (hashIndex === -1 ? href : href.slice(0, hashIndex)).split("?")[0];
+        href = (hashIndex === -1 ? href : href.slice(0, hashIndex)).split("?")[0].replace(/\\/g, "/");
 
         if (href) {
             const absolute = LocationUtils.toAbsolute(href, currentDirectory, ".");
