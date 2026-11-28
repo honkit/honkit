@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795909303662,
+  "lastUpdate": 1795909725148,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -13390,6 +13390,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.34,
             "range": "±4.43%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "99dcf2b58eb6a0cad70f3113e54afa8b3e4b56d5",
+          "message": "chore(deps): bump @tootallnate/once from 2.0.0 to 2.0.1 (#515)\n\nBumps [@tootallnate/once](https://github.com/TooTallNate/once) from\n2.0.0 to 2.0.1.\n<details>\n<summary>Release notes</summary>\n<p><em>Sourced from <a\nhref=\"https://github.com/TooTallNate/once/releases\">@​tootallnate/once's\nreleases</a>.</em></p>\n<blockquote>\n<h2>v2.0.1</h2>\n<h3>Patch Changes</h3>\n<ul>\n<li>a1e5e2d: Fix promise hang when AbortSignal is aborted</li>\n</ul>\n</blockquote>\n</details>\n<details>\n<summary>Changelog</summary>\n<p><em>Sourced from <a\nhref=\"https://github.com/TooTallNate/once/blob/v2.0.1/CHANGELOG.md\">@​tootallnate/once's\nchangelog</a>.</em></p>\n<blockquote>\n<h2>2.0.1</h2>\n<h3>Patch Changes</h3>\n<ul>\n<li>a1e5e2d: Fix promise hang when AbortSignal is aborted</li>\n</ul>\n</blockquote>\n</details>\n<details>\n<summary>Commits</summary>\n<ul>\n<li><a\nhref=\"https://github.com/TooTallNate/once/commit/bcbb21d387e5fb2d0bf8ec2fd8d0ac97d4553241\"><code>bcbb21d</code></a>\nci: fix OIDC publishing — Node 24, npm latest, provenance</li>\n<li><a\nhref=\"https://github.com/TooTallNate/once/commit/dc24387be8e3405f1e7c911caf76c87b72a0e145\"><code>dc24387</code></a>\nVersion Packages (2.x) (<a\nhref=\"https://redirect.github.com/TooTallNate/once/issues/12\">#12</a>)</li>\n<li><a\nhref=\"https://github.com/TooTallNate/once/commit/b8a6f80afcfd2482b4bdb1e29d784340a05e0ce3\"><code>b8a6f80</code></a>\nCI: test all Node versions on Linux only</li>\n<li><a\nhref=\"https://github.com/TooTallNate/once/commit/dabcc0fb6202663cd83994f0a21ea1c710395327\"><code>dabcc0f</code></a>\nci: drop EOL Node.js 14.x/16.x, add 22.x</li>\n<li><a\nhref=\"https://github.com/TooTallNate/once/commit/b464efcf4238d92590245b4d211d2fc05a94d28a\"><code>b464efc</code></a>\nUpdate CI: modern Node versions, fix macOS ARM64 compat</li>\n<li><a\nhref=\"https://github.com/TooTallNate/once/commit/a1e5e2d784bcd1c65e49fac1524c6c94fe81f871\"><code>a1e5e2d</code></a>\nFix promise hang when AbortSignal is aborted</li>\n<li>See full diff in <a\nhref=\"https://github.com/TooTallNate/once/compare/2.0.0...v2.0.1\">compare\nview</a></li>\n</ul>\n</details>\n<details>\n<summary>Maintainer changes</summary>\n<p>This version was pushed to npm by <a\nhref=\"https://www.npmjs.com/~GitHub%20Actions\">GitHub Actions</a>, a new\nreleaser for <code>@​tootallnate/once</code> since your current\nversion.</p>\n</details>\n<br />\n\n\n[![Dependabot compatibility\nscore](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=@tootallnate/once&package-manager=npm_and_yarn&previous-version=2.0.0&new-version=2.0.1)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)\n\nDependabot will resolve any conflicts with this PR as long as you don't\nalter it yourself. You can also trigger a rebase manually by commenting\n`@dependabot rebase`.\n\n[//]: # (dependabot-automerge-start)\n[//]: # (dependabot-automerge-end)\n\n---\n\n<details>\n<summary>Dependabot commands and options</summary>\n<br />\n\nYou can trigger Dependabot actions by commenting on this PR:\n- `@dependabot rebase` will rebase this PR\n- `@dependabot recreate` will recreate this PR, overwriting any edits\nthat have been made to it\n- `@dependabot show <dependency name> ignore conditions` will show all\nof the ignore conditions of the specified dependency\n- `@dependabot ignore this major version` will close this PR and stop\nDependabot creating any more for this major version (unless you reopen\nthe PR or upgrade to it yourself)\n- `@dependabot ignore this minor version` will close this PR and stop\nDependabot creating any more for this minor version (unless you reopen\nthe PR or upgrade to it yourself)\n- `@dependabot ignore this dependency` will close this PR and stop\nDependabot creating any more for this dependency (unless you reopen the\nPR or upgrade to it yourself)\nYou can disable automated security fix PRs for this repo from the\n[Security Alerts page](https://github.com/honkit/honkit/network/alerts).\n\n</details>\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-11-28T23:47:56Z",
+          "tree_id": "75b17f28e73e9745b97c7e641937802a5c9b0f6f",
+          "url": "https://github.com/honkit/honkit/commit/99dcf2b58eb6a0cad70f3113e54afa8b3e4b56d5"
+        },
+        "date": 1795909724254,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.36,
+            "range": "±0.65%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
