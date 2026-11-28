@@ -81,6 +81,56 @@ describe("resolveLinks", () => {
         });
     });
 
+    describe("Query string and anchor", () => {
+        test.each([
+            ["test/cool.md#an-anchor?not-query", "test/cool.html#an-anchor?not-query"],
+            ["test/cool.md?q=1#a#b", "test/cool.html#a#b"],
+            ["test/cool.md?", "test/cool.html"],
+            ["test/cool.md#", "test/cool.html#"],
+            ["#an-anchor", "#an-anchor"],
+            ["?q=1#an-anchor", "#an-anchor"]
+        ])("should resolve %s to %s", (href, expected) => {
+            const $ = loadHtml("<p><a></a></p>");
+            $("a").attr("href", href);
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                expect($("a").attr("href")).toBe(expected);
+            });
+        });
+    });
+
+    describe("Characters not allowed in URL", () => {
+        test.each([
+            ["my page.md", "my page.html"],
+            ["my page.md#an-anchor", "my page.html#an-anchor"],
+            ["a{b}.md", "a{b}.html"],
+            ["my file.png", "my file.png"]
+        ])("should resolve %s to %s as it is written", (href, expected) => {
+            const $ = loadHtml("<p><a></a></p>");
+            $("a").attr("href", href);
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                expect($("a").attr("href")).toBe(expected);
+            });
+        });
+    });
+
+    describe("Malformed external URL", () => {
+        test.each(["http://example.com:99999/page.md", "http://exa mple.com/page.md", "https://"])(
+            "should not resolve %s as a path",
+            (href) => {
+                const $ = loadHtml("<p><a></a></p>");
+                $("a").attr("href", href);
+
+                return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                    const link = $("a");
+                    expect(link.attr("href")).toBe(href);
+                    expect(link.attr("target")).toBe("_blank");
+                });
+            }
+        );
+    });
+
     describe("Custom Resolver", () => {
         const TEST = "<p>This is a <a href=\"/test/cool.md\"></a> <a href=\"afile.png\"></a></p>";
 

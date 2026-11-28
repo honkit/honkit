@@ -1,17 +1,30 @@
 import path from "path";
 
+/**
+ * Return the scheme of a URL in lower case: "https://example.com" -> "https"
+ * Return undefined when the href has no scheme (relative path, anchor, "//example.com").
+ *
+ * This only looks at the scheme syntax of RFC 3986 section 3.1 and does not validate the rest,
+ * because `new URL()` can not tell a relative path from a malformed absolute URL: both throw.
+ * A malformed absolute URL like "http://example.com:99999/" is still not a path in the book.
+ */
+function getScheme(href: unknown): string | undefined {
+    if (typeof href !== "string") {
+        return undefined;
+    }
+    const match = /^\s*([a-z][a-z0-9+.-]*):/i.exec(href);
+    return match ? match[1].toLowerCase() : undefined;
+}
+
 // Is the url an external url
 function isExternal(href) {
-    return URL.canParse(href) && !isDataURI(href);
+    const scheme = getScheme(href);
+    return scheme !== undefined && scheme !== "data";
 }
 
 // Is the url an iniline data-uri
 function isDataURI(href) {
-    try {
-        return new URL(href).protocol === "data:";
-    } catch (err) {
-        return false;
-    }
+    return getScheme(href) === "data";
 }
 
 // Inverse of isExternal
@@ -21,7 +34,7 @@ function isRelative(href) {
 
 // Return true if the link is an achor
 function isAnchor(href) {
-    return /^\s*#/.test(href);
+    return typeof href === "string" && href.trimStart().startsWith("#");
 }
 
 // Normalize a path to be a link

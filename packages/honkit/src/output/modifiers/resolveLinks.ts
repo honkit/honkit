@@ -26,12 +26,11 @@ function resolveLinks(currentFile, resolveFile, $) {
             return;
         }
 
-        // Split query string and anchor
-        const queryIndex = href.indexOf("?");
+        // Split the path from the query string and the anchor: "page.md?q=1#anchor"
+        // The query string is dropped, the anchor is added back after the resolution
         const hashIndex = href.indexOf("#");
-        const splitIndex = queryIndex >= 0 && (hashIndex < 0 || queryIndex < hashIndex) ? queryIndex : hashIndex;
-        const hash = hashIndex >= 0 ? href.slice(hashIndex) : "";
-        href = splitIndex >= 0 ? href.slice(0, splitIndex) : href;
+        const hash = hashIndex === -1 ? "" : href.slice(hashIndex);
+        href = (hashIndex === -1 ? href : href.slice(0, hashIndex)).split("?")[0];
 
         if (href) {
             const absolute = LocationUtils.toAbsolute(href, currentDirectory, ".");
