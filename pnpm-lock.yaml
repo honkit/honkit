@@ -339,9 +339,6 @@ importers:
       '@honkit/markdown-legacy':
         specifier: workspace:*
         version: link:../@honkit/markdown-legacy
-      bash-color:
-        specifier: ^0.0.4
-        version: 0.0.4
       cheerio:
         specifier: ^1.0.0
         version: 1.2.0
@@ -1252,9 +1249,6 @@ packages:
     resolution: {integrity: sha512-PCLz/LXGBsNTErbtB6i5u4eLpHeMfi93aUv5duMmj6caNu6IphS4q6UevDnL36sZQv9lrP11dbPKGMaXPwMKfQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
-
-  bash-color@0.0.4:
-    resolution: {integrity: sha512-ZNB4525U7BxT6v9C8LEtywyCgB4Pjnm7/bh+ru/Z9Ecxvg3fDjaJ6z305z9a61orQdbB1zqYHh5JbUqx4s4K0g==}
 
   benchmark@2.1.4:
     resolution: {integrity: sha512-l9MlfN4M1K/H2fbhfMy3B7vJd6AGKJVQn2h6Sg/Yx+KckoUA7ewS5Vv6TjSq18ooE1kS9hhAlQRH3AkXIh/aOQ==}
@@ -4768,8 +4762,6 @@ snapshots:
   base64-js@1.5.1: {}
 
   baseline-browser-mapping@2.10.8: {}
-
-  bash-color@0.0.4: {}
 
   benchmark@2.1.4:
     dependencies:
