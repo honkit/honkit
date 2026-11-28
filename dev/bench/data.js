@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795909114924,
+  "lastUpdate": 1795909303662,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -13359,6 +13359,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.31,
             "range": "±0.84%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "773839b20ef4a87730e5b56ec5332c5781d0ad8c",
+          "message": "Release v7.0.3 (#571)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## What's Changed\n### Refactoring\n* refactor(honkit): remove browser entry point by @azu in\nhttps://github.com/honkit/honkit/pull/570\n* refactor: replace bash-color with node:util styleText by\n@bryanlundberg in https://github.com/honkit/honkit/pull/569\n\n## New Contributors\n* @bryanlundberg made their first contribution in\nhttps://github.com/honkit/honkit/pull/569\n\n**Full Changelog**:\nhttps://github.com/honkit/honkit/compare/v7.0.2...v7.0.3\n\nCo-authored-by: azu <19714+azu@users.noreply.github.com>",
+          "timestamp": "2026-11-28T23:40:52Z",
+          "tree_id": "39b49bf53d3812a3fa8d6656b8f18199ec8479db",
+          "url": "https://github.com/honkit/honkit/commit/773839b20ef4a87730e5b56ec5332c5781d0ad8c"
+        },
+        "date": 1795909302716,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.34,
+            "range": "±4.43%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
