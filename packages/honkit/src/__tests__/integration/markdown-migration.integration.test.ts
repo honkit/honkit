@@ -83,7 +83,9 @@ describe("markdown migration", () => {
             const result = await runCommandInFixtureCopy("migrate", "markdown-migration-langs");
             try {
                 expect(result.exitCode).toBe(0);
-                const lines = getLines(result).filter((line) => !line.startsWith("info: parsing multilingual book"));
+                const lines = getLines(result).filter((line) => !line.startsWith("info: parsing multilingual book"))
+                    // the folder of a file is separated by "\\" on Windows
+                    .map((line) => line.replace("English UK\\", "English UK/"));
                 expect(lines).toEqual([
                     `info: LANGS.md:3 "[English](English UK/)" is not a link in CommonMark. Put the address in <...>: "[English](<English UK/>)"`,
                     // the French book is found first, and the English one after LANGS.md is changed
