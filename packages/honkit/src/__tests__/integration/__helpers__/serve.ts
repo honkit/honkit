@@ -43,6 +43,14 @@ export type ServeOptions = {
      */
     args?: string[];
     /**
+     * Change the copy of the fixture book before `honkit serve` starts
+     */
+    prepare?: (bookDir: string) => void;
+    /**
+     * Command line arguments that are placed before the path of the book
+     */
+    argsBeforeBook?: string[];
+    /**
      * Set false when the arguments turn the file watcher off.
      * `startServe()` does not wait for the file watcher then.
      */
@@ -84,6 +92,11 @@ export type ServeProcess = {
      */
     rebuildAfter: (change: () => void, changedFile?: string) => Promise<string[]>;
     /**
+     * Send SIGINT, like CTRL+C in a terminal, and wait until `honkit serve` exits.
+     * Not for Windows: a signal ends the process there without running its handlers.
+     */
+    interrupt: () => Promise<void>;
+    /**
      * Stop `honkit serve` and remove the copy of the book
      */
     stop: () => Promise<void>;
@@ -105,6 +118,7 @@ export async function startServe(fixtureName: string, options: ServeOptions = {}
     const tmpDir = createTmpDirWithRealPath("honkit-serve-");
     const bookDir = path.join(tmpDir, "book");
     fs.cpSync(getFixtureDir(fixtureName), bookDir, { recursive: true });
+    options.prepare?.(bookDir);
     const outputDir = path.join(bookDir, options.output ?? "_book");
     const port = await getFreePort();
     const lrport = await getFreePort();
@@ -118,6 +132,7 @@ export async function startServe(fixtureName: string, options: ServeOptions = {}
         [
             honkitBin,
             "serve",
+            ...(options.argsBeforeBook ?? []),
             bookDir,
             ...(options.output ? [outputDir] : []),
             `--port=${port}`,
@@ -212,6 +227,10 @@ export async function startServe(fixtureName: string, options: ServeOptions = {}
             const startIndex = await waitForLog(changedFile ? `${LOG_REBUILD}${changedFile}` : LOG_REBUILD, from);
             const endIndex = await waitForLog(LOG_FINISHED, startIndex);
             return lines.slice(from, endIndex + 1);
+        },
+        interrupt: async () => {
+            child.kill("SIGINT");
+            await exitPromise;
         },
         stop
     };

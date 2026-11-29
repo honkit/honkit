@@ -1,0 +1,32 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`getSchemaDefaults returns the default config of book.json 1`] = `
+{
+  "gitbook": "*",
+  "pdf": {
+    "chapterMark": "pagebreak",
+    "embedFonts": false,
+    "fontFamily": "Arial",
+    "fontSize": 12,
+    "margin": {
+      "bottom": 56,
+      "left": 62,
+      "right": 62,
+      "top": 56,
+    },
+    "pageBreaksBefore": "/",
+    "pageNumbers": true,
+    "paperSize": "a4",
+  },
+  "plugins": [],
+  "pluginsConfig": {},
+  "structure": {
+    "glossary": "GLOSSARY.md",
+    "langs": "LANGS.md",
+    "readme": "README.md",
+    "summary": "SUMMARY.md",
+  },
+  "theme": "default",
+  "variables": {},
+}
+`;

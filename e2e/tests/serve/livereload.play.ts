@@ -13,7 +13,7 @@ import { expect, test } from "@playwright/test";
  *
  * The file watcher, the rebuild and the message of the livereload server are tested in
  * packages/honkit/src/__tests__/integration/serve.integration.test.ts.
- * This test checks the part that needs a browser: the page loads livereload.js, connects to the server and reloads.
+ * This test checks the part that needs a browser: the script of the page connects to the server and reloads.
  */
 
 const require = createRequire(import.meta.url);
@@ -32,12 +32,13 @@ const getFreePort = () =>
 /**
  * Start `honkit serve` and wait for the log line that includes `readyLog`
  */
-const startServe = (bookDir: string, port: number, readyLog: string) =>
+const startServe = (bookDir: string, port: number, lrport: number, readyLog: string) =>
     new Promise<ChildProcess>((resolve, reject) => {
-        // The livereload script of the page always connects to the default port 35729, so --lrport is not given
-        const child = spawn(process.execPath, [honkitBin, "serve", bookDir, `--port=${port}`, "--log=debug"], {
-            stdio: ["ignore", "pipe", "pipe"]
-        });
+        const child = spawn(
+            process.execPath,
+            [honkitBin, "serve", bookDir, `--port=${port}`, `--lrport=${lrport}`, "--log=debug"],
+            { stdio: ["ignore", "pipe", "pipe"] }
+        );
         let logs = "";
         const onData = (chunk: Buffer) => {
             logs += chunk.toString();
@@ -57,18 +58,20 @@ test("when a page is changed while honkit serve is running, the browser reloads 
     writeFileSync(path.join(bookDir, "SUMMARY.md"), "# Summary\n\n* [Introduction](README.md)\n");
     writeFileSync(path.join(bookDir, "README.md"), "# Introduction\n\nThe original text.\n");
     const port = await getFreePort();
+    // Not the default port 35729: the page must connect to the port of --lrport
+    const lrport = await getFreePort();
     // The file watcher prints this message when it is ready to report changes
-    const serve = await startServe(bookDir, port, "watching for changes");
+    const serve = await startServe(bookDir, port, lrport, "watching for changes");
     try {
-        // livereload.js is ready to reload after it received the "hello" message of the server
-        const livereloadConnected = new Promise<void>((resolve) => {
+        // The script is ready to reload after it received the "hello" message of the server
+        const livereloadConnected = new Promise<string>((resolve) => {
             page.on("websocket", (webSocket) => {
-                webSocket.once("framereceived", () => resolve());
+                webSocket.once("framereceived", () => resolve(webSocket.url()));
             });
         });
         await page.goto(`http://localhost:${port}/`);
         await expect(page.getByText("The original text.")).toBeVisible();
-        await livereloadConnected;
+        expect(await livereloadConnected).toBe(`ws://localhost:${lrport}/livereload`);
         // A value on `window` is lost when the page is loaded again
         await page.evaluate(() => {
             (window as { loadedBeforeChange?: boolean }).loadedBeforeChange = true;
@@ -80,6 +83,40 @@ test("when a page is changed while honkit serve is running, the browser reloads 
         expect(
             await page.evaluate(() => (window as { loadedBeforeChange?: boolean }).loadedBeforeChange)
         ).toBeUndefined();
+    } finally {
+        const exited = new Promise((resolve) => serve.once("exit", resolve));
+        serve.kill();
+        await exited;
+        rmSync(bookDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+});
+
+test("when a page on another host loads /livereload.js of the livereload server, it reloads after a change", async ({
+    page,
+    baseURL
+}) => {
+    const bookDir = realpathSync(mkdtempSync(path.join(tmpdir(), "honkit-e2e-serve-")));
+    writeFileSync(path.join(bookDir, "SUMMARY.md"), "# Summary\n\n* [Introduction](README.md)\n");
+    writeFileSync(path.join(bookDir, "README.md"), "# Introduction\n\nThe original text.\n");
+    const port = await getFreePort();
+    const lrport = await getFreePort();
+    const serve = await startServe(bookDir, port, lrport, "watching for changes");
+    try {
+        const livereloadConnected = new Promise<string>((resolve) => {
+            page.on("websocket", (webSocket) => {
+                webSocket.once("framereceived", () => resolve(webSocket.url()));
+            });
+        });
+        // A page of the static server (127.0.0.1) that was built without livereload
+        await page.goto(`${baseURL}book/`);
+        const reloaded = page.waitForEvent("load");
+        await page.addScriptTag({ url: `http://localhost:${lrport}/livereload.js` });
+        // The server is the host of the script (localhost), not the host of the page (127.0.0.1)
+        expect(await livereloadConnected).toBe(`ws://localhost:${lrport}/livereload`);
+
+        writeFileSync(path.join(bookDir, "README.md"), "# Introduction\n\nThe changed text.\n");
+
+        await reloaded;
     } finally {
         const exited = new Promise((resolve) => serve.once("exit", resolve));
         serve.kill();

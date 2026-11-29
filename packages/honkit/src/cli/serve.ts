@@ -1,4 +1,3 @@
-import tinylr from "tiny-lr";
 import open from "open";
 import Immutable from "immutable";
 import Parse from "../parse";
@@ -14,23 +13,21 @@ import watch from "./watch";
 import { shouldFullRebuild } from "./shouldFullRebuild";
 import { clearCache } from "../output/page-cache";
 import fs from "fs";
+import { LIVERELOAD_DEFAULT_PORT, LivereloadServer } from "./livereload";
 
-let server, lrServer, lrPath;
+let server, lrPath;
+let lrServer: LivereloadServer | undefined;
 
 function triggerLiveReload() {
     if (lrPath) {
-        lrServer.changed({
-            body: {
-                files: [lrPath]
-            }
-        });
+        lrServer.changed([lrPath]);
     }
 }
 
 function waitForCtrlC() {
     const d = Promise.defer();
 
-    process.on("SIGINT", () => {
+    process.once("SIGINT", () => {
         d.resolve();
     });
 
@@ -40,11 +37,14 @@ function waitForCtrlC() {
 function startServer(args, kwargs) {
     const outputFolder = getOutputFolder(args);
     const port = kwargs.port;
+    // The port that the server listens on: `--lrport 0` lets the OS choose a free port
+    const lrport = lrServer ? lrServer.port : Number(kwargs.lrport);
     const browser = kwargs["browser"];
     const book = getBook(args, kwargs);
     const hasWatch = kwargs["watch"];
     const hasOpen = kwargs["open"];
-    const hasLiveReloading = kwargs["live"];
+    // The livereload server starts only with the file watcher, so the pages need the script only then
+    const hasLiveReloading = hasWatch && kwargs["live"];
     const reload = kwargs["reload"];
     const Generator = Output.getGenerator(kwargs.format);
     const logger = book.getLogger();
@@ -56,6 +56,7 @@ function startServer(args, kwargs) {
             book,
             outputFolder,
             hasLiveReloading,
+            lrport,
             Generator,
             reload
         }).then((output) => {
@@ -71,8 +72,15 @@ function startServer(args, kwargs) {
         })
         .then(() => {
             if (!hasWatch) {
-                return waitForCtrlC();
+                // Close the server, otherwise it keeps the process running after CTRL+C
+                return waitForCtrlC().then(() => server.stop());
             }
+            // A file can be saved while it is being edited, for example book.json with a syntax error.
+            // Report the error and keep serving the last output, so that the next change is built again.
+            const onRebuildError = (error) => {
+                logger.error.ln("Rebuild failed");
+                logger.error.ln((error && (error.stack || error.message)) || error);
+            };
             // update book immutably. does not use book again
             // Pass outputFolder to watch to prevent infinite rebuild loops
             // https://github.com/honkit/honkit/issues/491
@@ -107,9 +115,11 @@ function startServer(args, kwargs) {
                         return incrementalBuild({
                             output: changedOutput,
                             Generator
-                        }).then(() => {
-                            if (hasLiveReloading) triggerLiveReload();
-                        });
+                        })
+                            .then(() => {
+                                if (hasLiveReloading) triggerLiveReload();
+                            })
+                            .then(undefined, onRebuildError);
                     }
 
                     // Full rebuild for structure changes, new files, or non-markdown files
@@ -119,12 +129,20 @@ function startServer(args, kwargs) {
                         book,
                         outputFolder,
                         hasLiveReloading,
+                        lrport,
                         Generator,
                         reload
-                    }).then((output) => {
-                        lastOutput = output;
-                        if (hasLiveReloading) triggerLiveReload();
-                    });
+                    })
+                        .then((output) => {
+                            lastOutput = output;
+                            if (hasLiveReloading) triggerLiveReload();
+                        })
+                        .then(undefined, (error) => {
+                            // The last output does not know the pages of the failed build,
+                            // so the next change must be a full rebuild, not a partial build on the old output
+                            lastOutput = null;
+                            onRebuildError(error);
+                        });
                 }
             });
             // A change made before this point may be missed, because the watcher is still scanning the book.
@@ -136,7 +154,22 @@ function startServer(args, kwargs) {
         });
 }
 
-function generateBook({ book, outputFolder, hasLiveReloading, Generator, reload }) {
+/**
+ * Tell the script of the livereload plugin the port of the livereload server.
+ *
+ * The script connects to the default port when the option is not set.
+ * The option is not added for the default port, so that the output is the same as before,
+ * but a port that the book sets itself is replaced: the page must connect to the server of this process.
+ */
+function setLivereloadPort(config, lrport: number) {
+    const key = "pluginsConfig.livereload.port";
+    if (lrport === LIVERELOAD_DEFAULT_PORT && config.getValue(key) === undefined) {
+        return config;
+    }
+    return config.setValue(key, lrport);
+}
+
+function generateBook({ book, outputFolder, hasLiveReloading, lrport, Generator, reload }) {
     // Stop server if running
     if (reload) {
         book.getLogger().info.ok(`Clear cache`);
@@ -149,7 +182,14 @@ function generateBook({ book, outputFolder, hasLiveReloading, Generator, reload 
             let config = resultBook.getConfig();
             // @ts-expect-error ts-migrate(2554) FIXME: Expected 3 arguments, but got 2.
             config = Modifiers.Config.addPlugin(config, "livereload");
-            resultBook = resultBook.set("config", config);
+            resultBook = resultBook.set("config", setLivereloadPort(config, lrport));
+            // A book of a language is built with its own config and the plugins of the parent book
+            if (resultBook.isMultilingual()) {
+                const languageBooks = resultBook.getBooks().map((languageBook) => {
+                    return languageBook.set("config", setLivereloadPort(languageBook.getConfig(), lrport));
+                });
+                resultBook = resultBook.set("books", languageBooks);
+            }
         }
 
         return Output.generate(Generator, resultBook, {
@@ -211,10 +251,10 @@ export default {
                     return;
                 }
 
-                lrServer = tinylr({});
+                lrServer = new LivereloadServer();
 
-                return Promise.nfcall(lrServer.listen.bind(lrServer), kwargs.lrport).then(() => {
-                    console.log("Live reload server started on port:", kwargs.lrport);
+                return Promise(lrServer.listen(Number(kwargs.lrport))).then(() => {
+                    console.log("Live reload server started on port:", lrServer.port);
                     console.log("Press CTRL+C to quit ...");
                     console.log("");
                 });
