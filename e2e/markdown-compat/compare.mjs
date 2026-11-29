@@ -299,11 +299,13 @@ const compareDirectory = (name, directory) => {
         samples: []
     };
     for (const file of collectMarkdownFiles(directory)) {
-        const source = stripFrontMatter(readFileSync(file, "utf8"));
         result.files++;
+        let source;
         let baseHTML;
         let candidateHTML;
         try {
+            // Front matter that is not valid YAML throws here and is counted as a failed file.
+            source = stripFrontMatter(readFileSync(file, "utf8"));
             baseHTML = candidates.kramed(source);
             candidateHTML = candidates.marked(source);
         } catch (error) {
