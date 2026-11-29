@@ -12,6 +12,7 @@ Do not import internal modules in these tests, so that they keep working when th
     - `*.html`, `*.json`: the content is compared. The version and the times are replaced with placeholders
     - The keys of JSON objects are sorted, because the pages are rendered in parallel and the key order of `search_index.json` changes between builds
     - The files under `gitbook/` (the assets of the theme and the plugins) are only listed in `__files__.txt`
+    - A large generated file whose content another fixture covers can be listed only, with `expectOutputToMatchSnapshot(outputDir, name, { ignoreContentOf: ["search_index.json"] })`
 - `__fixtures__/_plugins/<name>/`: a plugin for the fixtures. HonKit resolves a plugin from its own location, like a package that is installed next to `honkit`, so each plugin is a `link:` devDependency of this package
 - `__helpers__/`: `buildFixture()` and `expectOutputToMatchSnapshot()`
     - `cli.ts`: `runBuildCommand()` runs `bin/honkit.js` as a child process, to check the exit code and the message of a failed build. It needs `lib/`, so run `pnpm run build` first
