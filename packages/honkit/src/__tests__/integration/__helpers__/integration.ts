@@ -27,6 +27,21 @@ export type BuildResult = {
 };
 
 /**
+ * A fixture can have plugins in `_node_modules/`.
+ * Git ignores `node_modules/`, so the book is copied and the directory is renamed for the build.
+ */
+function prepareBookDir(fixtureName: string, tmpDir: string): string {
+    const fixtureDir = getFixtureDir(fixtureName);
+    if (!fs.existsSync(path.join(fixtureDir, "_node_modules"))) {
+        return fixtureDir;
+    }
+    const bookDir = path.join(tmpDir, "book");
+    fs.cpSync(fixtureDir, bookDir, { recursive: true });
+    fs.renameSync(path.join(bookDir, "_node_modules"), path.join(bookDir, "node_modules"));
+    return bookDir;
+}
+
+/**
  * Build a fixture book with the `honkit build` command into a temporary directory.
  *
  * An integration test checks only the input (the book) and the output (the files),
@@ -35,19 +50,18 @@ export type BuildResult = {
 export async function buildFixture(fixtureName: string, options: { args?: string[] } = {}): Promise<BuildResult> {
     const tmpDir = createTmpDirWithRealPath("honkit-integration-");
     const outputDir = path.join(tmpDir, "_book");
-    // --reload: do not reuse the page cache of another test
-    // --log=warn: keep the test output small
-    const args = ["build", getFixtureDir(fixtureName), outputDir, "--reload", "--log=warn", ...(options.args ?? [])];
+    const cleanup = () => fs.rmSync(tmpDir, { recursive: true, force: true });
     try {
+        const bookDir = prepareBookDir(fixtureName, tmpDir);
+        // --reload: do not reuse the page cache of another test
+        // --log=warn: keep the test output small
+        const args = ["build", bookDir, outputDir, "--reload", "--log=warn", ...(options.args ?? [])];
         await run([process.argv[0], "honkit", ...args]);
     } catch (error) {
-        fs.rmSync(tmpDir, { recursive: true, force: true });
+        cleanup();
         throw error;
     }
-    return {
-        outputDir,
-        cleanup: () => fs.rmSync(tmpDir, { recursive: true, force: true })
-    };
+    return { outputDir, cleanup };
 }
 
 /**
