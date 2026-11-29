@@ -1,5 +1,5 @@
 import path from "path";
-import Promise from "../utils/promise";
+import { toQCompatiblePromise } from "./qCompatiblePromise";
 import PathUtils from "../utils/path";
 import fs from "../utils/fs";
 import Plugins from "../plugins";
@@ -59,7 +59,7 @@ function encodeGlobal(output) {
          @return {Promise<Buffer>}
          */
         readFile: function (fileName) {
-            return bookFS.read(fileName);
+            return toQCompatiblePromise(bookFS.read(fileName));
         },
 
         /**
@@ -69,7 +69,7 @@ function encodeGlobal(output) {
          @return {Promise<String>}
          */
         readFileAsString: function (fileName) {
-            return bookFS.readAsString(fileName);
+            return toQCompatiblePromise(bookFS.readAsString(fileName));
         },
 
         /**
@@ -106,7 +106,7 @@ function encodeGlobal(output) {
         renderBlock: function (type: string, text: string, options: ParserOptions) {
             const parser = parsers.get(type);
 
-            return parser.parsePage(text, options).then((result) => result.content);
+            return toQCompatiblePromise(parser.parsePage(text, options).then((result) => result.content));
         },
 
         /**
@@ -120,7 +120,7 @@ function encodeGlobal(output) {
         renderInline: function (type: string, text: string, options: ParserOptions) {
             const parser = parsers.get(type);
 
-            return parser.parseInline(text, options).then((result) => result.content);
+            return toQCompatiblePromise(parser.parseInline(text, options).then((result) => result.content));
         },
 
         template: {
@@ -134,7 +134,7 @@ function encodeGlobal(output) {
             applyBlock: function (name, blockData) {
                 const block = blocks.get(name) || defaultBlocks.get(name);
 
-                return Promise(block.applyBlock(blockData, result));
+                return toQCompatiblePromise(block.applyBlock(blockData, result));
             }
         },
 
@@ -178,7 +178,7 @@ function encodeGlobal(output) {
              @return {Promise}
              */
             hasFile: function (fileName, content) {
-                return Promise().then(() => {
+                return toQCompatiblePromise(undefined).then(() => {
                     // @ts-expect-error ts-migrate(2554) FIXME: Expected 1 arguments, but got 2.
                     const filePath = PathUtils.resolveInRoot(outputFolder, fileName);
 
@@ -195,7 +195,7 @@ function encodeGlobal(output) {
              @return {Promise}
              */
             writeFile: function (fileName, content) {
-                return Promise().then(() => {
+                return toQCompatiblePromise(undefined).then(() => {
                     // @ts-expect-error ts-migrate(2554) FIXME: Expected 1 arguments, but got 2.
                     const filePath = PathUtils.resolveInRoot(outputFolder, fileName);
 
@@ -215,7 +215,7 @@ function encodeGlobal(output) {
              @return {Promise}
              */
             copyFile: function (inputFile, outputFile, content) {
-                return Promise().then(() => {
+                return toQCompatiblePromise(undefined).then(() => {
                     // @ts-expect-error ts-migrate(2554) FIXME: Expected 1 arguments, but got 2.
                     const outputFilePath = PathUtils.resolveInRoot(outputFolder, outputFile);
 
