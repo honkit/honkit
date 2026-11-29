@@ -13,6 +13,7 @@ Do not import internal modules in these tests, so that they keep working when th
     - The keys of JSON objects are sorted, because the pages are rendered in parallel and the key order of `search_index.json` changes between builds
     - The files under `gitbook/` (the assets of the theme and the plugins) are only listed in `__files__.txt`
 - `__helpers__/`: `buildFixture()` and `expectOutputToMatchSnapshot()`
+    - `cli.ts`: `runBuildCommand()` runs `bin/honkit.js` as a child process, to check the exit code and the message of a failed build. It needs `lib/`, so run `pnpm run build` first
 
 ## Add a test
 

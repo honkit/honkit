@@ -1,0 +1,99 @@
+{
+  "book": {},
+  "file": {
+    "mtime": "<MTIME>",
+    "path": "chapter/images.md",
+    "type": "markdown"
+  },
+  "gitbook": {
+    "time": "<TIME>",
+    "version": "<VERSION>"
+  },
+  "glossary": {
+    "entries": {}
+  },
+  "honkit": {
+    "time": "<TIME>",
+    "version": "<VERSION>"
+  },
+  "page": {
+    "articles": [
+      {
+        "articles": [],
+        "depth": 2,
+        "level": "1.2.1",
+        "path": "chapter/code.md",
+        "ref": "chapter/code.md",
+        "title": "Code"
+      }
+    ],
+    "content": "<h1 id=\"images\">Images</h1>\n<p>The ebook format inlines the images of a page.</p>\n<h2 id=\"svg-file\">SVG file</h2>\n<p><img src=\"../images/logo.svg\" alt=\"logo\"></img></p>\n<h2 id=\"png-file\">PNG file</h2>\n<p><img src=\"../images/pixel.png\" alt=\"pixel\"></img></p>\n<h2 id=\"inline-svg\">Inline SVG</h2>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewbox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"8\" fill=\"#c04040\"></circle></svg>\n\n<h2 id=\"data-uri-png\">Data URI PNG</h2>\n<p><img alt=\"dot\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"></img></p>\n",
+    "depth": 1,
+    "dir": "ltr",
+    "level": "1.2",
+    "next": {
+      "articles": [],
+      "depth": 2,
+      "level": "1.2.1",
+      "path": "chapter/code.md",
+      "ref": "chapter/code.md",
+      "title": "Code"
+    },
+    "previous": {
+      "articles": [],
+      "depth": 1,
+      "level": "1.1",
+      "path": "README.md",
+      "ref": "README.md",
+      "title": "Introduction"
+    },
+    "title": "Images"
+  },
+  "readme": {
+    "file": {
+      "mtime": "<MTIME>",
+      "path": "README.md",
+      "type": "markdown"
+    }
+  },
+  "summary": {
+    "file": {
+      "mtime": "<MTIME>",
+      "path": "SUMMARY.md",
+      "type": "markdown"
+    },
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "depth": 1,
+            "level": "1.1",
+            "path": "README.md",
+            "ref": "README.md",
+            "title": "Introduction"
+          },
+          {
+            "articles": [
+              {
+                "articles": [],
+                "depth": 2,
+                "level": "1.2.1",
+                "path": "chapter/code.md",
+                "ref": "chapter/code.md",
+                "title": "Code"
+              }
+            ],
+            "depth": 1,
+            "level": "1.2",
+            "path": "chapter/images.md",
+            "ref": "chapter/images.md",
+            "title": "Images"
+          }
+        ],
+        "title": ""
+      }
+    ]
+  },
+  "version": "3"
+}

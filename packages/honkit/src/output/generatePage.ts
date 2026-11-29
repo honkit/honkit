@@ -8,6 +8,7 @@ import createTemplateEngine from "./createTemplateEngine";
 import callPageHook from "./callPageHook";
 import { getCache } from "./page-cache";
 import Page from "../models/page";
+import { getProfilePageName, profilePageStep } from "../utils/profile";
 
 /**
  * Prepare and generate HTML for a page
@@ -28,7 +29,10 @@ function generatePage(output, page) {
             const file = resultPage.getFile();
             const filePath = file.getPath();
             const parser = file.getParser();
-            const context = JSONUtils.encodeOutputWithPage(output, resultPage);
+            const pageName = getProfilePageName(book, filePath);
+            const context = profilePageStep(pageName, "context", () =>
+                JSONUtils.encodeOutputWithPage(output, resultPage)
+            );
 
             if (!parser) {
                 return Promise.reject(
@@ -45,7 +49,7 @@ function generatePage(output, page) {
                     // Escape code blocks with raw tags
                     .then((currentPage) => {
                         // console.log("page:before", Date.now() - start);
-                        return parser.preparePage(currentPage.getContent());
+                        return profilePageStep(pageName, "prepare", () => parser.preparePage(currentPage.getContent()));
                     })
 
                     // Render templating syntax
@@ -62,7 +66,9 @@ function generatePage(output, page) {
                             };
                         }
                         try {
-                            const output = await Templating.render(engine, absoluteFilePath, content, context);
+                            const output = await profilePageStep(pageName, "template", () =>
+                                Templating.render(engine, absoluteFilePath, content, context)
+                            );
                             // update cache
                             cache.setKey(pageHash, Page.toJSON(output));
                             return {
@@ -76,11 +82,13 @@ function generatePage(output, page) {
                         }
                     })
 
-                    .then(({ filePath, output }) => {
+                    .then(({ filePath: absolutePath, output }) => {
                         // console.log("page:render", Date.now() - start);
                         const content = output.getContent();
-                        const baseDirectory = path.dirname(filePath);
-                        return parser.parsePage(content, { baseDirectory }).then((result) => {
+                        const baseDirectory = path.dirname(absolutePath);
+                        return profilePageStep(pageName, "parse", () =>
+                            parser.parsePage(content, { baseDirectory })
+                        ).then((result) => {
                             return output.setContent(result.content);
                         });
                     })
@@ -88,7 +96,7 @@ function generatePage(output, page) {
                     // Post processing for templating syntax
                     .then((output) => {
                         // console.log("page:parsePage", Date.now() - start);
-                        return Templating.postRender(engine, output);
+                        return profilePageStep(pageName, "postRender", () => Templating.postRender(engine, output));
                     })
 
                     // Return new page

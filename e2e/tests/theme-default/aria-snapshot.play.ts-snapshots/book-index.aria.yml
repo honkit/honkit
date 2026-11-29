@@ -1,0 +1,91 @@
+- search:
+  - textbox "Type to search"
+- navigation:
+  - list:
+    - listitem:
+      - link "External Sidebar Link":
+        - /url: https://example.com/
+    - listitem
+    - listitem:
+      - link "Introduction":
+        - /url: ./
+    - listitem: Part I
+    - listitem:
+      - link "Chapter 1":
+        - /url: chapter1/
+      - list:
+        - listitem:
+          - link "Section 1.1":
+            - /url: chapter1/section1.html
+        - listitem:
+          - link "Section 1.2":
+            - /url: chapter1/section2.html
+    - listitem:
+      - link "Long Page":
+        - /url: long.html
+      - list:
+        - listitem:
+          - 'link "Long Page: Alpha"':
+            - /url: long.html#alpha
+        - listitem:
+          - 'link "Long Page: Beta"':
+            - /url: long.html#beta
+        - listitem:
+          - 'link "Long Page: Gamma"':
+            - /url: long.html#gamma
+    - listitem: Part II
+    - listitem:
+      - text: Chapter 2 without link
+      - list:
+        - listitem:
+          - link "Section 2.1":
+            - /url: chapter2/section1.html
+    - listitem:
+      - link "Last Page":
+        - /url: last.html
+    - listitem: Downloads
+    - listitem:
+      - link "Download PDF":
+        - /url: download/handbook.pdf
+    - listitem
+    - listitem:
+      - link "Published with HonKit":
+        - /url: https://github.com/honkit/honkit
+- navigation:
+  - link "":
+    - /url: "#"
+  - link "Font Settings":
+    - /url: "#"
+    - text: 
+  - heading "Introduction" [level=1]:
+    - link "Introduction":
+      - /url: .
+- main:
+  - heading "Introduction" [level=1]
+  - paragraph: This is the introduction of the fixture book.
+  - paragraph:
+    - img "HonKit logo"
+  - list:
+    - listitem:
+      - link "Go to Section 1.1":
+        - /url: chapter1/section1.html
+    - listitem:
+      - link "Go to Gamma heading of Long Page":
+        - /url: long.html#gamma
+    - listitem:
+      - link "Jump to intro footer":
+        - /url: "#intro-footer"
+    - listitem:
+      - link "External link":
+        - /url: https://example.com/
+  - code: const message = "highlighted code"; console.log(message);
+  - paragraph:
+    - text: The term
+    - link "HonKit":
+      - /url: GLOSSARY.html#honkit
+    - text: is defined in the glossary.
+  - heading "Intro Footer" [level=2]
+  - paragraph: The end of the introduction.
+- 'link "Next page: Chapter 1"':
+  - /url: chapter1/
+  - text: 

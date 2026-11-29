@@ -1,0 +1,90 @@
+{
+  "book": {},
+  "file": {
+    "mtime": "<MTIME>",
+    "path": "README.md",
+    "type": "markdown"
+  },
+  "gitbook": {
+    "time": "<TIME>",
+    "version": "<VERSION>"
+  },
+  "glossary": {
+    "entries": {}
+  },
+  "honkit": {
+    "time": "<TIME>",
+    "version": "<VERSION>"
+  },
+  "page": {
+    "content": "<h1 id=\"formats\">Formats</h1>\n<p>This book is built with <code>--format json</code> and <code>--format ebook</code>.</p>\n<ul>\n<li><a href=\"chapter/images.html\">Images</a></li>\n<li><a href=\"chapter/code.html#sample\">Code</a></li>\n</ul>\n",
+    "depth": 1,
+    "dir": "ltr",
+    "level": "1.1",
+    "next": {
+      "articles": [
+        {
+          "articles": [],
+          "depth": 2,
+          "level": "1.2.1",
+          "path": "chapter/code.md",
+          "ref": "chapter/code.md",
+          "title": "Code"
+        }
+      ],
+      "depth": 1,
+      "level": "1.2",
+      "path": "chapter/images.md",
+      "ref": "chapter/images.md",
+      "title": "Images"
+    },
+    "title": "Introduction"
+  },
+  "readme": {
+    "file": {
+      "mtime": "<MTIME>",
+      "path": "README.md",
+      "type": "markdown"
+    }
+  },
+  "summary": {
+    "file": {
+      "mtime": "<MTIME>",
+      "path": "SUMMARY.md",
+      "type": "markdown"
+    },
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "depth": 1,
+            "level": "1.1",
+            "path": "README.md",
+            "ref": "README.md",
+            "title": "Introduction"
+          },
+          {
+            "articles": [
+              {
+                "articles": [],
+                "depth": 2,
+                "level": "1.2.1",
+                "path": "chapter/code.md",
+                "ref": "chapter/code.md",
+                "title": "Code"
+              }
+            ],
+            "depth": 1,
+            "level": "1.2",
+            "path": "chapter/images.md",
+            "ref": "chapter/images.md",
+            "title": "Images"
+          }
+        ],
+        "title": ""
+      }
+    ]
+  },
+  "version": "3"
+}

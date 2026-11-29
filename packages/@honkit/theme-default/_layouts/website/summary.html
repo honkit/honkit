@@ -4,7 +4,7 @@
             {% if article.path and getPageByPath(article.path) %}
                 <a href="{{ article.path|resolveFile }}{{ article.anchor }}">
             {% elif article.path and isCopiedFile(article.path) %}
-                {# A file that is not a page, like a PDF: link to the copied file #}
+                {### A file that is not a page, like a PDF: link to the copied file ###}
                 <a href="{{ article.path|resolveFile }}{{ article.anchor }}">
             {% elif article.url %}
                 <a target="_blank" href="{{ article.url }}">
