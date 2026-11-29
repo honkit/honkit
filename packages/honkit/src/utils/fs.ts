@@ -157,34 +157,61 @@ function copyFile(src: string, dest: string) {
     return Promise(streamCopy(src, dest));
 }
 
-// Copy a directory recursively, overwriting existing files.
+// How many files copyDir copies at the same time.
+// Each copy holds up to two file descriptors, so the limit keeps copyDir far from EMFILE.
+// Files are copied with streamCopy, not fs.copyFile: fs.copyFile also copies the owner, group and mode of
+// the source, so a new file does not get the group of a setgid output folder.
+const COPY_DIR_CONCURRENCY = 16;
+
+// Create the folders of src in dest, and list the files to copy.
 // Symbolic links are followed, and links to missing targets are skipped, as the previous "cpr" did.
-// fs.promises.cp() is not used because it fails with EEXIST when two copies write into the same folder
-// at the same time (plugins copy their assets into "_book/gitbook" in parallel, and serve can overlap builds).
-async function copyDirRecursive(src: string, dest: string): globalThis.Promise<void> {
+async function listCopyDirFiles(
+    src: string,
+    dest: string,
+    files: { from: string; to: string; mode: number }[]
+): globalThis.Promise<void> {
     await fs.promises.mkdir(dest, { recursive: true });
     const entries = await fs.promises.readdir(src);
-    // Copy one entry at a time: copying every file at once can run out of file descriptors (EMFILE)
-    // for plugins with many assets. The previous "cpr" avoided it with graceful-fs.
-    for (const entry of entries) {
-        const from = path.join(src, entry);
-        const to = path.join(dest, entry);
-        let stat: fs.Stats;
-        try {
-            stat = await fs.promises.stat(from);
-        } catch (error) {
-            if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-                // dangling symbolic link
-                continue;
-            }
-            throw error;
-        }
-        if (stat.isDirectory()) {
-            await copyDirRecursive(from, to);
-        } else if (stat.isFile()) {
-            await streamCopy(from, to, stat.mode);
+    // stat() does not keep a file descriptor open, so the entries of a folder are checked in parallel
+    const stats = await globalThis.Promise.all(
+        entries.map((entry) =>
+            fs.promises.stat(path.join(src, entry)).catch((error: NodeJS.ErrnoException) => {
+                if (error.code === "ENOENT") {
+                    // dangling symbolic link
+                    return undefined;
+                }
+                throw error;
+            })
+        )
+    );
+    for (let i = 0; i < entries.length; i++) {
+        const stat = stats[i];
+        const from = path.join(src, entries[i]);
+        const to = path.join(dest, entries[i]);
+        if (stat?.isDirectory()) {
+            await listCopyDirFiles(from, to, files);
+        } else if (stat?.isFile()) {
+            files.push({ from, to, mode: stat.mode });
         }
     }
+}
+
+// Copy a directory recursively, overwriting existing files.
+// fs.promises.cp() is not used because it fails with EEXIST when two copies write into the same folder
+// at the same time (plugins copy their assets into "_book/gitbook" in parallel, and serve can overlap builds).
+// Files are copied by COPY_DIR_CONCURRENCY workers: copying every file at once can run out of file
+// descriptors (EMFILE) for plugins with many assets, and one at a time is slow for many small files.
+async function copyDirRecursive(src: string, dest: string): globalThis.Promise<void> {
+    const files: { from: string; to: string; mode: number }[] = [];
+    await listCopyDirFiles(src, dest, files);
+    let next = 0;
+    const worker = async () => {
+        while (next < files.length) {
+            const file = files[next++];
+            await streamCopy(file.from, file.to, file.mode);
+        }
+    };
+    await globalThis.Promise.all(Array.from({ length: Math.min(COPY_DIR_CONCURRENCY, files.length) }, worker));
 }
 
 // The third argument is accepted for compatibility with the "cpr" options and ignored.
