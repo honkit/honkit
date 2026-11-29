@@ -1,4 +1,3 @@
-import Promise from "../../utils/promise";
 import createMockFS from "../../fs/mock";
 import Book from "../../models/book";
 import parseReadme from "../parseReadme";
@@ -31,7 +30,7 @@ describe("parseReadme", () => {
                 throw new Error("It should have fail");
             },
             () => {
-                return Promise();
+                return Promise.resolve();
             }
         );
     });
