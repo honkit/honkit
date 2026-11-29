@@ -5,13 +5,7 @@ import { defineConfig } from "vitest/config";
 //
 // An integration test builds a book and checks the output, see src/__tests__/integration/README.md.
 // New integration tests must be named `*.integration.test.ts`.
-const INTEGRATION_TEST_PATTERNS = [
-    "src/**/*.integration.test.ts",
-    // Older integration tests that are not renamed yet.
-    // Remove a pattern when the files are moved to `*.integration.test.ts`.
-    "src/**/cli/__tests__/*-integration.test.ts",
-    "src/**/__tests__/snapshot-*.ts"
-];
+const INTEGRATION_TEST_PATTERNS = ["src/**/*.integration.test.ts"];
 const IGNORE_PATTERNS = [
     "**/node_modules/**",
     "**/lib/**",

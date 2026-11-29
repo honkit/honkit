@@ -1,36 +1,36 @@
 {
   "index": {
-    "corpusTokens": [],
-    "documentStore": {
-      "length": 0,
-      "store": {}
-    },
+    "version": "0.5.12",
     "fields": [
       {
-        "boost": 10,
-        "name": "title"
+        "name": "title",
+        "boost": 10
       },
       {
-        "boost": 15,
-        "name": "keywords"
+        "name": "keywords",
+        "boost": 15
       },
       {
-        "boost": 1,
-        "name": "body"
+        "name": "body",
+        "boost": 1
       }
     ],
+    "ref": "url",
+    "documentStore": {
+      "store": {},
+      "length": 0
+    },
+    "tokenStore": {
+      "root": {
+        "docs": {}
+      },
+      "length": 0
+    },
+    "corpusTokens": [],
     "pipeline": [
       "stopWordFilter",
       "stemmer"
-    ],
-    "ref": "url",
-    "tokenStore": {
-      "length": 0,
-      "root": {
-        "docs": {}
-      }
-    },
-    "version": "0.5.12"
+    ]
   },
   "store": {}
 }

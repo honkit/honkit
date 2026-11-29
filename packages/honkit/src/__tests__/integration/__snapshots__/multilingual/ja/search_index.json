@@ -1,14 +1,22 @@
 {
   "index": {
-    "corpusTokens": [
-      "この本の日本語版です。",
-      "はじめに",
-      "日本語の章からはじめにに戻るリンクです。",
-      "第1章",
-      "第1章を読んでください。"
+    "version": "0.5.12",
+    "fields": [
+      {
+        "name": "title",
+        "boost": 10
+      },
+      {
+        "name": "keywords",
+        "boost": 15
+      },
+      {
+        "name": "body",
+        "boost": 1
+      }
     ],
+    "ref": "url",
     "documentStore": {
-      "length": 2,
       "store": {
         "./": [
           "この本の日本語版です。",
@@ -19,29 +27,10 @@
           "日本語の章からはじめにに戻るリンクです。",
           "第1章"
         ]
-      }
+      },
+      "length": 2
     },
-    "fields": [
-      {
-        "boost": 10,
-        "name": "title"
-      },
-      {
-        "boost": 15,
-        "name": "keywords"
-      },
-      {
-        "boost": 1,
-        "name": "body"
-      }
-    ],
-    "pipeline": [
-      "stopWordFilter",
-      "stemmer"
-    ],
-    "ref": "url",
     "tokenStore": {
-      "length": 5,
       "root": {
         "docs": {},
         "こ": {
@@ -98,6 +87,52 @@
               }
             }
           }
+        },
+        "第": {
+          "1": {
+            "docs": {},
+            "章": {
+              "docs": {
+                "chapter-1.html": {
+                  "ref": "chapter-1.html",
+                  "tf": 10.5
+                }
+              },
+              "を": {
+                "docs": {},
+                "読": {
+                  "docs": {},
+                  "ん": {
+                    "docs": {},
+                    "で": {
+                      "docs": {},
+                      "く": {
+                        "docs": {},
+                        "だ": {
+                          "docs": {},
+                          "さ": {
+                            "docs": {},
+                            "い": {
+                              "docs": {},
+                              "。": {
+                                "docs": {
+                                  "./": {
+                                    "ref": "./",
+                                    "tf": 0.3333333333333333
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "docs": {}
         },
         "日": {
           "docs": {},
@@ -163,69 +198,34 @@
               }
             }
           }
-        },
-        "第": {
-          "1": {
-            "docs": {},
-            "章": {
-              "docs": {
-                "chapter-1.html": {
-                  "ref": "chapter-1.html",
-                  "tf": 10.5
-                }
-              },
-              "を": {
-                "docs": {},
-                "読": {
-                  "docs": {},
-                  "ん": {
-                    "docs": {},
-                    "で": {
-                      "docs": {},
-                      "く": {
-                        "docs": {},
-                        "だ": {
-                          "docs": {},
-                          "さ": {
-                            "docs": {},
-                            "い": {
-                              "docs": {},
-                              "。": {
-                                "docs": {
-                                  "./": {
-                                    "ref": "./",
-                                    "tf": 0.3333333333333333
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "docs": {}
         }
-      }
+      },
+      "length": 5
     },
-    "version": "0.5.12"
+    "corpusTokens": [
+      "この本の日本語版です。",
+      "はじめに",
+      "日本語の章からはじめにに戻るリンクです。",
+      "第1章",
+      "第1章を読んでください。"
+    ],
+    "pipeline": [
+      "stopWordFilter",
+      "stemmer"
+    ]
   },
   "store": {
     "./": {
-      "body": "はじめに\nこの本の日本語版です。\n第1章を読んでください。\n",
-      "keywords": "",
+      "url": "./",
       "title": "はじめに",
-      "url": "./"
+      "keywords": "",
+      "body": "はじめに\nこの本の日本語版です。\n第1章を読んでください。\n"
     },
     "chapter-1.html": {
-      "body": "第1章\n日本語の章からはじめにに戻るリンクです。\n",
-      "keywords": "",
+      "url": "chapter-1.html",
       "title": "第1章",
-      "url": "chapter-1.html"
+      "keywords": "",
+      "body": "第1章\n日本語の章からはじめにに戻るリンクです。\n"
     }
   }
 }
