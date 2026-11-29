@@ -29,15 +29,24 @@ importers:
 
   e2e:
     devDependencies:
+      '@honkit/markdown-legacy':
+        specifier: workspace:*
+        version: link:../packages/@honkit/markdown-legacy
       '@playwright/test':
         specifier: 1.63.0
         version: 1.63.0
       '@types/node':
         specifier: ^22.7.4
         version: 22.7.4
+      commonmark-spec:
+        specifier: 0.31.2
+        version: 0.31.2
       honkit:
         specifier: workspace:*
         version: link:../packages/honkit
+      marked:
+        specifier: 18.3.0
+        version: 18.3.0
       typescript:
         specifier: ^5.6.2
         version: 5.6.2
@@ -1448,6 +1457,9 @@ packages:
     resolution: {integrity: sha512-U7VdrJFnJgo4xjrHpTzu0yrHPGImdsmD95ZlgYSEajAn2JKzDhDTPG9kBTefmObL2w/ngeZnilk+OV9CG3d7UA==}
     engines: {node: '>= 6'}
 
+  commonmark-spec@0.31.2:
+    resolution: {integrity: sha512-vXKxmclzJPymhOJYD26G0oBjVmIcKC8p5m2DvHIq1A1btr1m0r0dT/PzRA5/nwxUbCAPedMNPEoiQE+zvuOcOw==}
+
   concat-map@0.0.1:
     resolution: {integrity: sha512-/Srv4dswyQNBfohGpz9o6Yb3Gz3SrUDqBH5rTuhGR7ahtlbYKnVxw2bCFMRljaA7EXHaXZ8wsHdodFvbkhKmqg==}
 
@@ -2356,6 +2368,11 @@ packages:
   markdown-to-ast@4.0.0:
     resolution: {integrity: sha512-8PKfQbLwTHMB52YL54zK4js0twheL0r4izlx42SMYLXIT6AClAtwhEs51wInZOLhkGufWzITABfW0S1iti97Xg==}
     deprecated: See https://github.com/textlint/textlint/issues/455
+
+  marked@18.3.0:
+    resolution: {integrity: sha512-ed8zmPXlBb3UfGXN5iHMQyMhFpdqLgoV5umUXx/Q1R+FW3q8VpqpyoKUwlENL9appo2UMvNLURDVaT3AMOryGA==}
+    engines: {node: '>= 20'}
+    hasBin: true
 
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
@@ -4085,6 +4102,8 @@ snapshots:
 
   commander@6.2.1: {}
 
+  commonmark-spec@0.31.2: {}
+
   concat-map@0.0.1: {}
 
   context-eval@0.1.0: {}
@@ -5128,6 +5147,8 @@ snapshots:
       traverse: 0.6.10
     transitivePeerDependencies:
       - supports-color
+
+  marked@18.3.0: {}
 
   math-intrinsics@1.1.0: {}
 
