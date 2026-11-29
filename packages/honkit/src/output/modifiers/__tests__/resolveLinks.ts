@@ -57,6 +57,43 @@ describe("resolveLinks", () => {
                 expect(link.attr("href")).toBe("#an-anchor");
             });
         });
+
+        // Browsers remove the tab, LF and CR from a URL, so they must be encoded to reach the id
+        test("should encode the tab, LF and CR in an anchor", () => {
+            const $ = loadHtml('<a href="#%0A">x</a>');
+            $("a").attr("href", "#\nheading\tin\rhtml\n-");
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                expect($("a").attr("href")).toBe("#%0Aheading%09in%0Dhtml%0A-");
+            });
+        });
+
+        test("should encode the newline in an anchor of a link to another page", () => {
+            const $ = loadHtml('<a href="#">x</a>');
+            $("a").attr("href", "test/cool.md#a\nb");
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                expect($("a").attr("href")).toBe("test/cool.html#a%0Ab");
+            });
+        });
+
+        test("should keep the newline in the path for browsers to remove it", () => {
+            const $ = loadHtml('<a href="#">x</a>');
+            $("a").attr("href", "assets/\nmanual.pdf#a\nb");
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                expect($("a").attr("href")).toBe("assets/\nmanual.pdf#a%0Ab");
+            });
+        });
+
+        test("should keep other characters in an anchor as written", () => {
+            const TEST = '<p><a href="#a b%20c&lt;日本語&gt;"></a></p>';
+            const $ = loadHtml(TEST);
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                expect($("a").attr("href")).toBe("#a b%20c<日本語>");
+            });
+        });
     });
 
     describe("Query string", () => {
