@@ -11,7 +11,8 @@
     "test:e2e:build": "node scripts/build-fixtures.mjs",
     "test:e2e:server": "node scripts/serve-static.mjs",
     "test:e2e:setup": "playwright install --with-deps chromium",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test:real-world": "node real-world/run.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
