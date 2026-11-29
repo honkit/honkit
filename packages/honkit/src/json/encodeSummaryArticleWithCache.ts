@@ -32,7 +32,7 @@ function encodeSummaryArticleWithCache(article: SummaryArticle, recursive?: bool
         articles = article
             .getArticles()
             .map((article) => encodeSummaryArticleWithCache(article))
-            .toJS();
+            .toArray();
     }
 
     const encodedArticle = {

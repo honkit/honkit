@@ -22,7 +22,7 @@ describe("plugin-hooks", function () {
             path: "test.js",
             package: Immutable.fromJS({
                 name: "testplugin",
-            }),
+            }) as Immutable.Map<string, any>,
             content: Immutable.fromJS({
                 hooks: {
                     "page:before": function (page) {
@@ -34,7 +34,7 @@ describe("plugin-hooks", function () {
                         return page;
                     },
                 },
-            }),
+            }) as Immutable.Map<string, any>,
         });
         const output = await createOutputWithPlugin({
             Generator: JSONGenerator,

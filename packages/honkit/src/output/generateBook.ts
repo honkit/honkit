@@ -62,7 +62,7 @@ const generateMultipleLanguages = (generator: Generator, output: Output) => {
         return processOutput(generator, langOutput);
     });
 
-    return Promise.all(bookList.toArray()).thenResolve(output);
+    return Promise.all(bookList.valueSeq().toArray()).thenResolve(output);
 };
 
 /**
@@ -183,7 +183,7 @@ function generateBook(generator, book, options = {}) {
         Promise(
             new Output({
                 book: book,
-                options: options,
+                options: options as Immutable.Map<any, any>,
                 state: state,
                 generator: generator.name
             })
