@@ -12,12 +12,11 @@
     "benchmark": "node benchmark.js",
     "build": "honkit build",
     "serve": "honkit serve",
-    "test": "jest",
-    "updateSnapshot": "jest -u"
+    "test": "vitest run",
+    "updateSnapshot": "vitest run -u"
   },
   "devDependencies": {
     "@honkit/internal-test-utils": "workspace:*",
-    "@types/jest": "^29.5.13",
     "benchmark": "^2.1.4",
     "gitbook-plugin-anchors": "^0.7.1",
     "gitbook-plugin-canonical-link": "^2.0.3",
@@ -28,7 +27,6 @@
     "gitbook-plugin-js-console": "^2.0.5",
     "gitbook-plugin-page-toc-button": "^0.1.1",
     "honkit": "workspace:*",
-    "jest": "^29.7.0",
-    "ts-jest": "^29.2.5"
+    "vitest": "^4.1.12"
   }
 }

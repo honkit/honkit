@@ -19,7 +19,7 @@ import {
  * and waits for the log of the rebuild. It does not sleep for a fixed time, except to check that nothing happens
  * and to save one file twice.
  */
-jest.setTimeout(120 * 1000);
+vi.setConfig({ testTimeout: 120 * 1000 });
 
 const FIXTURE = "serve";
 

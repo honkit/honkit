@@ -32,8 +32,8 @@
     "!__tests__"
   ],
   "scripts": {
-    "test": "jest",
-    "updateSnapshot": "jest -u"
+    "test": "vitest run",
+    "updateSnapshot": "vitest run -u"
   },
   "dependencies": {
     "@honkit/html": "workspace:*",
@@ -41,7 +41,7 @@
     "lodash": "^4.18.1"
   },
   "devDependencies": {
-    "jest": "^29.7.0"
+    "vitest": "^4.1.12"
   },
   "publishConfig": {
     "access": "public"
