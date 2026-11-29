@@ -32,17 +32,33 @@ export type CliResult = {
 export function runBuildCommand(fixtureName: string, args: string[] = []): Promise<CliResult> {
     const tmpDir = createTmpDirWithRealPath("honkit-integration-cli-");
     const outputDir = path.join(tmpDir, "_book");
+    return runCommand(["build", getFixtureDir(fixtureName), outputDir, "--log=warn", ...args], {
+        // The plugins are resolved from the working directory too, so use a directory without node_modules
+        cwd: tmpDir,
+        outputDir,
+        tmpDir
+    });
+}
+
+/**
+ * Run `honkit <command> . ...args` as a child process in a copy of a fixture book.
+ * Use it for a command that changes the files of the book. `outputDir` is the copy of the book.
+ */
+export function runCommandInFixtureCopy(command: string, fixtureName: string, args: string[] = []): Promise<CliResult> {
+    const tmpDir = createTmpDirWithRealPath("honkit-integration-cli-");
+    const bookDir = path.join(tmpDir, "book");
+    fs.cpSync(getFixtureDir(fixtureName), bookDir, { recursive: true });
+    return runCommand([command, ".", ...args], { cwd: bookDir, outputDir: bookDir, tmpDir });
+}
+
+function runCommand(args: string[], options: { cwd: string; outputDir: string; tmpDir: string }): Promise<CliResult> {
+    const { cwd, outputDir, tmpDir } = options;
     const cleanup = () => fs.rmSync(tmpDir, { recursive: true, force: true });
     return new Promise((resolve, reject) => {
-        const child = spawn(
-            process.execPath,
-            [binPath, "build", getFixtureDir(fixtureName), outputDir, "--log=warn", ...args],
-            {
-                // The plugins are resolved from the working directory too, so use a directory without node_modules
-                cwd: tmpDir,
-                stdio: ["ignore", "pipe", "pipe"]
-            }
-        );
+        const child = spawn(process.execPath, [binPath, ...args], {
+            cwd,
+            stdio: ["ignore", "pipe", "pipe"]
+        });
         let stdout = "";
         let stderr = "";
         child.stdout.on("data", (data) => {

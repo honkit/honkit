@@ -1,4 +1,5 @@
 import parsePageFromString from "./parsePageFromString";
+import { reportMarkdownMigration } from "./reportMarkdownMigration";
 
 /**
  * Parse a page, read its content and parse the YAMl header
@@ -13,6 +14,7 @@ function parsePage(book, page) {
     const file = page.getFile();
 
     return fs.readAsString(file.getPath()).then((content) => {
+        reportMarkdownMigration(book, file, content);
         return parsePageFromString(page, content);
     });
 }

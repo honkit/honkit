@@ -1,0 +1,115 @@
+import { applyMarkdownMigration, findMarkdownMigrationIssues } from "../markdownMigration";
+
+const find = (source: string) =>
+    findMarkdownMigrationIssues(source).map(({ kind, line, text, replacement }) => ({
+        kind,
+        line,
+        text,
+        replacement
+    }));
+const fix = (source: string) => applyMarkdownMigration(source, findMarkdownMigrationIssues(source));
+
+describe("findMarkdownMigrationIssues", () => {
+    describe("heading without a space after #", () => {
+        it("reports each level", () => {
+            expect(find("#One\n\n######Six\n")).toEqual([
+                { kind: "heading", line: 1, text: "#One", replacement: "# One" },
+                { kind: "heading", line: 3, text: "######Six", replacement: "###### Six" }
+            ]);
+        });
+
+        it("adds a space before closing #", () => {
+            expect(fix("##Title##\n")).toBe("## Title ##\n");
+            expect(fix("##Title ##\n")).toBe("## Title ##\n");
+        });
+
+        it("keeps the indentation and the line ending", () => {
+            expect(fix("  #Title\r\ntext\r\n")).toBe("  # Title\r\ntext\r\n");
+        });
+
+        it("does not report a heading that CommonMark reads", () => {
+            expect(find("# Title\n\n##\n\n#\tTab\n\n##　全角空白\n\nText #hashtag\n")).toEqual([]);
+        });
+
+        it("does not report more than six #", () => {
+            expect(find("#######Seven\n")).toEqual([]);
+        });
+
+        it("does not report # in a list item", () => {
+            expect(find("- #1782 is an issue\n")).toEqual([]);
+        });
+    });
+
+    describe("link whose address has spaces", () => {
+        it("reports a link and an image", () => {
+            expect(find("See [a](my page.md) and ![b](my image.png).\n")).toEqual([
+                { kind: "link", line: 1, text: "[a](my page.md)", replacement: "[a](<my page.md>)" },
+                { kind: "link", line: 1, text: "![b](my image.png)", replacement: "![b](<my image.png>)" }
+            ]);
+        });
+
+        it("reports a nested item of SUMMARY.md", () => {
+            expect(fix("* [A](a.md)\n    * [B](part one/b.md)\n")).toBe("* [A](a.md)\n    * [B](<part one/b.md>)\n");
+        });
+
+        it("keeps the spaces around the address", () => {
+            expect(fix("[a]( my page.md )\n")).toBe("[a]( <my page.md> )\n");
+        });
+
+        it("does not report an address that CommonMark reads", () => {
+            expect(
+                find('[a](<my page.md>) [b](my%20page.md) [c](page.md "title") [d](page.md \'title\') [e](page.md  )\n')
+            ).toEqual([]);
+        });
+
+        it("does not report inline code and template tags", () => {
+            expect(find("`[a](my page.md)` and [b](https://example.com/{{ book.version }}/page)\n")).toEqual([]);
+            expect(find('{% include "my file.md" %} [c]({{ "a b" }})\n')).toEqual([]);
+        });
+
+        it("reports a link in a heading without a space once, with both changes", () => {
+            expect(find("#See [a](my page.md)\n")).toEqual([
+                { kind: "heading", line: 1, text: "#See [a](my page.md)", replacement: "# See [a](<my page.md>)" }
+            ]);
+        });
+    });
+
+    describe("places that are not read as Markdown", () => {
+        it("skips fenced code blocks", () => {
+            expect(find("```\n#include\n[a](b c)\n```\n\n~~~js\n#x\n~~~\n")).toEqual([]);
+        });
+
+        it("skips a fenced code block that is closed by a longer fence only", () => {
+            expect(find("````\n```\n#x\n```\n#y\n````\n#Title\n")).toEqual([
+                { kind: "heading", line: 7, text: "#Title", replacement: "# Title" }
+            ]);
+        });
+
+        it("skips indented code blocks, but not the lines of a list", () => {
+            expect(find("Text\n\n    #include\n    [a](b c)\n\nText\n")).toEqual([]);
+            expect(find("- item\n\n    [a](b c.md)\n")).toEqual([
+                { kind: "link", line: 3, text: "[a](b c.md)", replacement: "[a](<b c.md>)" }
+            ]);
+        });
+
+        it("skips the front matter and HTML comments", () => {
+            expect(find("---\ntitle: x\n#comment\n---\n\n<!--\n#Hidden\n-->\n\n#Shown\n")).toEqual([
+                { kind: "heading", line: 10, text: "#Shown", replacement: "# Shown" }
+            ]);
+        });
+    });
+});
+
+describe("applyMarkdownMigration", () => {
+    it("changes every place, and the result has no place left", () => {
+        const source = "#Title\n\n[a](x y.md) and [b](z w.md)\n\n##More##\n";
+        const fixed = fix(source);
+        expect(fixed).toBe("# Title\n\n[a](<x y.md>) and [b](<z w.md>)\n\n## More ##\n");
+        expect(find(fixed)).toEqual([]);
+    });
+
+    it("returns the source as it is when there is no place", () => {
+        const source = "# Title\n\nText\n";
+        expect(fix(source)).toBe(source);
+    });
+});

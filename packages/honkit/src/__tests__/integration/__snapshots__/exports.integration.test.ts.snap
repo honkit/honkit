@@ -286,6 +286,27 @@ exports[`exports of honkit > when the commands are exported, their names and opt
     ],
   },
   {
+    "name": "migrate [book]",
+    "options": [
+      {
+        "defaults": "info",
+        "name": "log",
+        "values": [
+          "debug",
+          "info",
+          "warn",
+          "error",
+          "disabled",
+        ],
+      },
+      {
+        "defaults": false,
+        "name": "fix",
+        "values": undefined,
+      },
+    ],
+  },
+  {
     "name": "pdf [book] [output]",
     "options": [
       {
