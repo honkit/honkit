@@ -3,8 +3,10 @@
 HonKit 8 reads Markdown by the rules of [CommonMark](https://commonmark.org/) and [GitHub Flavored Markdown](https://github.github.com/gfm/).
 HonKit 7 reads it with an older parser, which accepts some text that CommonMark does not.
 
-Most books need no change. Four ways of writing are read differently in a way that readers see.
-`honkit migrate` rewrites them, in HonKit 7.3 or later and in HonKit 8. The changed text has the same output in both versions.
+Most books need no change. Five ways of writing are read differently in a way that readers see.
+`honkit migrate` rewrites them. The changed text has the same output in both versions.
+
+The command is in HonKit 7.3 or later and in HonKit 8. The command of HonKit 8 finds more: an [emphasis with a space inside of the marks](#an-emphasis-has-no-space-inside-of-the-marks), and the files that a page includes.
 
 ## Before the update, with HonKit 7
 
@@ -25,14 +27,14 @@ $ npx honkit migrate
 `honkit migrate` rewrites the Markdown files of the book: `SUMMARY.md`, `GLOSSARY.md`, `LANGS.md` and the pages of the summary.
 It changes only these places, and lists each change. Commit your work before you run it, so that you can review the changes with `git diff`.
 
-A file that a page includes with `{% include %}` is not a page of the summary, and it is not checked.
+A file that a page includes with `{% include %}` is not a page of the summary. HonKit 7 does not check it: `honkit migrate` of HonKit 8 does.
 
 When the build has no warning, update to HonKit 8.
 
 ## After the update, with HonKit 8
 
 1. Update `honkit` to version 8. It needs a newer Node.js than HonKit 7: see [Setup](setup.md).
-2. Run `npx honkit migrate`, if you did not run it with HonKit 7. It changes the same places.
+2. Run `npx honkit migrate`, also when you ran it with HonKit 7. It changes the same places, and two more: an emphasis with a space inside of the marks, and the Markdown files that a page includes.
 3. Build the book and look at the warnings. HonKit 8 warns about one case: a link that is not read as a link, because its address has a space.
 
     ```
@@ -109,6 +111,20 @@ When the book has to look the same in HonKit 7, write `<code>&#96;</code>`: both
 
 HonKit 7 uses the last definition of a name, CommonMark uses the first. `honkit migrate` removes the definitions before the last one, so that the links keep their address.
 Names are compared without case: `[Guide]` and `[guide]` are the same name.
+
+### An emphasis has no space inside of the marks
+
+```markdown
+** Note **, **Note ** and *note *    <!-- HonKit 7: emphasis, HonKit 8: text with the marks -->
+**Note** and *note*                  <!-- emphasis in both -->
+```
+
+CommonMark reads `**` or `*` as the start of an emphasis only when text follows it, and as the end only when text is before it.
+So `2 * 3 * 4` is not an emphasis, which HonKit 7 read as one. Translated text often has such spaces.
+
+`honkit migrate` of HonKit 8 moves the space out of the marks: `a **bold **word` becomes `a **bold** word`. The same goes for `__` and `_`.
+It keeps what HonKit 7 showed, so `2 * 3 * 4` becomes `2 *3* 4`. When the marks are signs and not an emphasis, undo that change.
+The build does not warn about it, because the marks with spaces are valid text in CommonMark.
 
 ## Other differences
 

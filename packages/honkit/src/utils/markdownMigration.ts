@@ -8,14 +8,17 @@
  * - "<code>`</code>" with another backtick in the same paragraph: kramed reads the tags first.
  *   CommonMark reads the two backticks as inline code, so "</code>" becomes text and the tag is not closed.
  * - "[name]: one" and "[name]: two": kramed uses the last definition, CommonMark uses the first.
+ * - "** text **": kramed reads an emphasis. CommonMark reads text,
+ *   because the opening mark can not be before a space and the closing mark can not be after a space.
  *
  * The source is read line by line without a Markdown parser:
  * the CommonMark parser of HonKit 8 can not be loaded on every Node.js version that HonKit 7 supports.
  * The changed source has the same output with the current parser.
+ * For an emphasis, a space moves out of the tag: readers see the same text.
  */
 
 export type MarkdownMigrationIssue = {
-    kind: "heading" | "link" | "code" | "definition";
+    kind: "heading" | "link" | "code" | "definition" | "emphasis";
     /** line number, from 1 */
     line: number;
     /** the text that needs a change */
@@ -30,7 +33,8 @@ export type MarkdownMigrationIssue = {
 };
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-const LIST_ITEM = /^(\s*(?:[-*+]|\d{1,9}[.)]))(?:([ \t]+)\S|[ \t]*$)/;
+// The text of an item can start with a no-break space, which is not a space of Markdown
+const LIST_ITEM = /^([ \t]*(?:[-*+]|\d{1,9}[.)]))(?:([ \t]+)[^ \t]|[ \t]*$)/;
 // a heading is a block of one line
 const HEADING = /^ {0,3}#/;
 const INDENTED = /^(?: {4}|\t)/;
@@ -47,6 +51,21 @@ const CODE_TAG_WITH_BACKTICK = /<code>(`+)<\/code>/g;
 // A line with other text after the address is a paragraph, not a definition.
 const LINK_DEFINITION =
     /^ {0,3}\[(?!\^)((?:\\.|[^\]\\])+)\]:[ \t]*((?:<[^<>\s]+>|[^\s<>]+)(?:[ \t]+(?:"(?:\\.|[^"\\])*"|\([^()]*\)))?)[ \t]*$/;
+// A line of "* * *" or "___" is a thematic break
+const THEMATIC_BREAK = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
+// "> text": the markers of a block quote at the start of a line
+const QUOTE_MARKERS = /^(?: {0,3}>[ \t]?)+/;
+// The rule of kramed for a strong emphasis. It is tested before the rule for an emphasis, see findEmphasisEnd().
+const STRONG = /__([^]+?)__(?!_)|\*\*([^]+?)\*\*(?!\*)/y;
+const ESCAPED_CHARACTER = /\\[\\`*{}[\]()#$+\-.!_>~|]/y;
+// Text where an emphasis is not searched:
+// - an HTML tag and an address
+// - the description of an image, which is not read as Markdown
+// - "[name]" that is not followed by "(address)": the name of a link definition has to stay as it is written
+// - the address and the title of a link, and the name of a definition after the text of a link
+const NOT_EMPHASIS =
+    /<[^<>]*>|https?:\/\/[^\s<]+|!\[[^\]]*\]|\[[^[\]]*\](?!\()|\]\((?:<[^<>]*>|[^()\s]*)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)|\]\[[^\]]*\]/y;
+const STARTS_NOT_EMPHASIS = new Set(["<", "h", "!", "[", "]"]);
 // Inline code and template tags are not read as Markdown. They are hidden before the search.
 // A template tag can be anywhere in the source and can go over several lines.
 // Inline code on one line is matched in the same pass, so that "{{" in inline code does not open a template tag.
@@ -74,7 +93,7 @@ function getIndentWidth(line: string): number {
     return /^[ \t]*/.exec(line)[0].replace(/\t/g, "    ").length;
 }
 
-type InlineChange = { kind: "link" | "code"; start: number; end: number; replacement: string };
+type InlineChange = { kind: "link" | "code" | "emphasis"; start: number; end: number; replacement: string };
 type LinkDefinition = { name: string; target: string; index: number; lineStart: number; line: string };
 
 /**
@@ -95,7 +114,104 @@ function findCodeTags(text: string): RegExpMatchArray[] {
     );
 }
 
-export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIssue[] {
+/**
+ * The end of an emphasis that starts with the mark at `index`, as kramed reads it, or -1.
+ * It is the rule /_((?:__|[^])+?)_\b|\*((?:\*\*|[^])+?)\*(?!\*)/ of kramed, without a regular expression:
+ * the expression can take a very long time on a line with many marks.
+ */
+function findEmphasisEnd(text: string, index: number): number {
+    const mark = text[index];
+    // "*" closes when no "*" follows it, "_" closes at the end of a word
+    const closes = (position: number) =>
+        text[position] === mark && (mark === "*" ? text[position + 1] !== "*" : !/\w/.test(text[position + 1] ?? ""));
+    // The text of the emphasis is read with two marks ("**") as one step, when they are there.
+    const doubleMarks: number[] = [];
+    let position = index + 1;
+    while (position < text.length) {
+        if (position > index + 1 && closes(position)) {
+            return position + 1;
+        }
+        if (text[position] === mark && text[position + 1] === mark) {
+            doubleMarks.push(position);
+            position += 2;
+        } else {
+            position++;
+        }
+    }
+    // No end is found. Then the second of two marks can be the end, and the last one is tried first.
+    for (let last = doubleMarks.length - 1; last >= 0; last--) {
+        if (closes(doubleMarks[last] + 1)) {
+            return doubleMarks[last] + 2;
+        }
+    }
+    return -1;
+}
+
+/**
+ * "** text **" and "*text *" in a line: an emphasis of kramed that CommonMark reads as text, because of the spaces.
+ * `searchable` is the line with code and template tags hidden, `offset` is the position of `searchable` in the line.
+ */
+function findSpacedEmphasis(line: string, searchable: string, offset: number, changes: InlineChange[]) {
+    let index = 0;
+    while (index < searchable.length) {
+        const character = searchable[index];
+        if (character === "\\") {
+            ESCAPED_CHARACTER.lastIndex = index;
+            index += ESCAPED_CHARACTER.test(searchable) ? 2 : 1;
+            continue;
+        }
+        if (STARTS_NOT_EMPHASIS.has(character)) {
+            NOT_EMPHASIS.lastIndex = index;
+            const skipped = NOT_EMPHASIS.exec(searchable);
+            if (skipped) {
+                index += skipped[0].length;
+                continue;
+            }
+        }
+        if (character !== "*" && character !== "_") {
+            index++;
+            continue;
+        }
+        STRONG.lastIndex = index;
+        const strong = STRONG.exec(searchable);
+        const matchEnd = strong ? index + strong[0].length : findEmphasisEnd(searchable, index);
+        if (matchEnd === -1) {
+            index++;
+            continue;
+        }
+        const markLength = strong ? 2 : 1;
+        const inner = searchable.slice(index + markLength, matchEnd - markLength);
+        const lead = /^\s*/.exec(inner)[0];
+        const trail = lead.length === inner.length ? "" : /\s*$/.exec(inner)[0];
+        const start = offset + index;
+        const end = offset + matchEnd;
+        const mark = line.slice(start, start + markLength);
+        const text = line.slice(start + markLength + lead.length, end - markLength - trail.length);
+        // "* **text** *": without the space, the marks would be one run of marks, which is read in another way.
+        const joinsMarks = text.startsWith(mark[0]) || text.endsWith(mark[0]);
+        if ((lead !== "" || trail !== "") && text !== "" && !joinsMarks) {
+            // The spaces move out of the emphasis. Next to a space or at the end of the line, they are removed:
+            // spaces at the start of a line can start a code block, and two spaces at the end are a line break.
+            const isText = (neighbor: string | undefined) => neighbor !== undefined && !/\s/.test(neighbor);
+            changes.push({
+                kind: "emphasis",
+                start,
+                end,
+                replacement: `${isText(line[start - 1]) ? lead : ""}${mark}${text}${mark}${isText(line[end]) ? trail : ""}`
+            });
+        } else {
+            // kramed looks for an emphasis in the text of an emphasis
+            findSpacedEmphasis(line, inner, start + markLength, changes);
+        }
+        index = matchEnd;
+    }
+}
+
+export function findMarkdownMigrationIssues(
+    source: string,
+    // The build reports links only: it does not need the search for an emphasis.
+    { emphasis = true }: { emphasis?: boolean } = {}
+): MarkdownMigrationIssue[] {
     const issues: MarkdownMigrationIssue[] = [];
     const definitions: LinkDefinition[] = [];
     const lines = source.split("\n");
@@ -148,6 +264,7 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
 
     let offset = 0;
     let fence: string | null = null;
+    let isFenceInQuote = false;
     let inFrontMatter = /^---\r?$/.test(lines[0] ?? "");
     let inComment = false;
     let rawHtmlEnd: string | null = null;
@@ -169,8 +286,17 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
             return endBlock();
         }
 
+        // "> text": code in a block quote starts after the markers of the quote.
+        // In a code block that is not in a quote, ">" is text of the code.
+        const quoteMarkers = fence && !isFenceInQuote ? null : QUOTE_MARKERS.exec(line);
+        const content = quoteMarkers ? line.slice(quoteMarkers[0].length) : line;
+        if (fence && isFenceInQuote && !quoteMarkers) {
+            // the quote ended, and its code block with it
+            fence = null;
+        }
+
         // fenced code block
-        const fenceMatch = FENCE.exec(line);
+        const fenceMatch = FENCE.exec(content);
         if (fence) {
             if (fenceMatch && fenceMatch[1][0] === fence[0] && fenceMatch[1].length >= fence.length) {
                 fence = null;
@@ -180,6 +306,7 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
         }
         if (fenceMatch) {
             fence = fenceMatch[1];
+            isFenceInQuote = quoteMarkers !== null;
             previousIsBlank = false;
             return endBlock();
         }
@@ -209,15 +336,15 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
             return endBlock();
         }
 
-        if (line.trim() === "") {
+        if (content.trim() === "") {
             previousIsBlank = true;
             return endBlock();
         }
 
         // An indented line after an empty line is code.
         // In a list it continues the item, unless it has 4 more spaces than the text of the item.
-        const isIndented = INDENTED.test(line);
-        const isCodeIndented = inList ? getIndentWidth(line) >= listContentIndent + 4 : isIndented;
+        const isIndented = INDENTED.test(content);
+        const isCodeIndented = inList && !quoteMarkers ? getIndentWidth(line) >= listContentIndent + 4 : isIndented;
         if (isCodeIndented && (previousIsBlank || inIndentedCode)) {
             inIndentedCode = true;
             previousIsBlank = false;
@@ -282,6 +409,17 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
                 end,
                 replacement: `${linkStart}<${originalAddress}>${after}`
             });
+        }
+
+        // An emphasis with a link or a code tag that is changed in it is found after that change, in the next search.
+        if (emphasis && /[*_]/.test(searchable) && !THEMATIC_BREAK.test(searchable)) {
+            const marker = LIST_ITEM.exec(searchable);
+            const textStart = marker ? marker[1].length : 0;
+            const found: InlineChange[] = [];
+            findSpacedEmphasis(line, searchable.slice(textStart), textStart, found);
+            links.push(
+                ...found.filter(({ start, end }) => !links.some((change) => start < change.end && change.start < end))
+            );
         }
 
         // The hidden line is tested: "#" in a template tag over several lines is not a heading.
@@ -372,7 +510,8 @@ export function formatMarkdownMigrationIssue(filePath: string, issue: MarkdownMi
     const reasons = {
         heading: 'is not a heading in CommonMark. Add a space after "#"',
         link: "is not a link in CommonMark. Put the address in <...>",
-        code: "is not closed in CommonMark, because the backtick starts inline code. Write it as inline code"
+        code: "is not closed in CommonMark, because the backtick starts inline code. Write it as inline code",
+        emphasis: "is not an emphasis in CommonMark, because of the space inside of the marks. Move the space out"
     };
     return `${place} ${reasons[issue.kind]}: "${shorten(issue.replacement)}"`;
 }

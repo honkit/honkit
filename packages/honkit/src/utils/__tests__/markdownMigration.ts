@@ -226,6 +226,106 @@ describe("applyMarkdownMigration", () => {
         });
     });
 
+    describe("emphasis with a space inside of the marks", () => {
+        it("reports a strong emphasis and an emphasis", () => {
+            expect(find("a ** bold ** b and *em *c\n")).toEqual([
+                { kind: "emphasis", line: 1, text: "** bold **", replacement: "**bold**" },
+                { kind: "emphasis", line: 1, text: "*em *", replacement: "*em* " }
+            ]);
+            expect(fix("a __ bold __ b and _em _ c\n")).toBe("a __bold__ b and _em_ c\n");
+        });
+
+        it("moves the space out of the marks when text is next to them", () => {
+            expect(fix("a** bold**b\n")).toBe("a **bold**b\n");
+            expect(fix("a**bold **b\n")).toBe("a**bold** b\n");
+            expect(fix("*superuser *（管理者）\n")).toBe("*superuser* （管理者）\n");
+        });
+
+        it("removes the space at the start and at the end of a line", () => {
+            expect(fix("**   Note:** text\n")).toBe("**Note:** text\n");
+            expect(fix("text **bold  **\n")).toBe("text **bold**\n");
+            expect(fix("> ** Note ** text\n")).toBe("> **Note** text\n");
+        });
+
+        it("reads a no-break space as a space", () => {
+            expect(fix("a **\u00a0bold** b\n")).toBe("a **bold** b\n");
+        });
+
+        it("does not report an emphasis that CommonMark reads", () => {
+            expect(find("**bold**, *em*, __bold__, _em_ and **two words**\n")).toEqual([]);
+        });
+
+        it("does not report marks that are not an emphasis in HonKit 7", () => {
+            expect(find("2 * 3 = 6\n\n* * *\n\n___\n\na \\** b ** c\n\nsnake_case _name\n")).toEqual([]);
+        });
+
+        it("does not read the marker of a list item as a mark", () => {
+            expect(find("* item\n* other item*\n*\u00a0**head** text\n")).toEqual([]);
+            expect(fix("* ** bold ** item\n")).toBe("* **bold** item\n");
+            expect(fix("1. * em * item\n")).toBe("1. *em* item\n");
+        });
+
+        it("does not report code, a template tag, an HTML tag and an address", () => {
+            expect(find("`** code **` and {{ a ** b ** c }}\n\n```\n** code **\n```\n")).toEqual([]);
+            expect(find('<a title="* a *">text</a> and https://example.com/a_b_ c_\n')).toEqual([]);
+            expect(find("[text](a_b.md) and [other](c_d.md) _\n")).toEqual([]);
+        });
+
+        it("reports an emphasis in the text of an emphasis", () => {
+            expect(fix("**outer * inner * text**\n")).toBe("**outer *inner* text**\n");
+        });
+
+        it("keeps the emphasis that HonKit 7 reads between two signs", () => {
+            expect(fix("2 * 3 * 4\n")).toBe("2 *3* 4\n");
+        });
+
+        it("does not join the marks with a mark of the text", () => {
+            expect(find("download * **.msi** file*\n")).toEqual([]);
+        });
+
+        it("is changed in a heading without a space", () => {
+            expect(fix("#The ** bold ** title\n")).toBe("# The **bold** title\n");
+        });
+
+        it("is changed after the link in it, in the next search", () => {
+            const once = fix("** [a](my page.md) **\n");
+            expect(once).toBe("** [a](<my page.md>) **\n");
+            expect(fix(once)).toBe("**[a](<my page.md>)**\n");
+        });
+
+        it("does not report code in a block quote", () => {
+            expect(find("> ~~~md\n> ** example **\n> ~~~\n")).toEqual([]);
+            expect(find("> text\n>\n>     ** example **\n")).toEqual([]);
+            // ">" in a code block that is not in a quote is text of the code
+            expect(find("```\n> ```\n** example **\n```\n")).toEqual([]);
+        });
+
+        it("reads the text after a block quote whose code block is not closed", () => {
+            expect(fix("> ```\n> code\n\n** bold ** text\n")).toBe("> ```\n> code\n\n**bold** text\n");
+        });
+
+        it("does not change the name of a link definition, a title and the description of an image", () => {
+            expect(find("[Guide][** quick **] and [** short **]\n\n[** quick **]: guide.md\n[** short **]: short.md\n")).toEqual(
+                []
+            );
+            expect(find('[a](b.md "** title **") and ![** alt **](c.png)\n')).toEqual([]);
+        });
+
+        it("still reports an emphasis in the text of a link", () => {
+            expect(fix("[** bold ** text](a.md)\n")).toBe("[ **bold** text](a.md)\n");
+        });
+
+        it("reads a line with many marks in a short time", () => {
+            const start = Date.now();
+            expect(find(`*${"**".repeat(50000)}\n\n_${"__".repeat(50000)}\n\n${"* a ".repeat(20000)}\n`)).toBeDefined();
+            expect(Date.now() - start).toBeLessThan(2000);
+        });
+
+        it("is not searched when the option is off", () => {
+            expect(findMarkdownMigrationIssues("a ** bold ** b and [a](my page.md)\n", { emphasis: false })).toHaveLength(1);
+        });
+    });
+
     describe("link definition that is written twice", () => {
         it("reports the definitions before the last one", () => {
             const source = "[a][Name]\n\n[name]: one.md\n[other]: other.md\n[NAME]: two.md\n";

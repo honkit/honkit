@@ -39,7 +39,7 @@ export function reportMarkdownMigration(book, file, content: string): void {
     if (!enabled || isLegacyMarkdownParser() || !isMarkdown(file)) {
         return;
     }
-    const issues = findMarkdownMigrationIssues(content).filter((issue) => issue.kind === "link");
+    const issues = findMarkdownMigrationIssues(content, { emphasis: false }).filter((issue) => issue.kind === "link");
     if (issues.length === 0) {
         return;
     }
