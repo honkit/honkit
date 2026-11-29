@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795918323420,
+  "lastUpdate": 1795918346844,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -13855,6 +13855,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.19,
             "range": "±1.44%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8fb6596a9130a621b97172ec8c143977d92609ee",
+          "message": "feat: add honkit build --profile and a CI job comparing build performance (#582)\n\n<!-- claude-projects-attribution: {\"github_login\":\"azu\"} -->\n_Requested by **azu** · [project\nthread](https://claude.ai/code/project/chan_01FvVoMEtg1FrLMj68qGru4t?thread=cmsg_01FvVoMEtg1FrLMj68qGru4tPrBAniPR17n6jUBN4m2eyZ)_\n\n## Summary\n\nAdd a way to see where `honkit build` spends time, and show the\nbuild-time difference of base and head on every PR, like textlint and\nsecretlint do (`--profile` + base/head comparison CI).\n\n### `honkit build --profile` / `--profile-output <file>`\n\nPrints tables after the build (to stdout, also with `--log error`).\n`--profile-output` also writes the same data as JSON (`version: 1`).\n\n- **Phase**: parse, preparePlugins/Pages/Assets, hooks (`config`,\n`init`, `finish:before`, `finish`), generator init/finish,\ngenerateAssets, generatePages\n- **Render**: per-page steps: `context`, `prepare`, `template`, `parse`,\n`postRender`, `modifyHTML`, `layout` (theme), `write`\n- **Helper**: theme helpers `getPageByPath` / `getArticleByPath` with\ncall counts\n- **Hook**: each plugin hook, named `<plugin> <hook>`\n- **Page**: slowest pages (top 10 in the table, all pages in JSON)\n- Header: total, startup (module loading), CPU user/system, max RSS\n\nWith `--profile`, pages are generated **one by one**. Pages are normally\ngenerated concurrently with `Promise.all`, so the wall time of each step\nincluded other pages (the first try showed `modifyHTML` 16s in a 1.2s\nphase). Sequential generation makes per-page and per-step times add up.\nThe output files are the same (tested). When the profile is off, every\nwrapper returns the original value, so a normal build does not change.\n\nExample (200-page synthetic book, 4 vCPU):\n\n```\nTime(ms)  Count  Max(ms)  Helper\n--------  -----  -------  -------------\n15260.00  80802     7.53  getPageByPath\n```\n\n`getPageByPath` is 15.3s of the 21.7s page generation, with 80,802 calls\nfor 201 pages. This is the O(n²) summary lookup of #245. The fix itself\nis not in this PR; this tooling should make its gain visible as a drop\nin both time and call count.\n\n### CI: `perf` workflow\n\nOne job on `pull_request` (paths: `packages/**`,\n`examples/benchmark/**`, `scripts/perf/**`, `pnpm-lock.yaml`, the\nworkflow):\n\n1. Check out head and base (`pull_request.base.sha`), install and build\nboth.\n2. Benchmark three books with `scripts/perf/bench.mjs`: HonKit `docs` (5\nruns), `examples/benchmark` with plugins (5 runs), and a generated\n200-page book (3 runs). base and head runs alternate on the same\nmachine. Each run is a cold build in a new process with `--reload`.\nAfter the timed runs, one extra `--profile-output` build per side\n(skipped for a side without `--profile`, e.g. base of this PR).\n3. `scripts/perf/report.mjs` writes Markdown: median/min diff, max RSS,\nand base/head tables for phase, render step, theme helper (with call\ncounts), plugin hook and slowest pages. Changes over 5% **and** 50ms are\nmarked.\n4. Job summary always; a sticky comment (`<!-- honkit-perf-report -->`)\nonly for PRs from this repo, because fork PRs get a read-only token.\n\nThe job only reports and does not fail on a regression, because CI\ntiming is noisy. Expected time is about 6–8 minutes, mostly the\nsynthetic book (~25s per build now).\n\n- `scripts/perf/generate-book.mjs`: deterministic synthetic book (nested\nSUMMARY, links between pages, headings, lists, tables, code blocks).\n- `bench.mjs` sets `NODE_PATH` to the book's `node_modules`, because\nHonKit resolves plugins relative to its own install and the benchmarked\nHonKit is outside the book. `--target-book` builds each side's own copy\nof a book with plugins.\n- The existing `benchmark.yml` (master push → gh-pages chart) is kept.\n\n### AGENTS.md\n\nNew `AGENTS.md` with commands and a **Performance check** rule: changes\nto the build, theme, built-in plugins, parsers and dependency updates\nneed a before/after `--profile` check, and a PR that makes the build\nslower by more than 5% must explain why or fix it. `CONTRIBUTING.md`,\n`.copilot-instructions.md` and `docs/faq.md` (\"Why is my build slow?\")\nlink to it.\n\n## Test\n\n- New tests: `src/utils/__tests__/profile.test.ts` (aggregation,\ndisabled mode, promise/throw handling, table format) and\n`src/cli/__tests__/build-profile.test.ts` (black-box build with\n`--profile-output`: report shape, page names, render steps, helper\ncounts, plugin hooks, printed tables; output HTML of `--profile` equals\na normal build).\n- `honkit` tests pass except the 2 `fetchRemoteImages` tests that need\nnetwork access (same failure on `master` here).\n- `pnpm run lint` and `pnpm run format:check` pass.\n- Ran `bench.mjs` + `report.mjs` locally against a `master` worktree for\nall three books (base without `--profile` shows only head's profile, as\nintended).\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T11:10:51+09:00",
+          "tree_id": "1c34885b9b1af4b15ea09631f071c5933bb418a4",
+          "url": "https://github.com/honkit/honkit/commit/8fb6596a9130a621b97172ec8c143977d92609ee"
+        },
+        "date": 1795918345838,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.31,
+            "range": "±1.74%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
