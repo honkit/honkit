@@ -1,0 +1,36 @@
+name: test-packed
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+env:
+  CI: true
+  NODE_VERSION: 24
+permissions:
+  contents: read
+jobs:
+  packed:
+    # The workspace can load devDependencies and files that are not published.
+    # This job installs the packed tarballs into an empty project and builds a book,
+    # so it fails when the package published to npm would not work.
+    name: "Packed tarball smoke test"
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - name: setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          cache: 'pnpm'
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install
+        run: pnpm install
+      - name: Build
+        run: pnpm run build
+      - name: Test the packed tarballs
+        run: pnpm run test:packed
