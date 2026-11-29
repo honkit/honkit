@@ -30,7 +30,7 @@ function triggerLiveReload() {
 function waitForCtrlC() {
     const d = Promise.defer();
 
-    process.on("SIGINT", () => {
+    process.once("SIGINT", () => {
         d.resolve();
     });
 
@@ -44,7 +44,8 @@ function startServer(args, kwargs) {
     const book = getBook(args, kwargs);
     const hasWatch = kwargs["watch"];
     const hasOpen = kwargs["open"];
-    const hasLiveReloading = kwargs["live"];
+    // The livereload server starts only with the file watcher, so the pages need the script only then
+    const hasLiveReloading = hasWatch && kwargs["live"];
     const reload = kwargs["reload"];
     const Generator = Output.getGenerator(kwargs.format);
     const logger = book.getLogger();
@@ -71,8 +72,15 @@ function startServer(args, kwargs) {
         })
         .then(() => {
             if (!hasWatch) {
-                return waitForCtrlC();
+                // Close the server, otherwise it keeps the process running after CTRL+C
+                return waitForCtrlC().then(() => server.stop());
             }
+            // A file can be saved while it is being edited, for example book.json with a syntax error.
+            // Report the error and keep serving the last output, so that the next change is built again.
+            const onRebuildError = (error) => {
+                logger.error.ln("Rebuild failed");
+                logger.error.ln((error && (error.stack || error.message)) || error);
+            };
             // update book immutably. does not use book again
             // Pass outputFolder to watch to prevent infinite rebuild loops
             // https://github.com/honkit/honkit/issues/491
@@ -107,9 +115,11 @@ function startServer(args, kwargs) {
                         return incrementalBuild({
                             output: changedOutput,
                             Generator
-                        }).then(() => {
-                            if (hasLiveReloading) triggerLiveReload();
-                        });
+                        })
+                            .then(() => {
+                                if (hasLiveReloading) triggerLiveReload();
+                            })
+                            .then(undefined, onRebuildError);
                     }
 
                     // Full rebuild for structure changes, new files, or non-markdown files
@@ -121,10 +131,17 @@ function startServer(args, kwargs) {
                         hasLiveReloading,
                         Generator,
                         reload
-                    }).then((output) => {
-                        lastOutput = output;
-                        if (hasLiveReloading) triggerLiveReload();
-                    });
+                    })
+                        .then((output) => {
+                            lastOutput = output;
+                            if (hasLiveReloading) triggerLiveReload();
+                        })
+                        .then(undefined, (error) => {
+                            // The last output does not know the pages of the failed build,
+                            // so the next change must be a full rebuild, not a partial build on the old output
+                            lastOutput = null;
+                            onRebuildError(error);
+                        });
                 }
             });
             // A change made before this point may be missed, because the watcher is still scanning the book.

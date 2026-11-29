@@ -183,7 +183,7 @@ Content of chapter 1.
 
             await buildBook();
 
-            // Use iterateDirectoryContents like snapshot-honkit.ts
+            // Use iterateDirectoryContents to read the output files
             const maskContent = (content: string) => {
                 return content
                     .replace(/gitbook\.page\.hasChanged\(.*\);/g, "")
