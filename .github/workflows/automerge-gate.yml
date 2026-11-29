@@ -1,0 +1,32 @@
+name: automerge-gate
+
+# Aggregates every check on a PR into one required check (automerge-gate/all-passed),
+# so GitHub auto-merge can wait for all CI without listing each check in the ruleset.
+# Public mode: honkit accepts fork PRs, where GITHUB_TOKEN is read-only.
+# https://github.com/pkgdeps/automerge-gate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, auto_merge_enabled]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: automerge-gate/all-passed # must match the required check in the ruleset
+    runs-on: ubuntu-latest
+    # The action has no timeout input; this bounds the polling loop.
+    # The test matrix (macOS/Windows/Ubuntu x Node 20/22/24) usually takes 3-5 minutes.
+    timeout-minutes: 20
+    permissions:
+      checks: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: pkgdeps/automerge-gate@e236ff324ef647b5810d1a563739bc8ed9e8caf2 # v5.1.0
+        with:
+          gate-mode: 'public'
