@@ -1,0 +1,82 @@
+{
+  "$comment": "Public books built with HonKit. Each entry is pinned to a commit so that runs are comparable over time. Update `commit` on purpose, not automatically.",
+  "books": [
+    {
+      "name": "js-primer",
+      "repository": "https://github.com/asciidwango/js-primer",
+      "commit": "b455f3182f114dabb9d759c69aeabbdf9b7bd391",
+      "install": ["npm", "ci"],
+      "pages": [
+        "index.html",
+        "basic/function-declaration/index.html",
+        "use-case/todoapp/index.html"
+      ],
+      "note": "Japanese book, 60 pages, root: ./source/, custom plugins (sandpack, include-codeblock, js-console). Uses honkit ^7."
+    },
+    {
+      "name": "learn-javascript",
+      "repository": "https://github.com/sumn2u/learn-javascript",
+      "commit": "ce313a5fbc14faa340c8c2ac72fab0fbe7f052be",
+      "install": ["npm", "install"],
+      "pages": ["index.html", "en/index.html", "en/basics/index.html"],
+      "note": "Multilingual book (LANGS.md) with about 1,000 Markdown files and a third-party theme plugin. Uses honkit ^4."
+    },
+    {
+      "name": "djangogirls-tutorial",
+      "repository": "https://github.com/DjangoGirls/tutorial",
+      "commit": "1494dcace26774c2f855eff74ab8b1acf0986974",
+      "install": ["npm", "install"],
+      "relaxEngines": ["gitbook-plugin-codeblock-label"],
+      "pages": [
+        "index.html",
+        "en/index.html",
+        "ja/index.html",
+        "en/django_installation/index.html"
+      ],
+      "note": "Multilingual book (LANGS.md, 20 languages, about 680 Markdown files). Uses honkit ^3.4.0."
+    },
+    {
+      "name": "algorithm-archive",
+      "repository": "https://github.com/algorithm-archivists/algorithm-archive",
+      "commit": "38c40e075d8a454f97aca03624d4ce398d16470a",
+      "install": ["npm", "install"],
+      "relaxEngines": ["gitbook-plugin-prism"],
+      "pages": [
+        "index.html",
+        "contents/euclidean_algorithm/euclidean_algorithm.html"
+      ],
+      "note": "Code-heavy book with include-codeblock, prism, mathjax and bibtex plugins installed from git. Uses honkit ^3.6.16."
+    },
+    {
+      "name": "misp-book",
+      "repository": "https://github.com/MISP/misp-book",
+      "commit": "c932e5698b61509be8d1bc28a04bfb562931e65c",
+      "packageJson": {
+        "name": "misp-book-real-world",
+        "private": true,
+        "dependencies": {
+          "honkit": "^7.0.0",
+          "gitbook-plugin-advanced-emoji": "*",
+          "gitbook-plugin-anchors": "*",
+          "gitbook-plugin-atoc": "*",
+          "gitbook-plugin-codesnippet": "*",
+          "gitbook-plugin-github": "*",
+          "gitbook-plugin-image-class": "*",
+          "gitbook-plugin-last-modified": "*",
+          "gitbook-plugin-sitemap": "*"
+        }
+      },
+      "install": ["npm", "install"],
+      "pages": ["index.html", "quick-start/index.html"],
+      "note": "Last commit before the book moved from HonKit to Quarto (MISP/misp-book#301). The repository has no package.json, so the plugins of its old CI are listed here."
+    },
+    {
+      "name": "javascript-plugin-architecture",
+      "repository": "https://github.com/azu/JavaScript-Plugin-Architecture",
+      "commit": "0295af316de9e88b2018bc1c8a799e503a3cd713",
+      "install": ["npm", "install"],
+      "pages": ["index.html", "ja/jQuery/index.html"],
+      "note": "Small Japanese book with old GitBook plugins (richquotes, japanese-support). Uses honkit ^3.6.6. Its package-lock.json is out of sync with package.json, so `npm ci` fails."
+    }
+  ]
+}

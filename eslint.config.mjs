@@ -20,6 +20,7 @@ export default [
             ".nx/",
             "**/_assets/",
             "e2e/dist/",
+            "e2e/.real-world/",
             "**/playwright-report/",
             "**/test-results/"
         ]
