@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795958095555,
+  "lastUpdate": 1795993308531,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -15560,6 +15560,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.23,
             "range": "±0.74%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a19e565407c5ddf64ecd6f8fb61aefa79809f59e",
+          "message": "perf: reuse compiled theme templates and speed up the lunr search index (#644)\n\n<!-- claude-projects-attribution: {\"github_login\":\"azu\"} -->\n_Requested by **azu** · [project\nthread](https://claude.ai/code/project/chan_01FvVoMEtg1FrLMj68qGru4t?thread=cmsg_01FvVoMEtg1FrLMj68qGru4tW9RsRWRYFS3mrB7PtcnefX)_\n\n## Summary\n\nTwo changes that remove most of the CPU time of a build. The output is\nunchanged (no `__snapshots__` diff).\n\nA CPU profile of the DjangoGirls tutorial (20 languages, 516 pages) on\nmaster showed two hotspots:\n\n1. **Theme templates were compiled for every page** (~29% of samples).\n`renderTemplate` creates a new nunjucks environment per render (template\nblocks write to an object of that render), so its template cache is\nalways empty and `page.html`, `layout.html`, `summary.html`,\n`header.html`, ... are lexed, parsed and compiled again for each page.\n2. **lunr 0.5.12 `Index#add` is quadratic** (~28%). It counts each token\nby `filter`ing the whole field, and inserts tokens one by one into\nsorted arrays (per document and for the whole corpus).\n\n### 1. `perf: reuse compiled theme templates between pages`\n\n- New `templating/compileCache.ts`. The compiled code of a nunjucks\ntemplate does not depend on the environment: it gets `env`, `context`\nand `runtime` as arguments and looks up filters and extensions through\n`env` at run time. It depends on the source, the path (relative\nincludes), `env.opts`, the async filters and the extensions (the parser\nneeds their tags).\n- The cache key contains all of these. Block extensions of plugins (a\nnew object per environment) are described by their block name, end tag\nand sub-blocks; other extensions by their class and own values (or by\nthe object itself for plain objects). When the environment can not be\ndescribed, nothing is cached.\n- Only templates read from a file are cached (loader results and the\nlayout in `renderFile`), one entry per path, and the entry is replaced\nwhen the source changes (so `honkit serve` picks up edited layouts).\nPage content is not cached.\n- When a source can not be compiled, it is given to nunjucks as is, so\nerrors are reported as before.\n\n### 2. `perf(lunr): add pages to the search index without quadratic\nsteps`\n\n- `@honkit/honkit-plugin-lunr` adds documents with its own\n`addDocument`: token counts with a `Map`, sorted unique tokens with\n`Set` + `sort()` (the same order as `lunr.SortedSet`, which compares\nwith `<`/`>`), corpus tokens collected in a `Set` and sorted once before\nwriting, and the pipeline result cached per word.\n- The written `search_index.json` is byte-identical to the one of\n`Index#add` (checked by a new test, and on all 20 languages of\nDjangoGirls in both `ignoreSpecialCharacters` modes).\n\n## Performance\n\nDjangoGirls tutorial (pinned commit of `e2e/real-world`, old plugins of\nthe book's HonKit hidden as in `run.mjs`), cold builds alternating on\nthe same 4 vCPU machine, 3 rounds. The machine is shared and noisy, so\nthe absolute numbers vary between rounds; the order never changed.\n\n| | round 1 | round 2 | round 3 | median |\n| --- | ---: | ---: | ---: | ---: |\n| master (7c92790) | 122.5s | 77.1s | 60.2s | 77.1s |\n| + template cache | 49.8s | 65.1s | 45.8s | 49.8s |\n| + lunr (this PR) | 32.0s | 25.0s | 23.3s | **25.0s (-68%)** |\n\nAn earlier alternating run of master vs this PR: 58.3 / 69.1 / 61.8s vs\n30.7 / 23.8 / 29.6s (median 61.8s → 29.6s, -52%).\n\n`scripts/perf/bench.mjs`, 5 runs:\n\n| book | master | this PR | diff |\n| --- | ---: | ---: | ---: |\n| docs (27 pages) | 1.86s | 1.43s | -23.0% |\n| examples/benchmark (88 pages) | 4.23s | 3.41s | -19.5% |\n\nThe output of every DjangoGirls build was compared with master: no\ndifference except the build time in the page JSON (JSON files compared\nafter parsing, because the key order of `search_index.json` already\ndepends on the order of concurrent page generation on master).\n\n## Test\n\n- `packages/honkit/src/templating/__tests__/compileCache.ts`: cached\ntemplates use the context and blocks of each render; a changed file is\ncompiled again; a template compiled with a block is not reused by an\nengine without it; errors are reported as nunjucks does. Checked that\nthe test fails when the extensions are left out of the key, and when the\nsource is not compared.\n- `@honkit/honkit-plugin-lunr`: the written index is the same string as\n`lunr`'s own `Index#add` (30 pages, stop words, stemming, `C++`,\nnon-ASCII, `__proto__`, empty page, the same URL twice), for both\n`ignoreSpecialCharacters` values. Checked that it fails without sorting\nthe tokens and with a wrong token count.\n- `pnpm test` and `pnpm run lint` pass locally.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T23:00:40Z",
+          "tree_id": "70ccebce984e837ad526909039494a7a6b5cc929",
+          "url": "https://github.com/honkit/honkit/commit/a19e565407c5ddf64ecd6f8fb61aefa79809f59e"
+        },
+        "date": 1795993307567,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.27,
+            "range": "±1.78%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
