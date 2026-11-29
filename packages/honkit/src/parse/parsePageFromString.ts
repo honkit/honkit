@@ -1,6 +1,6 @@
-import Immutable from "immutable";
 import fm from "front-matter";
 import direction from "direction";
+import { fromJS } from "../utils/immutableCompat";
 
 /**
  * Parse a page, its content and the YAMl header
@@ -16,7 +16,7 @@ function parsePageFromString(page, content) {
 
     return page.merge({
         content: parsed.body,
-        attributes: Immutable.fromJS(parsed.attributes),
+        attributes: fromJS(parsed.attributes),
         dir: direction(parsed.body)
     });
 }

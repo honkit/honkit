@@ -3,6 +3,7 @@ import File from "./file";
 import PluginDependency from "./pluginDependency";
 import configDefault from "../constants/configDefault";
 import reducedObject from "../utils/reducedObject";
+import { fromJS, mergeDeep } from "../utils/immutableCompat";
 
 class Config extends Immutable.Record(
     {
@@ -53,7 +54,7 @@ class Config extends Immutable.Record(
         keyPath = Config.keyToKeyPath(keyPath);
 
         if (!values.hasIn(keyPath)) {
-            return Immutable.fromJS(def);
+            return fromJS(def);
         }
 
         return values.getIn(keyPath);
@@ -66,7 +67,7 @@ class Config extends Immutable.Record(
     setValue(keyPath: string | string[], value: any): Config {
         keyPath = Config.keyToKeyPath(keyPath);
 
-        value = Immutable.fromJS(value);
+        value = fromJS(value);
 
         let values = this.getValues();
         values = values.setIn(keyPath, value);
@@ -117,7 +118,7 @@ class Config extends Immutable.Record(
      * @returns {Config}
      */
     updateValues(values) {
-        values = Immutable.fromJS(values);
+        values = fromJS(values);
 
         return this.set("values", values);
     }
@@ -130,9 +131,9 @@ class Config extends Immutable.Record(
      */
     mergeValues(values) {
         let currentValues = this.getValues();
-        values = Immutable.fromJS(values);
+        values = fromJS(values);
 
-        currentValues = currentValues.mergeDeep(values);
+        currentValues = mergeDeep(currentValues, values);
 
         return this.set("values", currentValues);
     }
@@ -146,7 +147,7 @@ class Config extends Immutable.Record(
     static create(file, values) {
         return new Config({
             file: file,
-            values: Immutable.fromJS(values)
+            values: fromJS(values)
         });
     }
 
@@ -157,7 +158,7 @@ class Config extends Immutable.Record(
      */
     static createWithValues(values) {
         return new Config({
-            values: Immutable.fromJS(values)
+            values: fromJS(values)
         });
     }
 

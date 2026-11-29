@@ -1,4 +1,4 @@
-import Immutable from "immutable";
+import { fromJS, mergeDeep } from "./immutableCompat";
 
 /**
  * Merge
@@ -8,10 +8,10 @@ import Immutable from "immutable";
  */
 
 function mergeDefaults(obj, src) {
-    const objValue = Immutable.fromJS(obj);
-    const srcValue = Immutable.fromJS(src);
+    const objValue = fromJS(obj);
+    const srcValue = fromJS(src);
 
-    return srcValue.mergeDeep(objValue).toJS();
+    return mergeDeep(srcValue, objValue).toJS();
 }
 
 export default mergeDefaults;

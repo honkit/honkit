@@ -1,11 +1,11 @@
 import path from "path";
 import resolve from "resolve";
-import Immutable from "immutable";
 import Promise from "../utils/promise";
 import error from "../utils/error";
 import timing from "../utils/timing";
 import validatePlugin from "./validatePlugin";
 import Plugin from "../models/plugin";
+import { fromJS } from "../utils/immutableCompat";
 
 // Return true if an error is a "module not found"
 // Wait on https://github.com/substack/node-resolve/pull/81 to be merged
@@ -76,8 +76,8 @@ function loadPlugin(book, plugin) {
                 name: name,
                 version: packageContent.version || "*",
                 path: pkgPath,
-                package: Immutable.fromJS(packageContent),
-                content: Immutable.fromJS(content || {})
+                package: fromJS(packageContent),
+                content: fromJS(content || {})
             });
         })
         .then((plugin) => validatePlugin(plugin))
