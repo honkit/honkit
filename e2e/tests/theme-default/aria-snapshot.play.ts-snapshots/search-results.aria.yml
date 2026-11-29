@@ -45,7 +45,6 @@
         - /url: last.html
     - listitem: Downloads
     - listitem:
-      - text: "{# A file that is not a page, like a PDF: link to the copied file #}"
       - link "Download PDF":
         - /url: download/handbook.pdf
     - listitem
