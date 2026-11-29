@@ -74,4 +74,55 @@ describe("getSchemaError", () => {
             "pluginsConfig.foo.size is not of a type(s) number"
         );
     });
+
+    // A fragment-only $ref in a schema with a URN id points into that schema, not into the root
+    it("resolves a local $ref inside a schema with a URN id against that schema", () => {
+        const pluginSchema = {
+            id: "/pluginsConfig.foo",
+            type: "object",
+            definitions: { size: { type: "string" } },
+            properties: {
+                options: {
+                    id: "urn:example:options",
+                    type: "object",
+                    definitions: { size: { type: "number" } },
+                    properties: { size: { $ref: "#/definitions/size" } }
+                }
+            }
+        };
+        expect(getSchemaError({ options: { size: 12 } }, pluginSchema, "pluginsConfig.foo")).toBeUndefined();
+        expect(getSchemaError({ options: { size: "x" } }, pluginSchema, "pluginsConfig.foo")).toBe(
+            "pluginsConfig.foo.options.size is not of a type(s) number"
+        );
+    });
+
+    it("resolves a $ref to a URN id", () => {
+        const pluginSchema = {
+            id: "/pluginsConfig.foo",
+            type: "object",
+            definitions: { size: { id: "urn:example:size", type: "number" } },
+            properties: { size: { $ref: "urn:example:size" } }
+        };
+        expect(getSchemaError({ size: 12 }, pluginSchema, "pluginsConfig.foo")).toBeUndefined();
+        expect(getSchemaError({ size: "x" }, pluginSchema, "pluginsConfig.foo")).toBe(
+            "pluginsConfig.foo.size is not of a type(s) number"
+        );
+    });
+
+    it("does not change an object in enum when a schema has a URN id", () => {
+        const pluginSchema = {
+            id: "/pluginsConfig.foo",
+            type: "object",
+            properties: {
+                options: { id: "urn:example:options", type: "object" },
+                mode: { enum: [{ id: "urn:example:mode", name: "advanced" }] }
+            }
+        };
+        expect(
+            getSchemaError({ mode: { id: "urn:example:mode", name: "advanced" } }, pluginSchema, "pluginsConfig.foo")
+        ).toBeUndefined();
+        expect(getSchemaError({ mode: { name: "advanced" } }, pluginSchema, "pluginsConfig.foo")).toBe(
+            "pluginsConfig.foo.mode is not one of enum values: [object Object]"
+        );
+    });
 });

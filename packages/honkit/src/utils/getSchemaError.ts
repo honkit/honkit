@@ -62,27 +62,80 @@ const canResolveAgainst = (id: string): boolean => {
 };
 
 /**
- * A copy of the schema without the nested `id` and `$id` that jsonschema@1.5.0 can not resolve against.
- * The root id is kept, because HonKit sets it.
+ * A hierarchical URL that stands for an id that can not be resolved against.
+ * The same id always gives the same URL, so `$ref` to the id still points to the same schema.
  */
-function withoutUnresolvableIds(schema: Record<string, unknown>): Record<string, unknown> {
-    const copy = (value: unknown, isRoot: boolean): unknown => {
-        if (Array.isArray(value)) {
-            return value.map((item) => copy(item, false));
+const OPAQUE_ID_BASE = "honkit-opaque-id://id/";
+const toResolvableId = (id: string): string =>
+    canResolveAgainst(id) ? id : `${OPAQUE_ID_BASE}${encodeURIComponent(id)}`;
+
+/**
+ * Rewrite a `$ref` that starts with an opaque id, such as `urn:example:options#/definitions/size`.
+ * A fragment-only `$ref` such as `#/definitions/size` is kept, so it still resolves against its own schema.
+ */
+const toResolvableRef = (ref: string): string => {
+    const hashIndex = ref.indexOf("#");
+    const base = hashIndex === -1 ? ref : ref.slice(0, hashIndex);
+    if (base === "") {
+        return ref;
+    }
+    return toResolvableId(base) + (hashIndex === -1 ? "" : ref.slice(hashIndex));
+};
+
+/**
+ * The keywords whose value is a schema, a list of schemas, or a map of schemas.
+ * The other keywords, such as `enum`, `const` and `default`, hold data, and they are copied as they are.
+ */
+const SCHEMA_KEYWORDS = new Set([
+    "items",
+    "additionalItems",
+    "additionalProperties",
+    "contains",
+    "propertyNames",
+    "not",
+    "if",
+    "then",
+    "else",
+    "extends"
+]);
+const SCHEMA_LIST_KEYWORDS = new Set(["allOf", "anyOf", "oneOf"]);
+const SCHEMA_MAP_KEYWORDS = new Set(["properties", "patternProperties", "definitions", "$defs", "dependencies"]);
+
+/**
+ * A copy of the schema where every `id` / `$id` that jsonschema@1.5.0 can not resolve against
+ * is replaced with a hierarchical URL, and the `$ref` to it is rewritten.
+ * Only the schemas are walked, so data such as an object in `enum` is not changed.
+ */
+function withResolvableIds(schema: unknown): unknown {
+    if (Array.isArray(schema)) {
+        return schema.map((item) => withResolvableIds(item));
+    }
+    if (schema === null || typeof schema !== "object") {
+        return schema;
+    }
+    const result: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(schema)) {
+        if ((key === "id" || key === "$id") && typeof value === "string") {
+            result[key] = toResolvableId(value);
+        } else if (key === "$ref" && typeof value === "string") {
+            result[key] = toResolvableRef(value);
+        } else if (SCHEMA_KEYWORDS.has(key) || SCHEMA_LIST_KEYWORDS.has(key)) {
+            result[key] = withResolvableIds(value);
+        } else if (
+            SCHEMA_MAP_KEYWORDS.has(key) &&
+            value !== null &&
+            typeof value === "object" &&
+            !Array.isArray(value)
+        ) {
+            // `dependencies` can also hold a list of property names, which is kept by withResolvableIds()
+            result[key] = Object.fromEntries(
+                Object.entries(value).map(([name, child]) => [name, withResolvableIds(child)])
+            );
+        } else {
+            result[key] = value;
         }
-        if (value === null || typeof value !== "object") {
-            return value;
-        }
-        const result: Record<string, unknown> = {};
-        for (const [key, child] of Object.entries(value)) {
-            if (!isRoot && (key === "id" || key === "$id") && typeof child === "string" && !canResolveAgainst(child)) {
-                continue;
-            }
-            result[key] = copy(child, false);
-        }
-        return result;
-    };
-    return copy(schema, true) as Record<string, unknown>;
+    }
+    return result;
 }
 
 const isInvalidUrlError = (error: unknown): boolean => {
@@ -97,7 +150,7 @@ function validate(value: unknown, schema: Record<string, unknown>): jsonschema.V
         if (!isInvalidUrlError(error)) {
             throw error;
         }
-        return createValidator().validate(value, withoutUnresolvableIds(schema));
+        return createValidator().validate(value, withResolvableIds(schema) as Record<string, unknown>);
     }
 }
 
