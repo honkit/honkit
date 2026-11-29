@@ -3,6 +3,7 @@ import nunjucks from "nunjucks";
 import nunjucks_do from "nunjucks-do";
 const DoExtension = nunjucks_do(nunjucks);
 import memoizeOne from "memoize-one";
+import { profileFunction } from "../../utils/profile";
 import Api from "../../api";
 import deprecate from "../../api/deprecate";
 import JSONUtils from "../../json";
@@ -132,8 +133,8 @@ function createTemplateEngine(output: Output, currentFile: string): TemplateEngi
         context: context,
 
         globals: {
-            getArticleByPath: memoizeOne(getArticleByPath),
-            getPageByPath: memoizeOne(getPageByPath),
+            getArticleByPath: profileFunction("helper", "getArticleByPath", memoizeOne(getArticleByPath)),
+            getPageByPath: profileFunction("helper", "getPageByPath", memoizeOne(getPageByPath)),
             fileExists: fileExists,
             isCopiedFile: isCopiedFile
         },

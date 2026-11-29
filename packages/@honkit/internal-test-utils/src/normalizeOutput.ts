@@ -38,8 +38,42 @@ export function normalizeHtml(content: string): string {
 }
 
 /**
+ * The keys of the objects that hold the HonKit version and the build time.
+ * The json format writes both `gitbook` and `honkit` for compatibility with GitBook.
+ */
+const VERSION_OBJECT_KEYS = new Set(["gitbook", "honkit"]);
+
+/**
+ * Replace the values that differ between builds in a JSON value of the json format.
+ * - `mtime` of every file (SUMMARY.md, README.md, the page)
+ * - `version` and `time` of `gitbook` and `honkit`
+ * The other values, such as the `version` of the json format itself, are kept.
+ */
+function normalizeJsonValue(value: unknown, parentKey?: string): unknown {
+    if (Array.isArray(value)) {
+        return value.map((item) => normalizeJsonValue(item));
+    }
+    if (value === null || typeof value !== "object") {
+        return value;
+    }
+    const result: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(value)) {
+        if (key === "mtime" && typeof child === "string") {
+            result[key] = "<MTIME>";
+        } else if (parentKey !== undefined && VERSION_OBJECT_KEYS.has(parentKey) && key === "version") {
+            result[key] = "<VERSION>";
+        } else if (parentKey !== undefined && VERSION_OBJECT_KEYS.has(parentKey) && key === "time") {
+            result[key] = "<TIME>";
+        } else {
+            result[key] = normalizeJsonValue(child, key);
+        }
+    }
+    return result;
+}
+
+/**
  * Print as indented JSON to make the diff readable
  */
 export function normalizeJson(content: string): string {
-    return `${JSON.stringify(JSON.parse(content), null, 2)}\n`;
+    return `${JSON.stringify(normalizeJsonValue(JSON.parse(content)), null, 2)}\n`;
 }
