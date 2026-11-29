@@ -9,8 +9,11 @@ const marked = createMarked();
 type MarkdownToken = {
     type: string;
     raw: string;
-    tokens?: MarkdownToken[];
+    text?: string;
 };
+
+// "`" starts inline code, and "{%" starts a raw tag
+const CAN_HAVE_CODE_OR_RAW_TAG = /`|\{%/;
 
 /**
  * Escape a code block's content using raw blocks
@@ -45,14 +48,21 @@ export function preparePage(src: string): string {
         return token.raw;
     };
 
+    // Only the blocks are read here. The inline content is read for a paragraph or a heading
+    // that can have inline code or a raw tag, and not for the rest of the page:
+    // the page is read as a whole again after the templating.
+    const lexer = new marked.Lexer(marked.defaults);
+    const blocks = lexer.blockTokens(normalizedSource) as MarkdownToken[];
+
     const prepareBlock = (token: MarkdownToken) => {
         if (token.type === "code" && levelRaw === 0) {
             return escape(token.raw);
         }
-        if ((token.type === "paragraph" || token.type === "heading") && token.tokens) {
-            const inlineSource = token.tokens.map((inlineToken) => inlineToken.raw).join("");
+        if ((token.type === "paragraph" || token.type === "heading") && CAN_HAVE_CODE_OR_RAW_TAG.test(token.raw)) {
+            const inlineTokens = lexer.inlineTokens(token.text ?? "") as MarkdownToken[];
+            const inlineSource = inlineTokens.map((inlineToken) => inlineToken.raw).join("");
             const start = token.raw.indexOf(inlineSource);
-            const prepared = token.tokens.map(prepareInline).join("");
+            const prepared = inlineTokens.map(prepareInline).join("");
             // The inline tokens of marked cover the text of the block without its markers ("# " or line ends).
             if (inlineSource.length > 0 && start !== -1) {
                 return token.raw.slice(0, start) + prepared + token.raw.slice(start + inlineSource.length);
@@ -61,5 +71,5 @@ export function preparePage(src: string): string {
         return token.raw;
     };
 
-    return (marked.lexer(normalizedSource) as MarkdownToken[]).map(prepareBlock).join("");
+    return blocks.map(prepareBlock).join("");
 }
