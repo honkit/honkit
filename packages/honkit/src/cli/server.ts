@@ -1,7 +1,6 @@
 import events from "events";
 import http from "http";
 import send from "send";
-import url from "url";
 import Promise from "../utils/promise";
 
 class Server extends events.EventEmitter {
@@ -74,12 +73,16 @@ class Server extends events.EventEmitter {
                     res.end(err.message);
                 }
 
+                const requestURL = parseRequestURL(req.url);
+                if (!requestURL) {
+                    res.statusCode = 400;
+                    res.end("Bad Request");
+                    return;
+                }
+
                 // Redirect to directory's index.html
                 function redirect() {
-                    const resultURL = urlTransform(req.url, (parsed) => {
-                        parsed.pathname += "/";
-                        return parsed;
-                    });
+                    const resultURL = addSlashToPathname(req.url);
 
                     res.statusCode = 301;
                     res.setHeader("Location", resultURL);
@@ -89,7 +92,7 @@ class Server extends events.EventEmitter {
                 res.setHeader("X-Current-Location", req.url);
 
                 // Send file
-                send(req, url.parse(req.url).pathname, {
+                send(req, requestURL.pathname, {
                     root: dir
                 })
                     .on("error", error)
@@ -118,15 +121,31 @@ class Server extends events.EventEmitter {
 }
 
 /**
- urlTransform is a helper function that allows a function to transform
- a url string in it's parsed form and returns the new url as a string
-
- @param {string} uri
- @param {Function} fn
- @return {string}
+ * Parse the request target of an HTTP request ("/path?query").
+ * Returns undefined when it can not be parsed.
+ *
+ * The origin is prepended instead of being used as a base URL,
+ * because `new URL("//docs/page", base)` reads "docs" as a host name and `new URL("//", base)` throws.
  */
-function urlTransform(uri, fn) {
-    return url.format(fn(url.parse(uri)));
+export function parseRequestURL(requestTarget: string): URL | undefined {
+    const href = requestTarget.startsWith("/") ? `http://localhost${requestTarget}` : requestTarget;
+    return URL.canParse(href) ? new URL(href) : undefined;
+}
+
+/**
+ * Appends a trailing slash to the pathname of a request target.
+ *
+ * @param uri - Request target without a trailing slash (e.g. "/foo?q=1")
+ * @returns The same path with a trailing slash appended to the pathname.
+ * Leading slashes are collapsed, so that the result is never a "//host/" redirect to another site.
+ */
+export function addSlashToPathname(uri: string): string {
+    const parsed = parseRequestURL(uri);
+    if (!parsed) {
+        return "/";
+    }
+    const pathname = `${parsed.pathname}/`.replace(/^\/+/, "/");
+    return pathname + parsed.search + parsed.hash;
 }
 
 export default Server;

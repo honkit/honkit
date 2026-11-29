@@ -59,6 +59,83 @@ describe("resolveLinks", () => {
         });
     });
 
+    describe("Query string", () => {
+        test("should strip query string before resolution", () => {
+            const TEST = "<p>This is a <a href=\"test/cool.md?q=1\"></a></p>";
+            const $ = loadHtml(TEST);
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                const link = $("a");
+                expect(link.attr("href")).toBe("test/cool.html");
+            });
+        });
+
+        test("should strip query string and preserve anchor", () => {
+            const TEST = "<p>This is a <a href=\"test/cool.md?q=1#an-anchor\"></a></p>";
+            const $ = loadHtml(TEST);
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                const link = $("a");
+                expect(link.attr("href")).toBe("test/cool.html#an-anchor");
+            });
+        });
+    });
+
+    describe("Query string and anchor", () => {
+        test.each([
+            ["test/cool.md#an-anchor?not-query", "test/cool.html#an-anchor?not-query"],
+            ["test/cool.md?q=1#a#b", "test/cool.html#a#b"],
+            ["test/cool.md?", "test/cool.html"],
+            ["test/cool.md#", "test/cool.html#"],
+            ["#an-anchor", "#an-anchor"],
+            ["?q=1#an-anchor", "#an-anchor"],
+            [" test/cool.md ", "test/cool.html"],
+            [" #an-anchor ", "#an-anchor"],
+            ["\t#an-anchor\n", "#an-anchor"],
+            ["#an-anchor\u3000", "#an-anchor\u3000"],
+            ["test\\cool.md#an\\anchor", "test/cool.html#an\\anchor"]
+        ])("should resolve %s to %s", (href, expected) => {
+            const $ = loadHtml("<p><a></a></p>");
+            $("a").attr("href", href);
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                expect($("a").attr("href")).toBe(expected);
+            });
+        });
+    });
+
+    describe("Characters not allowed in URL", () => {
+        test.each([
+            ["my page.md", "my page.html"],
+            ["my page.md#an-anchor", "my page.html#an-anchor"],
+            ["a{b}.md", "a{b}.html"],
+            ["my file.png", "my file.png"]
+        ])("should resolve %s to %s as it is written", (href, expected) => {
+            const $ = loadHtml("<p><a></a></p>");
+            $("a").attr("href", href);
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                expect($("a").attr("href")).toBe(expected);
+            });
+        });
+    });
+
+    describe("Malformed external URL", () => {
+        test.each(["http://example.com:99999/page.md", "http://exa mple.com/page.md", "https://"])(
+            "should not resolve %s as a path",
+            (href) => {
+                const $ = loadHtml("<p><a></a></p>");
+                $("a").attr("href", href);
+
+                return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                    const link = $("a");
+                    expect(link.attr("href")).toBe(href);
+                    expect(link.attr("target")).toBe("_blank");
+                });
+            }
+        );
+    });
+
     describe("Custom Resolver", () => {
         const TEST = "<p>This is a <a href=\"/test/cool.md\"></a> <a href=\"afile.png\"></a></p>";
 
@@ -108,6 +185,10 @@ describe("resolveLinks", () => {
             const $ = loadHtml(`<p><a href="${href}"></a></p>`);
             return resolveLinks(currentFile, resolvePages, $).then(() => $("a").attr("href"));
         };
+
+        test("should resolve an encoded page written with a backslash separator", async () => {
+            expect(await resolve("guide\\API%3Asetup.md")).toBe("guide/API%3Asetup.html");
+        });
 
         test("should resolve a page with mixed escapes", async () => {
             expect(await resolve("Field%20%2B%20Guide.md")).toBe("Field%20%2B%20Guide.html");

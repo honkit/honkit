@@ -1,22 +1,39 @@
-import url from "url";
 import path from "path";
+
+/**
+ * Remove the spaces around a URL as browsers do for `href=" #anchor "`.
+ * Only C0 controls and the space (U+0000 to U+0020) are removed: U+3000 is a part of the URL.
+ */
+function trimSpaces(href: string): string {
+    return href.replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, "");
+}
+
+/**
+ * Return the scheme of a URL in lower case: "https://example.com" -> "https"
+ * Return undefined when the href has no scheme (relative path, anchor, "//example.com").
+ *
+ * This only looks at the scheme syntax of RFC 3986 section 3.1 and does not validate the rest,
+ * because `new URL()` can not tell a relative path from a malformed absolute URL: both throw.
+ * A malformed absolute URL like "http://example.com:99999/" is still not a path in the book.
+ */
+function getScheme(href: unknown): string | undefined {
+    if (typeof href !== "string") {
+        return undefined;
+    }
+    // Trim before the check, because browsers read `href=" https://example.com"` as an absolute URL
+    const match = /^([a-z][a-z0-9+.-]*):/i.exec(trimSpaces(href));
+    return match ? match[1].toLowerCase() : undefined;
+}
 
 // Is the url an external url
 function isExternal(href) {
-    try {
-        return Boolean(url.parse(href).protocol) && !isDataURI(href);
-    } catch (err) {
-        return false;
-    }
+    const scheme = getScheme(href);
+    return scheme !== undefined && scheme !== "data";
 }
 
 // Is the url an iniline data-uri
 function isDataURI(href) {
-    try {
-        return Boolean(url.parse(href).protocol) && url.parse(href).protocol === "data:";
-    } catch (err) {
-        return false;
-    }
+    return getScheme(href) === "data";
 }
 
 // Inverse of isExternal
@@ -26,12 +43,8 @@ function isRelative(href) {
 
 // Return true if the link is an achor
 function isAnchor(href) {
-    try {
-        const parsed = url.parse(href);
-        return !!(!parsed.protocol && !parsed.path && parsed.hash);
-    } catch (err) {
-        return false;
-    }
+    // Trim before the check, because browsers read `href=" #anchor"` as a link to "#anchor"
+    return typeof href === "string" && trimSpaces(href).startsWith("#");
 }
 
 // Normalize a path to be a link
@@ -131,6 +144,7 @@ export default {
     isExternal: isExternal,
     isRelative: isRelative,
     isAnchor: isAnchor,
+    trimSpaces: trimSpaces,
     normalize: normalize,
     toAbsolute: toAbsolute,
     relative: relative,

@@ -110,12 +110,14 @@ Welcome to the test book.
 
             serveProcess.on("error", reject);
 
-            // Timeout after 10 seconds
+            // Timeout after 30 seconds
+            // 10 seconds was not enough for the serve process to start on Windows CI
+            // https://github.com/honkit/honkit/pull/521#issuecomment-4831670906
             setTimeout(() => {
                 if (!started) {
                     reject(new Error("Timeout waiting for serve to start"));
                 }
-            }, 10000);
+            }, 30000);
         });
     }
 
