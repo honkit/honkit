@@ -29,7 +29,7 @@ const formatDiff = (base, head) => {
     const mark = isNoise ? "" : diff > 0 ? " :warning:" : " :rocket:";
     return `${sign}${formatMs(diff)} (${sign}${(ratio * 100).toFixed(1)}%)${mark}`;
 };
-const escapeCell = (text) => String(text).replace(/\|/g, "\\|");
+const escapeCell = (text) => String(text).replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
 
 const entryTable = (title, baseList, headList, { top = 10, counts = false } = {}) => {
     const baseMap = new Map((baseList ?? []).map((entry) => [entry.name, entry]));
