@@ -49,6 +49,14 @@ const VERSION_OBJECT_KEYS = new Set(["gitbook", "honkit"]);
  * - `version` and `time` of `gitbook` and `honkit`
  * The other values, such as the `version` of the json format itself, are kept.
  */
+/**
+ * A date that `JSON.stringify()` writes, such as `2026-11-29T02:09:07.217Z`.
+ * Other values, such as a placeholder that a test wrote (`[Date]`), are kept.
+ */
+const isISODateString = (value: unknown): value is string => {
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value);
+};
+
 function normalizeJsonValue(value: unknown, parentKey?: string): unknown {
     if (Array.isArray(value)) {
         return value.map((item) => normalizeJsonValue(item));
@@ -58,11 +66,16 @@ function normalizeJsonValue(value: unknown, parentKey?: string): unknown {
     }
     const result: Record<string, unknown> = {};
     for (const [key, child] of Object.entries(value)) {
-        if (key === "mtime" && typeof child === "string") {
+        if (key === "mtime" && isISODateString(child)) {
             result[key] = "<MTIME>";
         } else if (parentKey !== undefined && VERSION_OBJECT_KEYS.has(parentKey) && key === "version") {
             result[key] = "<VERSION>";
-        } else if (parentKey !== undefined && VERSION_OBJECT_KEYS.has(parentKey) && key === "time") {
+        } else if (
+            parentKey !== undefined &&
+            VERSION_OBJECT_KEYS.has(parentKey) &&
+            key === "time" &&
+            isISODateString(child)
+        ) {
             result[key] = "<TIME>";
         } else {
             result[key] = normalizeJsonValue(child, key);
