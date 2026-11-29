@@ -9,6 +9,7 @@ const SPECIAL_PACKAGE_NAME = [
     "fontsettings", // → @honkit/honkit-plugin-fontsettings
     "highlight", // → @honkit/honkit-plugin-highlight
     "lunr", // → @honkit/honkit-plugin-lunr
+    "search", // → @honkit/honkit-plugin-search
     "theme-default" // → @honkit/honkit-plugin-theme-default
 ];
 

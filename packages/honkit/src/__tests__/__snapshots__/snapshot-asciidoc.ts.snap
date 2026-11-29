@@ -24,7 +24,7 @@ exports[`asciidoc snapshot: chapter-1/content1.html 1`] = `
                 
             
                 
-                <link rel="stylesheet" href="../gitbook/gitbook-plugin-search/search.css">
+                <link rel="stylesheet" href="../gitbook/@honkit/honkit-plugin-search/search.css">
                 
             
         
@@ -250,11 +250,11 @@ exports[`asciidoc snapshot: chapter-1/content1.html 1`] = `
     <script src="../gitbook/theme.js" defer></script>
     
         
-        <script src="../gitbook/gitbook-plugin-search/search-engine.js" defer></script>
+        <script src="../gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
         
     
         
-        <script src="../gitbook/gitbook-plugin-search/search.js" defer></script>
+        <script src="../gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
         
     
         
@@ -304,7 +304,7 @@ exports[`asciidoc snapshot: chapter-1/index.html 1`] = `
                 
             
                 
-                <link rel="stylesheet" href="../gitbook/gitbook-plugin-search/search.css">
+                <link rel="stylesheet" href="../gitbook/@honkit/honkit-plugin-search/search.css">
                 
             
         
@@ -508,11 +508,11 @@ exports[`asciidoc snapshot: chapter-1/index.html 1`] = `
     <script src="../gitbook/theme.js" defer></script>
     
         
-        <script src="../gitbook/gitbook-plugin-search/search-engine.js" defer></script>
+        <script src="../gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
         
     
         
-        <script src="../gitbook/gitbook-plugin-search/search.js" defer></script>
+        <script src="../gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
         
     
         
@@ -562,7 +562,7 @@ exports[`asciidoc snapshot: index.html 1`] = `
                 
             
                 
-                <link rel="stylesheet" href="gitbook/gitbook-plugin-search/search.css">
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
                 
             
         
@@ -760,11 +760,11 @@ exports[`asciidoc snapshot: index.html 1`] = `
     <script src="gitbook/theme.js" defer></script>
     
         
-        <script src="gitbook/gitbook-plugin-search/search-engine.js" defer></script>
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
         
     
         
-        <script src="gitbook/gitbook-plugin-search/search.js" defer></script>
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
         
     
         
