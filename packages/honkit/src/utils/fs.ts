@@ -159,22 +159,9 @@ function copyFile(src: string, dest: string) {
 
 // How many files copyDir copies at the same time.
 // Each copy holds up to two file descriptors, so the limit keeps copyDir far from EMFILE.
+// Files are copied with streamCopy, not fs.copyFile: fs.copyFile also copies the owner, group and mode of
+// the source, so a new file does not get the group of a setgid output folder.
 const COPY_DIR_CONCURRENCY = 16;
-
-// Copy one file of a directory copy.
-// A new file is copied with fs.copyFile (fast, and the OS can clone it), and COPYFILE_EXCL makes it fail
-// instead of touching a file that already exists. An existing file is overwritten with streamCopy,
-// which keeps its mode (see streamCopy).
-async function copyDirFile(from: string, to: string, mode: number): globalThis.Promise<void> {
-    try {
-        await fs.promises.copyFile(from, to, fs.constants.COPYFILE_EXCL);
-    } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
-            throw error;
-        }
-        await streamCopy(from, to, mode);
-    }
-}
 
 // Create the folders of src in dest, and list the files to copy.
 // Symbolic links are followed, and links to missing targets are skipped, as the previous "cpr" did.
@@ -221,7 +208,7 @@ async function copyDirRecursive(src: string, dest: string): globalThis.Promise<v
     const worker = async () => {
         while (next < files.length) {
             const file = files[next++];
-            await copyDirFile(file.from, file.to, file.mode);
+            await streamCopy(file.from, file.to, file.mode);
         }
     };
     await globalThis.Promise.all(Array.from({ length: Math.min(COPY_DIR_CONCURRENCY, files.length) }, worker));
