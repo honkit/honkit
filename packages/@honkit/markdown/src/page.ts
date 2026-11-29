@@ -10,7 +10,11 @@ type MarkdownToken = {
     type: string;
     raw: string;
     text?: string;
+    tokens?: MarkdownToken[];
 };
+
+// "<a href>" or "</a>" in the source
+const HTML_LINK = /<\/?a[\s>]/i;
 
 // "`" starts inline code, and "{%" starts a raw tag
 const CAN_HAVE_CODE_OR_RAW_TAG = /`|\{%/;
@@ -51,15 +55,28 @@ export function preparePage(src: string): string {
     // Only the blocks are read here. The inline content is read for a paragraph or a heading
     // that can have inline code or a raw tag, and not for the rest of the page:
     // the page is read as a whole again after the templating.
+    // With an HTML link the whole page is read: marked does not read a URL as a link between "<a>" and "</a>",
+    // also when they are in other paragraphs, and that changes what is inline code after the URL.
+    const readsWholePage = HTML_LINK.test(normalizedSource);
     const lexer = new marked.Lexer(marked.defaults);
-    const blocks = lexer.blockTokens(normalizedSource) as MarkdownToken[];
+    const blocks = (
+        readsWholePage ? marked.lexer(normalizedSource) : lexer.blockTokens(normalizedSource)
+    ) as MarkdownToken[];
+    const readInline = (token: MarkdownToken): MarkdownToken[] | null => {
+        if (readsWholePage) {
+            return token.tokens ?? null;
+        }
+        return CAN_HAVE_CODE_OR_RAW_TAG.test(token.raw)
+            ? (lexer.inlineTokens(token.text ?? "") as MarkdownToken[])
+            : null;
+    };
 
     const prepareBlock = (token: MarkdownToken) => {
         if (token.type === "code" && levelRaw === 0) {
             return escape(token.raw);
         }
-        if ((token.type === "paragraph" || token.type === "heading") && CAN_HAVE_CODE_OR_RAW_TAG.test(token.raw)) {
-            const inlineTokens = lexer.inlineTokens(token.text ?? "") as MarkdownToken[];
+        const inlineTokens = token.type === "paragraph" || token.type === "heading" ? readInline(token) : null;
+        if (inlineTokens) {
             const inlineSource = inlineTokens.map((inlineToken) => inlineToken.raw).join("");
             const start = token.raw.indexOf(inlineSource);
             const prepared = inlineTokens.map(prepareInline).join("");
