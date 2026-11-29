@@ -11,7 +11,7 @@ import Glossary from "../models/glossary";
 function parseGlossary(book) {
     const logger = book.getLogger();
 
-    return parseStructureFile(book, "glossary").spread((file, entries) => {
+    return parseStructureFile(book, "glossary").then(([file, entries]) => {
         if (!file) {
             return book;
         }

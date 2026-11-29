@@ -45,7 +45,7 @@ function postRender(engine, output) {
         }
 
         return post();
-    }).thenResolve(result);
+    }).then(() => result);
 }
 
 export default postRender;

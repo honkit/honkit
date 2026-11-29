@@ -30,7 +30,7 @@ function parseConfig(book) {
                     };
                 });
             })
-            .fail((err) => {
+            .catch((err) => {
                 if (err.code != "MODULE_NOT_FOUND") throw err;
                 else return Promise(false);
             });

@@ -21,7 +21,7 @@ function measure(type, p) {
 
     const start = Date.now();
 
-    return p.fin(() => {
+    return p.finally(() => {
         const end = Date.now();
         const duration = end - start;
 

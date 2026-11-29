@@ -33,7 +33,7 @@ function initBook(rootFolder) {
                     Parse.parseReadme(book)
 
                         // Setup default readme if doesn't found one
-                        .fail(() => {
+                        .catch(() => {
                             const readmeFile = File.createWithFilepath(`README${extension}`);
 
                             // @ts-expect-error ts-migrate(2339) FIXME: Property 'create' does not exist on type 'Class'.

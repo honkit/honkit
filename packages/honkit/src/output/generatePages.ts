@@ -38,7 +38,7 @@ function generatePages(generator, output) {
                 // Create page file
                 return generator.onPage(output, resultPage);
             })
-            .fail((err) => {
+            .catch((err) => {
                 logger.error.ln(`error while generating page "${file.getPath()}":`);
                 throw err;
             });

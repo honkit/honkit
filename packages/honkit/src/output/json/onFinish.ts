@@ -38,7 +38,7 @@ function onFinish(output) {
                 return fs.writeFile(path.resolve(outputRoot, "README.json"), JSON.stringify(json, null, 4));
             })
 
-            .thenResolve(output)
+            .then(() => output)
     );
 }
 

@@ -33,7 +33,7 @@ function copyPluginAssets(output) {
         return copyAssets(output, plugin).then(() => {
             return copyResources(output, plugin);
         });
-    }).thenResolve(output);
+    }).then(() => output);
 }
 
 /**
