@@ -915,12 +915,12 @@
             }
           },
           "file": {
-            "mtime": "[Date]",
+            "mtime": "<MTIME>",
             "path": "README.md",
             "type": "markdown"
           },
           "gitbook": {
-            "time": "[Date]",
+            "time": "<TIME>",
             "version": "<VERSION>"
           },
           "glossary": {
@@ -928,7 +928,7 @@
             "file": "[undefined]"
           },
           "honkit": {
-            "time": "[Date]",
+            "time": "<TIME>",
             "version": "<VERSION>"
           },
           "languages": "[undefined]",
@@ -970,14 +970,14 @@
           },
           "readme": {
             "file": {
-              "mtime": "[Date]",
+              "mtime": "<MTIME>",
               "path": "README.md",
               "type": "markdown"
             }
           },
           "summary": {
             "file": {
-              "mtime": "[Date]",
+              "mtime": "<MTIME>",
               "path": "SUMMARY.md",
               "type": "markdown"
             },
