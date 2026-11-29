@@ -9,6 +9,24 @@ import parsers from "../parsers";
 
 type Parts = Immutable.List<any>;
 
+type SummaryIndex = {
+    // All articles in document order (depth-first, same order as getArticle)
+    articles: SummaryArticle[];
+    // Normalized path -> first article with that path
+    byPath: Map<string, SummaryArticle>;
+    // Level -> position of the first article with that level in `articles`
+    positionByLevel: Map<string, number>;
+};
+
+/**
+ * Lookup tables built once per Summary instance.
+ * A Summary is immutable, so the tables stay valid for the lifetime of the instance.
+ * Without them, getByPath/getNextArticle/getPrevArticle walk the whole summary on every call,
+ * and the theme calls them for every article on every page (O(pages × articles²)).
+ * https://github.com/honkit/honkit/issues/245
+ */
+const summaryIndexCache = new WeakMap<object, SummaryIndex>();
+
 class Summary extends Immutable.Record(
     {
         file: new File(),
@@ -72,11 +90,7 @@ class Summary extends Immutable.Record(
      @return {Article}
      */
     getByPath(filePath: string): SummaryArticle {
-        return this.getArticle((article) => {
-            const articlePath = article.getPath();
-
-            return articlePath && LocationUtils.areIdenticalPaths(articlePath, filePath);
-        });
+        return getSummaryIndex(this).byPath.get(LocationUtils.normalize(filePath)) ?? null;
     }
 
     /**
@@ -96,18 +110,17 @@ class Summary extends Immutable.Record(
      */
     getNextArticle(current: SummaryArticle | string): SummaryArticle {
         const level = typeof current === "string" ? current : current.getLevel();
-        let wasPrev = false;
-
-        return this.getArticle((article) => {
-            if (wasPrev && !article.hasAnchor()) {
-                return true;
+        const { articles, positionByLevel } = getSummaryIndex(this);
+        const position = positionByLevel.get(level);
+        if (position === undefined) {
+            return null;
+        }
+        for (let i = position + 1; i < articles.length; i++) {
+            if (!articles[i].hasAnchor()) {
+                return articles[i];
             }
-
-            if (!wasPrev) {
-                wasPrev = article.getLevel() === level;
-            }
-            return false;
-        });
+        }
+        return null;
     }
 
     /**
@@ -118,19 +131,16 @@ class Summary extends Immutable.Record(
      */
     getPrevArticle(current) {
         const level = is.string(current) ? current : current.getLevel();
-        let prev = undefined;
-
-        this.getArticle((article) => {
-            if (article.getLevel() == level) {
-                return true;
+        const { articles, positionByLevel } = getSummaryIndex(this);
+        // When the level is not in the summary, the last article without an anchor is returned,
+        // as the previous implementation did.
+        const position = positionByLevel.get(String(level)) ?? articles.length;
+        for (let i = position - 1; i >= 0; i--) {
+            if (!articles[i].hasAnchor()) {
+                return articles[i];
             }
-            if (!article.hasAnchor()) {
-                prev = article;
-            }
-            return false;
-        });
-
-        return prev;
+        }
+        return undefined;
     }
 
     /**
@@ -224,6 +234,38 @@ class Summary extends Immutable.Record(
 function getParentLevel(level: string) {
     const parts = level.split(".");
     return parts.slice(0, -1).join(".");
+}
+
+/**
+ Return the lookup tables of a summary, building them on first use.
+ This is a module function rather than a method, so that it does not become part of the Summary API.
+ */
+function getSummaryIndex(summary: Summary): SummaryIndex {
+    const cached = summaryIndexCache.get(summary);
+    if (cached) return cached;
+
+    const articles: SummaryArticle[] = [];
+    const byPath = new Map<string, SummaryArticle>();
+    const positionByLevel = new Map<string, number>();
+    summary.getArticle((article: SummaryArticle) => {
+        const level = article.getLevel();
+        if (!positionByLevel.has(level)) {
+            positionByLevel.set(level, articles.length);
+        }
+        const articlePath = article.getPath();
+        if (articlePath) {
+            const key = LocationUtils.normalize(articlePath);
+            if (!byPath.has(key)) {
+                byPath.set(key, article);
+            }
+        }
+        articles.push(article);
+        return false;
+    });
+
+    const index = { articles, byPath, positionByLevel };
+    summaryIndexCache.set(summary, index);
+    return index;
 }
 
 export default Summary;
