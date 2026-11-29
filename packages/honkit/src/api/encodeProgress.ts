@@ -66,7 +66,7 @@ function encodeProgress(output: Output, page: Page): EncodeProgress {
 
             return nav;
         })
-        .toArray() as EncodedChapters;
+        .toJS() as EncodedChapters;
 
     return {
         // Previous percent

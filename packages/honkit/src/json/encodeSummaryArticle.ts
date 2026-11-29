@@ -14,7 +14,7 @@ function encodeSummaryArticle(article: SummaryArticle, recursive?: boolean) {
         articles = article
             .getArticles()
             .map((article) => encodeSummaryArticleWithCache(article))
-            .toArray();
+            .toJS();
     }
 
     return {

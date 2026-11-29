@@ -145,8 +145,8 @@ class PluginDependency extends Immutable.Record(
     /**
      * Create a PluginDependency from an array
      */
-    static listFromArray(arr: Iterable<PluginDependency | string | Immutable.Map<string, any>>) {
-        return Immutable.List<Immutable.Map<string, any> | string>(arr as Iterable<Immutable.Map<string, any> | string>)
+    static listFromArray(arr: (PluginDependency | string)[]) {
+        return Immutable.List(arr)
             .map((entry) => {
                 if (typeof entry === "string") {
                     return PluginDependency.createFromString(entry);
