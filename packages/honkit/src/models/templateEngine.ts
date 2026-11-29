@@ -132,9 +132,9 @@ class TemplateEngine extends Immutable.Record(
     static create(def: any): TemplateEngine {
         return new TemplateEngine({
             blocks: Immutable.List<TemplateBlock>(def.blocks || []),
-            extensions: Immutable.Map(def.extensions || {}),
-            filters: Immutable.Map(def.filters || {}),
-            globals: Immutable.Map(def.globals || {}),
+            extensions: Immutable.Map<string, any>(def.extensions || {}),
+            filters: Immutable.Map<string, Function>(def.filters || {}),
+            globals: Immutable.Map<string, any>(def.globals || {}),
             context: def.context,
             loader: def.loader
         });

@@ -313,8 +313,8 @@ importers:
         specifier: ^5.3.2
         version: 5.3.2
       immutable:
-        specifier: ^4.3.9
-        version: 4.3.9
+        specifier: ^5.2.1
+        version: 5.2.1
       js-yaml:
         specifier: ^4.3.2
         version: 4.3.2
@@ -2028,8 +2028,8 @@ packages:
     resolution: {integrity: sha512-ZQv17KolYrYmsDoDB8N67zhIKsNi9mGYlk96y/yuxyAqJB2hLzSGSM7k/sB0/ZvO4kx27U9+fBeD/XlLGh/uXQ==}
     engines: {node: '>=0.10.0'}
 
-  immutable@4.3.9:
-    resolution: {integrity: sha512-ObHy4YN7ycwZOUCLI1/6svfyAFu7vL8RhAvVu/bh/RZW9EPlOyDaQ9jDQWCtdqzaXUjgXZCW1migtHE7YI7UGQ==}
+  immutable@5.2.1:
+    resolution: {integrity: sha512-CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA==}
 
   in-browser-language@1.0.3:
     resolution: {integrity: sha512-kVKHZiWj+pDMLW/YaIP/r8OyaYVZZ4BZ/kD+fQrEp+FCoH/mprIIQhsEnUVkPuNEXCP5ZeWArOWz0KzDaLgICg==}
@@ -4774,7 +4774,7 @@ snapshots:
 
   immutable@3.8.4: {}
 
-  immutable@4.3.9: {}
+  immutable@5.2.1: {}
 
   in-browser-language@1.0.3: {}
 
