@@ -4,7 +4,7 @@ import Language from "./language";
 
 class Languages extends Immutable.Record({
     file: new File(),
-    list: Immutable.OrderedMap()
+    list: Immutable.OrderedMap<string, Language>()
 }) {
     getFile() {
         return this.get("file");
@@ -48,13 +48,13 @@ class Languages extends Immutable.Record({
      @return {Language}
      */
 
-    static createFromList(file: File, langs: Languages): Languages {
-        let list = Immutable.OrderedMap();
+    static createFromList(file: File, langs: { title: string; ref: string }[]): Languages {
+        let list = Immutable.OrderedMap<string, Language>();
 
-        langs.forEach((lang) => {
-            lang = new Language({
-                title: lang.title,
-                path: lang.ref
+        langs.forEach((item) => {
+            const lang = new Language({
+                title: item.title,
+                path: item.ref
             });
             list = list.set(lang.getID(), lang);
         });

@@ -47,8 +47,11 @@ function generatePages(generator, output) {
     // Pages are normally generated concurrently, so the time of each step would include
     // time spent on other pages and would not tell which page or step is slow.
     const generated = isProfileEnabled()
-        ? pages.toArray().reduce((prev, page) => prev.then(() => generate(page)), Promise(undefined))
-        : Promise.all(pages.map(generate).toArray());
+        ? pages
+              .valueSeq()
+              .toArray()
+              .reduce((prev, page) => prev.then(() => generate(page)), Promise(undefined))
+        : Promise.all(pages.valueSeq().map(generate).toArray());
     return generated.then(() => {
         // update caches
         cache.save();

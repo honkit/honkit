@@ -1,0 +1,321 @@
+{
+  "index": {
+    "corpusTokens": [
+      "0",
+      "build",
+      "front",
+      "introduct",
+      "labels[0]:",
+      "length:",
+      "matter",
+      "steps:",
+      "はじめに",
+      "ようこそ",
+      "インストール,"
+    ],
+    "documentStore": {
+      "length": 2,
+      "store": {
+        "./": [
+          "build",
+          "introduct",
+          "labels[0]:",
+          "steps:",
+          "はじめに",
+          "ようこそ",
+          "インストール,"
+        ],
+        "front-matter.html": [
+          "0",
+          "front",
+          "length:",
+          "matter"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "boost": 10,
+        "name": "title"
+      },
+      {
+        "boost": 15,
+        "name": "keywords"
+      },
+      {
+        "boost": 1,
+        "name": "body"
+      }
+    ],
+    "pipeline": [
+      "stopWordFilter",
+      "stemmer"
+    ],
+    "ref": "url",
+    "tokenStore": {
+      "length": 11,
+      "root": {
+        "0": {
+          "docs": {
+            "front-matter.html": {
+              "ref": "front-matter.html",
+              "tf": 0.25
+            }
+          }
+        },
+        "b": {
+          "docs": {},
+          "u": {
+            "docs": {},
+            "i": {
+              "docs": {},
+              "l": {
+                "d": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.16666666666666666
+                    }
+                  }
+                },
+                "docs": {}
+              }
+            }
+          }
+        },
+        "docs": {},
+        "f": {
+          "docs": {},
+          "r": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "n": {
+                "docs": {},
+                "t": {
+                  "docs": {
+                    "front-matter.html": {
+                      "ref": "front-matter.html",
+                      "tf": 5.25
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "i": {
+          "docs": {},
+          "n": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "r": {
+                "docs": {},
+                "o": {
+                  "d": {
+                    "docs": {},
+                    "u": {
+                      "c": {
+                        "docs": {},
+                        "t": {
+                          "docs": {
+                            "./": {
+                              "ref": "./",
+                              "tf": 10
+                            }
+                          }
+                        }
+                      },
+                      "docs": {}
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "l": {
+          "a": {
+            "b": {
+              "docs": {},
+              "e": {
+                "docs": {},
+                "l": {
+                  "docs": {},
+                  "s": {
+                    "[": {
+                      "0": {
+                        "]": {
+                          ":": {
+                            "docs": {
+                              "./": {
+                                "ref": "./",
+                                "tf": 0.16666666666666666
+                              }
+                            }
+                          },
+                          "docs": {}
+                        },
+                        "docs": {}
+                      },
+                      "docs": {}
+                    },
+                    "docs": {}
+                  }
+                }
+              }
+            },
+            "docs": {}
+          },
+          "docs": {},
+          "e": {
+            "docs": {},
+            "n": {
+              "docs": {},
+              "g": {
+                "docs": {},
+                "t": {
+                  "docs": {},
+                  "h": {
+                    ":": {
+                      "docs": {
+                        "front-matter.html": {
+                          "ref": "front-matter.html",
+                          "tf": 0.25
+                        }
+                      }
+                    },
+                    "docs": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "m": {
+          "a": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "e": {
+                  "docs": {},
+                  "r": {
+                    "docs": {
+                      "front-matter.html": {
+                        "ref": "front-matter.html",
+                        "tf": 5.25
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "docs": {}
+        },
+        "s": {
+          "docs": {},
+          "t": {
+            "docs": {},
+            "e": {
+              "docs": {},
+              "p": {
+                "docs": {},
+                "s": {
+                  ":": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.16666666666666666
+                      }
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "は": {
+          "docs": {},
+          "じ": {
+            "docs": {},
+            "め": {
+              "docs": {},
+              "に": {
+                "docs": {
+                  "./": {
+                    "ref": "./",
+                    "tf": 0.16666666666666666
+                  }
+                }
+              }
+            }
+          }
+        },
+        "よ": {
+          "docs": {},
+          "う": {
+            "docs": {},
+            "こ": {
+              "docs": {},
+              "そ": {
+                "docs": {
+                  "./": {
+                    "ref": "./",
+                    "tf": 0.16666666666666666
+                  }
+                }
+              }
+            }
+          }
+        },
+        "イ": {
+          "docs": {},
+          "ン": {
+            "docs": {},
+            "ス": {
+              "docs": {},
+              "ト": {
+                "docs": {},
+                "ー": {
+                  "docs": {},
+                  "ル": {
+                    ",": {
+                      "docs": {
+                        "./": {
+                          "ref": "./",
+                          "tf": 0.16666666666666666
+                        }
+                      }
+                    },
+                    "docs": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "version": "0.5.12"
+  },
+  "store": {
+    "./": {
+      "body": "はじめに\nlabels[0]: ようこそ\nsteps: インストール, Build\n",
+      "keywords": "",
+      "title": "Introduction",
+      "url": "./"
+    },
+    "front-matter.html": {
+      "body": "Front matter\nlength: 0\n",
+      "keywords": "",
+      "title": "Front matter",
+      "url": "front-matter.html"
+    }
+  }
+}

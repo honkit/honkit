@@ -8,7 +8,7 @@ class Parser extends Immutable.Record({
     name: String(),
 
     // List of extensions that can be processed using this parser
-    extensions: Immutable.List(),
+    extensions: Immutable.List<string>(),
 
     // Parsing functions
     readme: Function() as Parsers["readme"],
@@ -114,12 +114,12 @@ class Parser extends Immutable.Record({
      */
     static create(
         name: string,
-        extensions: string[] | Immutable.Iterable.Indexed<unknown>,
+        extensions: string[] | Immutable.Collection.Indexed<unknown>,
         module: { readme: any; langs: any; summary: any; glossary: any; page: any; inline: any }
     ) {
         return new Parser({
             name: name,
-            extensions: Immutable.List(extensions),
+            extensions: Immutable.List<string>(extensions as Iterable<string>),
             readme: module.readme,
             langs: module.langs,
             summary: module.summary,

@@ -53,7 +53,7 @@ function encodePage(page: Page, summary: Summary): EncodedPage {
     const attributes = page.getAttributes();
     const article = summary.getByPath(file.getPath());
 
-    const result = attributes.toJS();
+    const result = attributes.toJS() as Record<string, any>;
 
     if (article) {
         result.title = article.getTitle();
@@ -73,7 +73,7 @@ function encodePage(page: Page, summary: Summary): EncodedPage {
         const articles = article
             .getArticles()
             .map((article) => encodeSummaryArticle(article))
-            .toJS();
+            .toArray();
         if (articles.length > 0) {
             result.articles = articles;
         }
@@ -82,7 +82,7 @@ function encodePage(page: Page, summary: Summary): EncodedPage {
     result.content = page.getContent();
     result.dir = page.getDir();
 
-    return result;
+    return result as EncodedPage;
 }
 
 export default encodePage;

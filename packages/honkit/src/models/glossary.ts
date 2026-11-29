@@ -6,14 +6,16 @@ import parsers from "../parsers";
 
 class Glossary extends Immutable.Record({
     file: new File(),
-    entries: Immutable.OrderedMap()
+    // Map of entries (String -> GlossaryEntry).
+    // Not named "entries" because Immutable.js v4+ reserves it for the Record API.
+    glossaryEntries: Immutable.OrderedMap()
 }) {
     getFile() {
         return this.get("file");
     }
 
     getEntries() {
-        return this.get("entries");
+        return this.get("glossaryEntries");
     }
 
     /**
@@ -59,7 +61,7 @@ class Glossary extends Immutable.Record({
         let entries = glossary.getEntries();
 
         entries = entries.set(id, entry);
-        return glossary.set("entries", entries) as Glossary;
+        return glossary.set("glossaryEntries", entries) as Glossary;
     }
 
     /**
@@ -91,7 +93,7 @@ class Glossary extends Immutable.Record({
 
         return new Glossary({
             file: file,
-            entries: Immutable.OrderedMap(entries)
+            glossaryEntries: Immutable.OrderedMap(entries)
         });
     }
 }
