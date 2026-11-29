@@ -127,6 +127,8 @@ jobs:
       github.event.pull_request.merged == true &&
       contains(github.event.pull_request.labels.*.name, 'Type: Release')
     runs-on: ubuntu-latest
+    # the wait for npm takes up to 30 minutes, and the build of the image a few minutes
+    timeout-minutes: 45
     permissions:
       contents: read
       packages: write
