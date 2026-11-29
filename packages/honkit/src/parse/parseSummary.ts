@@ -1,6 +1,7 @@
 import parseStructureFile from "./parseStructureFile";
 import Summary from "../models/summary";
 import modifiers from "../modifiers";
+import decodeSummaryRefs from "./decodeSummaryRefs";
 const SummaryModifier = modifiers.Summary;
 
 /**
@@ -16,30 +17,37 @@ function parseSummary(book) {
     const logger = book.getLogger();
     const readmeFile = readme.getFile();
 
-    return parseStructureFile(book, "summary").spread((file, result) => {
-        let summary;
+    return parseStructureFile(book, "summary")
+        .spread((file, result) => {
+            if (!file) {
+                return [file, []];
+            }
+            return decodeSummaryRefs(book, result.parts).then((parts) => [file, parts]);
+        })
+        .spread((file, parts) => {
+            let summary;
 
-        if (!file) {
-            logger.warn.ln("no summary file in this book");
-            summary = new Summary();
-        } else {
-            logger.debug.ln("summary file found at", file.getPath());
-            summary = Summary.createFromParts(file, result.parts);
-        }
+            if (!file) {
+                logger.warn.ln("no summary file in this book");
+                summary = new Summary();
+            } else {
+                logger.debug.ln("summary file found at", file.getPath());
+                summary = Summary.createFromParts(file, parts);
+            }
 
-        // Insert readme as first entry if not in SUMMARY.md
-        const readmeArticle = summary.getByPath(readmeFile.getPath());
+            // Insert readme as first entry if not in SUMMARY.md
+            const readmeArticle = summary.getByPath(readmeFile.getPath());
 
-        if (readmeFile.exists() && !readmeArticle) {
-            summary = SummaryModifier.unshiftArticle(summary, {
-                title: "Introduction",
-                ref: readmeFile.getPath()
-            });
-        }
+            if (readmeFile.exists() && !readmeArticle) {
+                summary = SummaryModifier.unshiftArticle(summary, {
+                    title: "Introduction",
+                    ref: readmeFile.getPath()
+                });
+            }
 
-        // Set new summary
-        return book.setSummary(summary);
-    });
+            // Set new summary
+            return book.setSummary(summary);
+        });
 }
 
 export default parseSummary;

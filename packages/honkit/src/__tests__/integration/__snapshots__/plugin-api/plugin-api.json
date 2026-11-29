@@ -1,4 +1,261 @@
 {
+  "blocks": [
+    {
+      "argument": {
+        "args": [
+          "positional"
+        ],
+        "blocks": [],
+        "body": "\nThe **body** of the block.\n",
+        "kwargs": {
+          "__keywords": true,
+          "key": "value"
+        },
+        "name": null
+      },
+      "name": "record",
+      "this": {
+        "keys": {
+          "book": "[Object]",
+          "config": "[Object]",
+          "contentLink": "[Function]",
+          "ctx": "[Object]",
+          "generator": "website",
+          "getPageByPath": "[Function]",
+          "gitbook": "[Object]",
+          "honkit": "[Object]",
+          "isLanguageBook": "[Function]",
+          "isMultilingual": "[Function]",
+          "isSubBook": "[Function]",
+          "log": "[Object]",
+          "navigation": "[Object]",
+          "options": "[Object]",
+          "output": "[Object]",
+          "readFile": "[Function]",
+          "readFileAsString": "[Function]",
+          "renderBlock": "[Function]",
+          "renderInline": "[Function]",
+          "resolve": "[Function]",
+          "summary": "[Object]",
+          "template": "[Object]"
+        },
+        "templateContext": {
+          "book": {
+            "language": "[undefined]",
+            "product": "HonKit"
+          },
+          "config": {
+            "gitbook": "*",
+            "pdf": {
+              "chapterMark": "pagebreak",
+              "embedFonts": false,
+              "fontFamily": "Arial",
+              "fontSize": 12,
+              "margin": {
+                "bottom": 56,
+                "left": 62,
+                "right": 62,
+                "top": 56
+              },
+              "pageBreaksBefore": "/",
+              "pageNumbers": true,
+              "paperSize": "a4"
+            },
+            "plugins": [
+              "recorder"
+            ],
+            "pluginsConfig": {
+              "fontsettings": {
+                "family": "sans",
+                "size": 2,
+                "theme": "white"
+              },
+              "highlight": {},
+              "lunr": {
+                "ignoreSpecialCharacters": false,
+                "maxIndexSize": 1000000
+              },
+              "recorder": {
+                "greeting": "hello"
+              },
+              "search": {},
+              "theme-default": {
+                "showLevel": false,
+                "styles": {
+                  "ebook": "styles/ebook.css",
+                  "epub": "styles/epub.css",
+                  "mobi": "styles/mobi.css",
+                  "pdf": "styles/pdf.css",
+                  "print": "styles/print.css",
+                  "website": "styles/website.css"
+                }
+              }
+            },
+            "structure": {
+              "glossary": "GLOSSARY.md",
+              "langs": "LANGS.md",
+              "readme": "README.md",
+              "summary": "SUMMARY.md"
+            },
+            "styles": {
+              "ebook": "styles/ebook.css",
+              "epub": "styles/epub.css",
+              "mobi": "styles/mobi.css",
+              "pdf": "styles/pdf.css",
+              "print": "styles/print.css",
+              "website": "styles/website.css"
+            },
+            "theme": "default",
+            "title": "Plugin API Fixture",
+            "variables": {
+              "product": "HonKit"
+            }
+          },
+          "file": {
+            "mtime": "<MTIME>",
+            "path": "README.md",
+            "type": "markdown"
+          },
+          "gitbook": {
+            "time": "<TIME>",
+            "version": "<VERSION>"
+          },
+          "glossary": {
+            "entries": {},
+            "file": "[undefined]"
+          },
+          "honkit": {
+            "time": "<TIME>",
+            "version": "<VERSION>"
+          },
+          "languages": "[undefined]",
+          "options": {
+            "directoryIndex": true,
+            "prefix": "website",
+            "root": "<OUTPUT>"
+          },
+          "output": {
+            "name": "website"
+          },
+          "page": {
+            "content": "# Introduction\n\nA filter: {{ \"filtered\" | shout(\"!\") }}\n\n{% record \"positional\", key=\"value\" %}\nThe **body** of the block.\n{% endrecord %}\n",
+            "depth": 1,
+            "dir": "ltr",
+            "level": "1.1",
+            "next": {
+              "anchor": "[undefined]",
+              "articles": [
+                {
+                  "anchor": "[undefined]",
+                  "articles": [],
+                  "depth": 2,
+                  "level": "1.2.1",
+                  "path": "chapter/section.md",
+                  "ref": "chapter/section.md",
+                  "title": "Section",
+                  "url": "[undefined]"
+                }
+              ],
+              "depth": 1,
+              "level": "1.2",
+              "path": "chapter/README.md",
+              "ref": "chapter/README.md",
+              "title": "Chapter",
+              "url": "[undefined]"
+            },
+            "title": "Introduction"
+          },
+          "readme": {
+            "file": {
+              "mtime": "<MTIME>",
+              "path": "README.md",
+              "type": "markdown"
+            }
+          },
+          "summary": {
+            "file": {
+              "mtime": "<MTIME>",
+              "path": "SUMMARY.md",
+              "type": "markdown"
+            },
+            "parts": [
+              {
+                "articles": [
+                  {
+                    "anchor": "[undefined]",
+                    "articles": [],
+                    "depth": 1,
+                    "level": "1.1",
+                    "path": "README.md",
+                    "ref": "README.md",
+                    "title": "Introduction",
+                    "url": "[undefined]"
+                  },
+                  {
+                    "anchor": "[undefined]",
+                    "articles": [
+                      {
+                        "anchor": "[undefined]",
+                        "articles": [],
+                        "depth": 2,
+                        "level": "1.2.1",
+                        "path": "chapter/section.md",
+                        "ref": "chapter/section.md",
+                        "title": "Section",
+                        "url": "[undefined]"
+                      }
+                    ],
+                    "depth": 1,
+                    "level": "1.2",
+                    "path": "chapter/README.md",
+                    "ref": "chapter/README.md",
+                    "title": "Chapter",
+                    "url": "[undefined]"
+                  }
+                ],
+                "title": ""
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "filters": [
+    {
+      "arguments": [
+        "filtered",
+        "!"
+      ],
+      "name": "shout",
+      "this": {
+        "keys": {
+          "book": "[Getter]",
+          "config": "[Object]",
+          "contentLink": "[Function]",
+          "generator": "[Getter]",
+          "getPageByPath": "[Function]",
+          "gitbook": "[Object]",
+          "honkit": "[Object]",
+          "isLanguageBook": "[Function]",
+          "isMultilingual": "[Function]",
+          "isSubBook": "[Function]",
+          "log": "[Object]",
+          "navigation": "[Getter]",
+          "options": "[Getter]",
+          "output": "[Object]",
+          "readFile": "[Function]",
+          "readFileAsString": "[Function]",
+          "renderBlock": "[Function]",
+          "renderInline": "[Function]",
+          "resolve": "[Function]",
+          "summary": "[Object]",
+          "template": "[Object]"
+        },
+        "templateContext": "[undefined]"
+      }
+    }
+  ],
   "hooks": [
     {
       "name": "init",
@@ -126,7 +383,6 @@
       }
     },
     {
-      "name": "page:before",
       "argument": {
         "content": "# Introduction\n\nA filter: {{ \"filtered\" | shout(\"!\") }}\n\n{% record \"positional\", key=\"value\" %}\nThe **body** of the block.\n{% endrecord %}\n",
         "depth": 1,
@@ -159,10 +415,10 @@
         "sections": "[Getter]",
         "title": "Introduction",
         "type": "markdown"
-      }
+      },
+      "name": "page:before"
     },
     {
-      "name": "page:before",
       "argument": {
         "articles": [
           {
@@ -208,10 +464,10 @@
         "sections": "[Getter]",
         "title": "Chapter",
         "type": "markdown"
-      }
+      },
+      "name": "page:before"
     },
     {
-      "name": "page:before",
       "argument": {
         "content": "# Section\n\nThe last page.\n",
         "depth": 2,
@@ -244,10 +500,10 @@
         "sections": "[Getter]",
         "title": "Section",
         "type": "markdown"
-      }
+      },
+      "name": "page:before"
     },
     {
-      "name": "page",
       "argument": {
         "content": "<h1>Introduction</h1>\n<p>A filter: FILTERED!</p>\n<p><div class=\"recorded\">The **body** of the block.</div></p>\n<p>Added by the page:before hook.</p>\n",
         "depth": 1,
@@ -380,10 +636,10 @@
             "type": "normal"
           }
         ]
-      }
+      },
+      "name": "page"
     },
     {
-      "name": "page",
       "argument": {
         "articles": [
           {
@@ -529,10 +785,10 @@
             "type": "normal"
           }
         ]
-      }
+      },
+      "name": "page"
     },
     {
-      "name": "page",
       "argument": {
         "content": "<h1>Section</h1>\n<p>The last page.</p>\n<p>Added by the page:before hook.</p>\n",
         "depth": 2,
@@ -659,10 +915,10 @@
             "type": "normal"
           }
         ]
-      }
+      },
+      "name": "page"
     },
     {
-      "name": "finish:before",
       "api": {
         "config.get(\"not.found\", \"default\")": "default",
         "config.get(\"pluginsConfig.recorder\")": {
@@ -796,267 +1052,11 @@
           }
         },
         "options === config.values": true
-      }
+      },
+      "name": "finish:before"
     },
     {
       "name": "finish"
-    }
-  ],
-  "blocks": [
-    {
-      "name": "record",
-      "argument": {
-        "args": [
-          "positional"
-        ],
-        "blocks": [],
-        "body": "\nThe **body** of the block.\n",
-        "kwargs": {
-          "__keywords": true,
-          "key": "value"
-        },
-        "name": null
-      },
-      "this": {
-        "keys": {
-          "book": "[Object]",
-          "config": "[Object]",
-          "contentLink": "[Function]",
-          "ctx": "[Object]",
-          "generator": "website",
-          "getPageByPath": "[Function]",
-          "gitbook": "[Object]",
-          "honkit": "[Object]",
-          "isLanguageBook": "[Function]",
-          "isMultilingual": "[Function]",
-          "isSubBook": "[Function]",
-          "log": "[Object]",
-          "navigation": "[Object]",
-          "options": "[Object]",
-          "output": "[Object]",
-          "readFile": "[Function]",
-          "readFileAsString": "[Function]",
-          "renderBlock": "[Function]",
-          "renderInline": "[Function]",
-          "resolve": "[Function]",
-          "summary": "[Object]",
-          "template": "[Object]"
-        },
-        "templateContext": {
-          "book": {
-            "language": "[undefined]",
-            "product": "HonKit"
-          },
-          "config": {
-            "gitbook": "*",
-            "pdf": {
-              "chapterMark": "pagebreak",
-              "embedFonts": false,
-              "fontFamily": "Arial",
-              "fontSize": 12,
-              "margin": {
-                "bottom": 56,
-                "left": 62,
-                "right": 62,
-                "top": 56
-              },
-              "pageBreaksBefore": "/",
-              "pageNumbers": true,
-              "paperSize": "a4"
-            },
-            "plugins": [
-              "recorder"
-            ],
-            "pluginsConfig": {
-              "fontsettings": {
-                "family": "sans",
-                "size": 2,
-                "theme": "white"
-              },
-              "highlight": {},
-              "lunr": {
-                "ignoreSpecialCharacters": false,
-                "maxIndexSize": 1000000
-              },
-              "recorder": {
-                "greeting": "hello"
-              },
-              "search": {},
-              "theme-default": {
-                "showLevel": false,
-                "styles": {
-                  "ebook": "styles/ebook.css",
-                  "epub": "styles/epub.css",
-                  "mobi": "styles/mobi.css",
-                  "pdf": "styles/pdf.css",
-                  "print": "styles/print.css",
-                  "website": "styles/website.css"
-                }
-              }
-            },
-            "structure": {
-              "glossary": "GLOSSARY.md",
-              "langs": "LANGS.md",
-              "readme": "README.md",
-              "summary": "SUMMARY.md"
-            },
-            "styles": {
-              "ebook": "styles/ebook.css",
-              "epub": "styles/epub.css",
-              "mobi": "styles/mobi.css",
-              "pdf": "styles/pdf.css",
-              "print": "styles/print.css",
-              "website": "styles/website.css"
-            },
-            "theme": "default",
-            "title": "Plugin API Fixture",
-            "variables": {
-              "product": "HonKit"
-            }
-          },
-          "file": {
-            "mtime": "[Date]",
-            "path": "README.md",
-            "type": "markdown"
-          },
-          "gitbook": {
-            "time": "[Date]",
-            "version": "<VERSION>"
-          },
-          "glossary": {
-            "entries": {},
-            "file": "[undefined]"
-          },
-          "honkit": {
-            "time": "[Date]",
-            "version": "<VERSION>"
-          },
-          "languages": "[undefined]",
-          "options": {
-            "directoryIndex": true,
-            "prefix": "website",
-            "root": "<OUTPUT>"
-          },
-          "output": {
-            "name": "website"
-          },
-          "page": {
-            "content": "# Introduction\n\nA filter: {{ \"filtered\" | shout(\"!\") }}\n\n{% record \"positional\", key=\"value\" %}\nThe **body** of the block.\n{% endrecord %}\n",
-            "depth": 1,
-            "dir": "ltr",
-            "level": "1.1",
-            "next": {
-              "anchor": "[undefined]",
-              "articles": [
-                {
-                  "anchor": "[undefined]",
-                  "articles": [],
-                  "depth": 2,
-                  "level": "1.2.1",
-                  "path": "chapter/section.md",
-                  "ref": "chapter/section.md",
-                  "title": "Section",
-                  "url": "[undefined]"
-                }
-              ],
-              "depth": 1,
-              "level": "1.2",
-              "path": "chapter/README.md",
-              "ref": "chapter/README.md",
-              "title": "Chapter",
-              "url": "[undefined]"
-            },
-            "title": "Introduction"
-          },
-          "readme": {
-            "file": {
-              "mtime": "[Date]",
-              "path": "README.md",
-              "type": "markdown"
-            }
-          },
-          "summary": {
-            "file": {
-              "mtime": "[Date]",
-              "path": "SUMMARY.md",
-              "type": "markdown"
-            },
-            "parts": [
-              {
-                "articles": [
-                  {
-                    "anchor": "[undefined]",
-                    "articles": [],
-                    "depth": 1,
-                    "level": "1.1",
-                    "path": "README.md",
-                    "ref": "README.md",
-                    "title": "Introduction",
-                    "url": "[undefined]"
-                  },
-                  {
-                    "anchor": "[undefined]",
-                    "articles": [
-                      {
-                        "anchor": "[undefined]",
-                        "articles": [],
-                        "depth": 2,
-                        "level": "1.2.1",
-                        "path": "chapter/section.md",
-                        "ref": "chapter/section.md",
-                        "title": "Section",
-                        "url": "[undefined]"
-                      }
-                    ],
-                    "depth": 1,
-                    "level": "1.2",
-                    "path": "chapter/README.md",
-                    "ref": "chapter/README.md",
-                    "title": "Chapter",
-                    "url": "[undefined]"
-                  }
-                ],
-                "title": ""
-              }
-            ]
-          }
-        }
-      }
-    }
-  ],
-  "filters": [
-    {
-      "name": "shout",
-      "arguments": [
-        "filtered",
-        "!"
-      ],
-      "this": {
-        "keys": {
-          "book": "[Getter]",
-          "config": "[Object]",
-          "contentLink": "[Function]",
-          "generator": "[Getter]",
-          "getPageByPath": "[Function]",
-          "gitbook": "[Object]",
-          "honkit": "[Object]",
-          "isLanguageBook": "[Function]",
-          "isMultilingual": "[Function]",
-          "isSubBook": "[Function]",
-          "log": "[Object]",
-          "navigation": "[Getter]",
-          "options": "[Getter]",
-          "output": "[Object]",
-          "readFile": "[Function]",
-          "readFileAsString": "[Function]",
-          "renderBlock": "[Function]",
-          "renderInline": "[Function]",
-          "resolve": "[Function]",
-          "summary": "[Object]",
-          "template": "[Object]"
-        },
-        "templateContext": "[undefined]"
-      }
     }
   ]
 }

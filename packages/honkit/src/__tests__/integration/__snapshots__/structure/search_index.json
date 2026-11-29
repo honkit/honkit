@@ -1,0 +1,776 @@
+{
+  "index": {
+    "corpusTokens": [
+      "1",
+      "2",
+      "anchor.",
+      "back",
+      "encod",
+      "encoded%20name.md.",
+      "first",
+      "folder",
+      "front",
+      "intro.md,",
+      "introduct",
+      "japanes",
+      "link",
+      "matter",
+      "name",
+      "page",
+      "page.",
+      "path",
+      "render",
+      "section",
+      "space",
+      "structure.readm",
+      "summari",
+      "フォルダ",
+      "ページ",
+      "前のページ",
+      "同じフォルダのファイル",
+      "日本語"
+    ],
+    "documentStore": {
+      "length": 6,
+      "store": {
+        "./": [
+          "first",
+          "folder",
+          "intro.md,",
+          "introduct",
+          "japanes",
+          "page",
+          "page.",
+          "space",
+          "structure.readm"
+        ],
+        "encoded name.html": [
+          "encod",
+          "encoded%20name.md.",
+          "link",
+          "name",
+          "page",
+          "summari"
+        ],
+        "front-matter.html": [
+          "front",
+          "matter",
+          "page.",
+          "render"
+        ],
+        "with space.html": [
+          "back",
+          "introduct",
+          "space"
+        ],
+        "日本語 フォルダ/ページ 1.html": [
+          "1",
+          "フォルダ",
+          "ページ",
+          "前のページ",
+          "同じフォルダのファイル",
+          "日本語"
+        ],
+        "日本語 フォルダ/ページ 2.html": [
+          "2",
+          "anchor.",
+          "encod",
+          "japanes",
+          "link",
+          "path",
+          "section",
+          "summari",
+          "ページ"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "boost": 10,
+        "name": "title"
+      },
+      {
+        "boost": 15,
+        "name": "keywords"
+      },
+      {
+        "boost": 1,
+        "name": "body"
+      }
+    ],
+    "pipeline": [
+      "stopWordFilter",
+      "stemmer"
+    ],
+    "ref": "url",
+    "tokenStore": {
+      "length": 37,
+      "root": {
+        "1": {
+          "docs": {
+            "日本語 フォルダ/ページ 1.html": {
+              "ref": "日本語 フォルダ/ページ 1.html",
+              "tf": 0.25
+            }
+          }
+        },
+        "2": {
+          "docs": {
+            "日本語 フォルダ/ページ 2.html": {
+              "ref": "日本語 フォルダ/ページ 2.html",
+              "tf": 0.1111111111111111
+            }
+          }
+        },
+        "a": {
+          "docs": {},
+          "n": {
+            "c": {
+              "docs": {},
+              "h": {
+                "docs": {},
+                "o": {
+                  "docs": {},
+                  "r": {
+                    ".": {
+                      "docs": {
+                        "日本語 フォルダ/ページ 2.html": {
+                          "ref": "日本語 フォルダ/ページ 2.html",
+                          "tf": 0.1111111111111111
+                        }
+                      }
+                    },
+                    "docs": {}
+                  }
+                }
+              }
+            },
+            "docs": {}
+          }
+        },
+        "b": {
+          "a": {
+            "c": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "with space.html": {
+                    "ref": "with space.html",
+                    "tf": 0.3333333333333333
+                  }
+                }
+              }
+            },
+            "docs": {}
+          },
+          "docs": {}
+        },
+        "docs": {},
+        "e": {
+          "docs": {},
+          "n": {
+            "c": {
+              "docs": {},
+              "o": {
+                "d": {
+                  "docs": {
+                    "encoded name.html": {
+                      "ref": "encoded name.html",
+                      "tf": 5.166666666666667
+                    },
+                    "日本語 フォルダ/ページ 2.html": {
+                      "ref": "日本語 フォルダ/ページ 2.html",
+                      "tf": 5.111111111111111
+                    }
+                  },
+                  "e": {
+                    "d": {
+                      "%": {
+                        "2": {
+                          "0": {
+                            "docs": {},
+                            "n": {
+                              "a": {
+                                "docs": {},
+                                "m": {
+                                  "docs": {},
+                                  "e": {
+                                    ".": {
+                                      "docs": {},
+                                      "m": {
+                                        "d": {
+                                          ".": {
+                                            "docs": {
+                                              "encoded name.html": {
+                                                "ref": "encoded name.html",
+                                                "tf": 0.16666666666666666
+                                              }
+                                            }
+                                          },
+                                          "docs": {}
+                                        },
+                                        "docs": {}
+                                      }
+                                    },
+                                    "docs": {}
+                                  }
+                                }
+                              },
+                              "docs": {}
+                            }
+                          },
+                          "docs": {}
+                        },
+                        "docs": {}
+                      },
+                      "docs": {}
+                    },
+                    "docs": {}
+                  }
+                },
+                "docs": {}
+              }
+            },
+            "docs": {}
+          }
+        },
+        "f": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "s": {
+                "docs": {},
+                "t": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.09090909090909091
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "o": {
+            "docs": {},
+            "l": {
+              "d": {
+                "docs": {},
+                "e": {
+                  "docs": {},
+                  "r": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.09090909090909091
+                      }
+                    }
+                  }
+                }
+              },
+              "docs": {}
+            }
+          },
+          "r": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "n": {
+                "docs": {},
+                "t": {
+                  "docs": {
+                    "front-matter.html": {
+                      "ref": "front-matter.html",
+                      "tf": 5.333333333333333
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "i": {
+          "docs": {},
+          "n": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "r": {
+                "docs": {},
+                "o": {
+                  ".": {
+                    "docs": {},
+                    "m": {
+                      "d": {
+                        ",": {
+                          "docs": {
+                            "./": {
+                              "ref": "./",
+                              "tf": 0.09090909090909091
+                            }
+                          }
+                        },
+                        "docs": {}
+                      },
+                      "docs": {}
+                    }
+                  },
+                  "d": {
+                    "docs": {},
+                    "u": {
+                      "c": {
+                        "docs": {},
+                        "t": {
+                          "docs": {
+                            "./": {
+                              "ref": "./",
+                              "tf": 10.090909090909092
+                            },
+                            "with space.html": {
+                              "ref": "with space.html",
+                              "tf": 0.3333333333333333
+                            }
+                          }
+                        }
+                      },
+                      "docs": {}
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "j": {
+          "a": {
+            "docs": {},
+            "p": {
+              "a": {
+                "docs": {},
+                "n": {
+                  "docs": {},
+                  "e": {
+                    "docs": {},
+                    "s": {
+                      "docs": {
+                        "./": {
+                          "ref": "./",
+                          "tf": 0.09090909090909091
+                        },
+                        "日本語 フォルダ/ページ 2.html": {
+                          "ref": "日本語 フォルダ/ページ 2.html",
+                          "tf": 5
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "docs": {}
+            }
+          },
+          "docs": {}
+        },
+        "l": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "n": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "encoded name.html": {
+                    "ref": "encoded name.html",
+                    "tf": 0.16666666666666666
+                  },
+                  "日本語 フォルダ/ページ 2.html": {
+                    "ref": "日本語 フォルダ/ページ 2.html",
+                    "tf": 0.1111111111111111
+                  }
+                }
+              }
+            }
+          }
+        },
+        "m": {
+          "a": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "e": {
+                  "docs": {},
+                  "r": {
+                    "docs": {
+                      "front-matter.html": {
+                        "ref": "front-matter.html",
+                        "tf": 5.333333333333333
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "docs": {}
+        },
+        "n": {
+          "a": {
+            "docs": {},
+            "m": {
+              "docs": {},
+              "e": {
+                "docs": {
+                  "encoded name.html": {
+                    "ref": "encoded name.html",
+                    "tf": 5.166666666666667
+                  }
+                }
+              }
+            }
+          },
+          "docs": {}
+        },
+        "p": {
+          "a": {
+            "docs": {},
+            "g": {
+              "docs": {},
+              "e": {
+                ".": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.09090909090909091
+                    },
+                    "front-matter.html": {
+                      "ref": "front-matter.html",
+                      "tf": 0.16666666666666666
+                    }
+                  }
+                },
+                "docs": {
+                  "./": {
+                    "ref": "./",
+                    "tf": 0.2727272727272727
+                  },
+                  "encoded name.html": {
+                    "ref": "encoded name.html",
+                    "tf": 0.16666666666666666
+                  }
+                }
+              }
+            },
+            "t": {
+              "docs": {},
+              "h": {
+                "docs": {
+                  "日本語 フォルダ/ページ 2.html": {
+                    "ref": "日本語 フォルダ/ページ 2.html",
+                    "tf": 0.1111111111111111
+                  }
+                }
+              }
+            }
+          },
+          "docs": {}
+        },
+        "r": {
+          "docs": {},
+          "e": {
+            "docs": {},
+            "n": {
+              "d": {
+                "docs": {},
+                "e": {
+                  "docs": {},
+                  "r": {
+                    "docs": {
+                      "front-matter.html": {
+                        "ref": "front-matter.html",
+                        "tf": 0.16666666666666666
+                      }
+                    }
+                  }
+                }
+              },
+              "docs": {}
+            }
+          }
+        },
+        "s": {
+          "docs": {},
+          "e": {
+            "c": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "i": {
+                  "docs": {},
+                  "o": {
+                    "docs": {},
+                    "n": {
+                      "docs": {
+                        "日本語 フォルダ/ページ 2.html": {
+                          "ref": "日本語 フォルダ/ページ 2.html",
+                          "tf": 0.2222222222222222
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "docs": {}
+          },
+          "p": {
+            "a": {
+              "c": {
+                "docs": {},
+                "e": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.09090909090909091
+                    },
+                    "with space.html": {
+                      "ref": "with space.html",
+                      "tf": 10.333333333333334
+                    }
+                  }
+                }
+              },
+              "docs": {}
+            },
+            "docs": {}
+          },
+          "t": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "u": {
+                "c": {
+                  "docs": {},
+                  "t": {
+                    "docs": {},
+                    "u": {
+                      "docs": {},
+                      "r": {
+                        "docs": {},
+                        "e": {
+                          ".": {
+                            "docs": {},
+                            "r": {
+                              "docs": {},
+                              "e": {
+                                "a": {
+                                  "d": {
+                                    "docs": {},
+                                    "m": {
+                                      "docs": {
+                                        "./": {
+                                          "ref": "./",
+                                          "tf": 0.09090909090909091
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "docs": {}
+                                },
+                                "docs": {}
+                              }
+                            }
+                          },
+                          "docs": {}
+                        }
+                      }
+                    }
+                  }
+                },
+                "docs": {}
+              }
+            }
+          },
+          "u": {
+            "docs": {},
+            "m": {
+              "docs": {},
+              "m": {
+                "a": {
+                  "docs": {},
+                  "r": {
+                    "docs": {},
+                    "i": {
+                      "docs": {
+                        "encoded name.html": {
+                          "ref": "encoded name.html",
+                          "tf": 0.16666666666666666
+                        },
+                        "日本語 フォルダ/ページ 2.html": {
+                          "ref": "日本語 フォルダ/ページ 2.html",
+                          "tf": 0.1111111111111111
+                        }
+                      }
+                    }
+                  }
+                },
+                "docs": {}
+              }
+            }
+          }
+        },
+        "フ": {
+          "docs": {},
+          "ォ": {
+            "docs": {},
+            "ル": {
+              "docs": {},
+              "ダ": {
+                "docs": {
+                  "日本語 フォルダ/ページ 1.html": {
+                    "ref": "日本語 フォルダ/ページ 1.html",
+                    "tf": 5
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ペ": {
+          "docs": {},
+          "ー": {
+            "docs": {},
+            "ジ": {
+              "docs": {
+                "日本語 フォルダ/ページ 1.html": {
+                  "ref": "日本語 フォルダ/ページ 1.html",
+                  "tf": 0.25
+                },
+                "日本語 フォルダ/ページ 2.html": {
+                  "ref": "日本語 フォルダ/ページ 2.html",
+                  "tf": 0.1111111111111111
+                }
+              }
+            }
+          }
+        },
+        "前": {
+          "docs": {},
+          "の": {
+            "docs": {},
+            "ペ": {
+              "docs": {},
+              "ー": {
+                "docs": {},
+                "ジ": {
+                  "docs": {
+                    "日本語 フォルダ/ページ 1.html": {
+                      "ref": "日本語 フォルダ/ページ 1.html",
+                      "tf": 0.25
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "同": {
+          "docs": {},
+          "じ": {
+            "docs": {},
+            "フ": {
+              "docs": {},
+              "ォ": {
+                "docs": {},
+                "ル": {
+                  "docs": {},
+                  "ダ": {
+                    "docs": {},
+                    "の": {
+                      "docs": {},
+                      "フ": {
+                        "docs": {},
+                        "ァ": {
+                          "docs": {},
+                          "イ": {
+                            "docs": {},
+                            "ル": {
+                              "docs": {
+                                "日本語 フォルダ/ページ 1.html": {
+                                  "ref": "日本語 フォルダ/ページ 1.html",
+                                  "tf": 0.25
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "日": {
+          "docs": {},
+          "本": {
+            "docs": {},
+            "語": {
+              "docs": {
+                "日本語 フォルダ/ページ 1.html": {
+                  "ref": "日本語 フォルダ/ページ 1.html",
+                  "tf": 5
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "version": "0.5.12"
+  },
+  "store": {
+    "./": {
+      "body": "Introduction\nstructure.readme is INTRO.md, so this page is the first page.\n\nA page with spaces\nA page in a Japanese folder\n\n",
+      "keywords": "",
+      "title": "Introduction",
+      "url": "./"
+    },
+    "encoded name.html": {
+      "body": "Encoded name\nSUMMARY links to this page as encoded%20name.md.\n",
+      "keywords": "",
+      "title": "Encoded name",
+      "url": "encoded name.html"
+    },
+    "front-matter.html": {
+      "body": "Front matter\nThe front matter is not rendered in the page.\n",
+      "keywords": "",
+      "summary": "Description of the front matter",
+      "title": "Front matter",
+      "url": "front-matter.html"
+    },
+    "with space.html": {
+      "body": "With space\n\nBack to the introduction\n",
+      "keywords": "",
+      "title": "With space",
+      "url": "with space.html"
+    },
+    "日本語 フォルダ/ページ 1.html": {
+      "body": "ページ 1\n前のページ\n同じフォルダのファイル\n",
+      "keywords": "",
+      "title": "日本語 フォルダ",
+      "url": "日本語 フォルダ/ページ 1.html"
+    },
+    "日本語 フォルダ/ページ 2.html": {
+      "body": "ページ 2\nSection\nSUMMARY links to this section with an encoded path and an anchor.\n",
+      "keywords": "",
+      "title": "Encoded Japanese",
+      "url": "日本語 フォルダ/ページ 2.html"
+    }
+  }
+}

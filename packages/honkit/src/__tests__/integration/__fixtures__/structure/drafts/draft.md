@@ -1,0 +1,3 @@
+# Draft
+
+Ignored by .bookignore
