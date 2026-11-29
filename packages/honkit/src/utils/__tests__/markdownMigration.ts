@@ -293,6 +293,34 @@ describe("applyMarkdownMigration", () => {
             expect(fix(once)).toBe("**[a](<my page.md>)**\n");
         });
 
+        it("does not report code in a block quote", () => {
+            expect(find("> ~~~md\n> ** example **\n> ~~~\n")).toEqual([]);
+            expect(find("> text\n>\n>     ** example **\n")).toEqual([]);
+            // ">" in a code block that is not in a quote is text of the code
+            expect(find("```\n> ```\n** example **\n```\n")).toEqual([]);
+        });
+
+        it("reads the text after a block quote whose code block is not closed", () => {
+            expect(fix("> ```\n> code\n\n** bold ** text\n")).toBe("> ```\n> code\n\n**bold** text\n");
+        });
+
+        it("does not change the name of a link definition, a title and the description of an image", () => {
+            expect(find("[Guide][** quick **] and [** short **]\n\n[** quick **]: guide.md\n[** short **]: short.md\n")).toEqual(
+                []
+            );
+            expect(find('[a](b.md "** title **") and ![** alt **](c.png)\n')).toEqual([]);
+        });
+
+        it("still reports an emphasis in the text of a link", () => {
+            expect(fix("[** bold ** text](a.md)\n")).toBe("[ **bold** text](a.md)\n");
+        });
+
+        it("reads a line with many marks in a short time", () => {
+            const start = Date.now();
+            expect(find(`*${"**".repeat(50000)}\n\n_${"__".repeat(50000)}\n\n${"* a ".repeat(20000)}\n`)).toBeDefined();
+            expect(Date.now() - start).toBeLessThan(2000);
+        });
+
         it("is not searched when the option is off", () => {
             expect(findMarkdownMigrationIssues("a ** bold ** b and [a](my page.md)\n", { emphasis: false })).toHaveLength(1);
         });

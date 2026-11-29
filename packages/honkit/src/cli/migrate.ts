@@ -40,11 +40,15 @@ function isInside(filePath: string, rootPath: string): boolean {
 // "{% include "./part.md" %}": the file is read with the page that includes it, and is not a page of the summary
 const INCLUDE_TAG = /\{%-?\s*(?:include|extends|import|from)\s+(["'])([^"'\r\n]+)\1/g;
 
+// A tag in a raw block, in a template comment or in code is an example: the build does not read its file.
+const NOT_TEMPLATE =
+    /\{%-?\s*raw\s*-?%\}[^]*?\{%-?\s*endraw\s*-?%\}|\{#[^]*?#\}|^ {0,3}(`{3,}|~{3,})[^\n]*\n[^]*?^ {0,3}\1[^\n]*$|(`+)(?:(?!\2)[^\n])*?\2/gm;
+
 /**
  * The Markdown files that a file includes, as paths in the book. A file from git or a file that does not exist is left out.
  */
 function listIncludedFiles(contentRoot: string, filePath: string, source: string): string[] {
-    return [...source.matchAll(INCLUDE_TAG)]
+    return [...source.replace(NOT_TEMPLATE, "").matchAll(INCLUDE_TAG)]
         .map((match) => LocationUtils.toAbsolute(match[2], path.dirname(filePath), ""))
         .filter((includedPath) => {
             const parser = parsers.getForFile(includedPath);

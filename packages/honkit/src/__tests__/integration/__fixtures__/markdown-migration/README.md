@@ -21,5 +21,11 @@ See [the guide][guide].
 
 {% include "./parts/included.md" %}
 
+An include tag in code is an example, and its file is not changed:
+
+```
+{% include "./parts/example.md" %}
+```
+
 [guide]: https://example.com/old
 [guide]: fine.md
