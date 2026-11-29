@@ -1,34 +1,19 @@
-import { Markup } from "@honkit/markup-it";
-import markdownSyntax from "@honkit/markup-it/syntaxes/markdown";
-import htmlSyntax from "@honkit/markup-it/syntaxes/html";
+import { createMarked } from "./marked";
 
-const markdown = new Markup(markdownSyntax);
-const html = new Markup(htmlSyntax);
+const marked = createMarked();
 
 /**
  * Convert Markdown block to HTML
- *
- * @param {string} src (markdown)
- * @return {string} (html)
  */
-function convertMdToHTMLBlock(src: string) {
-    const content = markdown.toContent(src);
-    const textHtml = html.toText(content);
-
-    return textHtml;
+function convertMdToHTMLBlock(src: string): string {
+    return marked.parse(src, { async: false });
 }
 
 /**
  * Convert Markdown inline to HTML
- *
- * @param {string} src (markdown)
- * @return {string} (html)
  */
-function convertMdToHTMLInline(src) {
-    const content = markdown.toInlineContent(src);
-    const textHtml = html.toInlineText(content);
-
-    return textHtml;
+function convertMdToHTMLInline(src: string): string {
+    return marked.parseInline(src, { async: false });
 }
 
 export default {

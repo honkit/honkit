@@ -1,52 +1,53 @@
 {
-  "name": "@honkit/markdown",
-  "version": "7.1.0",
-  "description": "Parse markdown content for honkit",
-  "homepage": "https://github.com/honkit/honkit",
-  "bugs": {
-    "url": "https://github.com/honkit/honkit/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/honkit/honkit.git"
-  },
-  "license": "Apache-2.0",
-  "author": "azu <azuciao@gmail.com>",
-  "contributors": [
-    {
-      "name": "FriendCode Inc.",
-      "email": "contact@gitbook.com"
+    "name": "@honkit/markdown",
+    "version": "7.1.0",
+    "description": "Parse markdown content for honkit",
+    "homepage": "https://github.com/honkit/honkit",
+    "bugs": {
+        "url": "https://github.com/honkit/honkit/issues"
     },
-    {
-      "name": "Aaron O'Mullan",
-      "email": "aaron@gitbook.com"
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/honkit/honkit.git"
     },
-    {
-      "name": "Samy Pessé",
-      "email": "samy@gitbook.com"
+    "license": "Apache-2.0",
+    "author": "azu <azuciao@gmail.com>",
+    "contributors": [
+        {
+            "name": "FriendCode Inc.",
+            "email": "contact@gitbook.com"
+        },
+        {
+            "name": "Aaron O'Mullan",
+            "email": "aaron@gitbook.com"
+        },
+        {
+            "name": "Samy Pessé",
+            "email": "samy@gitbook.com"
+        }
+    ],
+    "main": "lib/index.js",
+    "files": [
+        "lib",
+        "!__tests__"
+    ],
+    "scripts": {
+        "build": "tsc -p .",
+        "clean": "rimraf lib/",
+        "test": "vitest run",
+        "prepublish": "npm run --if-present build"
+    },
+    "dependencies": {
+        "@honkit/html": "workspace:*",
+        "markdown-escape": "^1.1.0",
+        "marked": "18.3.0"
+    },
+    "devDependencies": {
+        "@honkit/markdown-legacy": "workspace:*",
+        "@types/node": "^22.7.4",
+        "vitest": "^4.1.12"
+    },
+    "publishConfig": {
+        "access": "public"
     }
-  ],
-  "main": "lib/index.js",
-  "files": [
-    "lib",
-    "!__tests__"
-  ],
-  "scripts": {
-    "build": "tsc -p .",
-    "clean": "rimraf lib/",
-    "test": "vitest run",
-    "prepublish": "npm run --if-present build"
-  },
-  "dependencies": {
-    "@honkit/html": "workspace:*",
-    "@honkit/markup-it": "workspace:*",
-    "markdown-escape": "^1.1.0"
-  },
-  "devDependencies": {
-    "@types/node": "^22.7.4",
-    "vitest": "^4.1.12"
-  },
-  "publishConfig": {
-    "access": "public"
-  }
 }
