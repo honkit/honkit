@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795953066332,
+  "lastUpdate": 1795953353138,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -15312,6 +15312,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.4,
             "range": "±3.60%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c67e08eab1c4cce48aa683973dd68c717e29dfb2",
+          "message": "Release v8.0.0 (#636)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## Highlights\n\n- **HonKit reads Markdown by the rules of CommonMark and GitHub Flavored\nMarkdown** (#632). Pages are converted by `@honkit/markdown`, which is\nbuilt on [marked](https://github.com/markedjs/marked), with\n[marked-cjk-friendly](https://github.com/tats-u/markdown-cjk-friendly)\nfor emphasis in Chinese, Japanese and Korean text. Task lists (`- [ ]`)\nbecome checkboxes. Links with angle brackets (#234) and with parentheses\n(#311) work.\n- **`npx honkit migrate` rewrites the Markdown that HonKit 7 read\ndifferently**, and lists each change. Most books need no change. See\n[Markdown in HonKit\n8](https://honkit.netlify.app/migrate-markdown.html).\n- **Node.js 22.12.0 or later is required** (#633).\n\n## Breaking Changes\n\n### Markdown follows CommonMark (#632)\n\nHonKit 7 used an old parser (kramed), which accepted some text that\nCommonMark does not. Five ways of writing are read differently in a way\nthat readers see:\n\n| Markdown | HonKit 7 | HonKit 8 | Write it as |\n| --- | --- | --- | --- |\n| `#Title` | heading | paragraph | `# Title` |\n| `[Guide](my guide.md)` | link | text | `[Guide](```` &lt;my\nguide.md&gt; ````)` |\n| `` <code>`</code> `` with another backtick in the paragraph | a\nbacktick in code | the tag is not closed | ``` `` ` `` ``` |\n| `[name]: a` and later `[name]: b` | uses `b` | uses `a` | remove the\none that is not used |\n| `** text **`, `**text **`, `*text *` | emphasis | text with the marks\n| `**text**`, `*text*` |\n\nHow to update:\n\n1. With HonKit 7.3, `honkit build` warns about each place. Run `npx\nhonkit migrate` to change them. The changed text has the same output in\nHonKit 7, except that the code of ``` `` ` `` ``` is one space wider\nthere.\n2. Update to HonKit 8 and run `npx honkit migrate` again. The command of\nHonKit 8 changes the same places, and two more: an emphasis with a space\ninside of the marks, and the Markdown files that a page includes with\n`{% include %}` (#635).\n3. HonKit 8 warns when a link is not read as a link because its address\nhas a space. In `SUMMARY.md`, such an entry has no page.\n\nA book that can not be changed now can keep the old parser. HonKit 8\ndoes not include it:\n\n```\nnpm install --save-dev @honkit/markdown-legacy\n```\n\n```json\n{ \"markdown\": { \"parser\": \"legacy\" } }\n```\n\nThe old parser gets no new features and no fixes.\n\nSmaller differences: a bare e-mail address becomes a link, `_` inside a\nword is not an emphasis, a line with only a raw `<img>` tag is not\nwrapped in `<p>`, a heading or inline code loses a space at its end, and\nthe line that closes a fenced code block has only the fence. The [README\nof\n`@honkit/markdown`](https://github.com/honkit/honkit/tree/master/packages/%40honkit/markdown#compatibility-with-honkitmarkdown-legacy)\nlists them.\n\n### Node.js 22.12.0 or later (#633)\n\nNode.js 20 reached end-of-life on 2026-04-30. HonKit 8 requires Node.js\n22.12.0 or later.\n\n### Promises without the Q-style methods (#634)\n\nThe promises that HonKit returns to plugins and to tools that use\n`require(\"honkit\")` are native promises. The Q-style methods of GitBook\n(`fail`, `fin`, `spread`, `tap`, `thenResolve`, `progress`, `nodeify`)\nare removed: use `then`, `catch` and `finally`. A plugin is affected\nonly when it calls one of them on a promise from HonKit, such as\n`this.readFileAsString()` or `this.renderBlock()`. See [Plugins and\ntools in HonKit 8](https://honkit.netlify.app/migrate-plugins.html).\n\n## Notable changes\n\n- A language folder of `LANGS.md` and an SVG image of an ebook are found\nwhen their names have Japanese or a space (#632).\n- `honkit init` writes a path with a space in angle brackets in\n`SUMMARY.md` (#632).\n- Tests run on Vitest 5 (#633).\n\n## Performance\n\nThe build time is about the same as HonKit 7.3.0. Time of `honkit\nbuild`, median of several runs on the same machine (Node.js 22):\n\n| Book | Pages | HonKit 7.3.0 | HonKit 8.0.0 |\n| --- | --- | --- | --- |\n| HonKit docs | 27 | 1.95s | 1.88s |\n| [js-primer](https://github.com/js-primer/js-primer) | 95 | 5.83s |\n5.96s |\n| `examples/benchmark` | 95 | 5.19s | 5.36s |\n| [Django Girls tutorial](https://github.com/DjangoGirls/tutorial), 20\nlanguages | 517 | 60.9s | 49.6s |\n\nThe times of one book differ by about 10% between runs, so a difference\nof a few percent is not a real change.\n\n## What's Changed\n### Breaking Changes\n* feat(honkit)!: read Markdown with @honkit/markdown (CommonMark) by\ndefault by @azu in https://github.com/honkit/honkit/pull/632\n* feat!: require Node.js 22.12.0+ and upgrade to Vitest 5 by @azu in\nhttps://github.com/honkit/honkit/pull/633\n* feat(honkit)!: return native promises without the Q-style methods by\n@azu in https://github.com/honkit/honkit/pull/634\n### Features\n* feat(honkit): migrate changes an emphasis with a space inside of the\nmarks, and included files by @azu in\nhttps://github.com/honkit/honkit/pull/635\n\n\n**Full Changelog**:\nhttps://github.com/honkit/honkit/compare/v7.3.0...v8.0.0\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\nCo-authored-by: azu <19714+azu@users.noreply.github.com>",
+          "timestamp": "2026-11-29T11:54:56Z",
+          "tree_id": "08d9af29c1200a74da5d048db237389f8a91633c",
+          "url": "https://github.com/honkit/honkit/commit/c67e08eab1c4cce48aa683973dd68c717e29dfb2"
+        },
+        "date": 1795953352470,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.35,
+            "range": "±0.22%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
