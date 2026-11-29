@@ -149,7 +149,8 @@ export function createMarked() {
                 const text = this.parser.parseInline(tokens);
                 const headingId = (token as { headingId?: string }).headingId;
                 if (headingId) {
-                    return `<h${depth} id="${escapeHTML(headingId)}">${text}</h${depth}>\n`;
+                    // The id is written as it is in the source, as kramed does. Only a quote would end the attribute.
+                    return `<h${depth} id="${headingId.replace(/"/g, "&quot;")}">${text}</h${depth}>\n`;
                 }
                 // A heading that is underlined with "===" or "---" is not read by the tokenizer above.
                 const match = HEADING_ID.exec(text);
