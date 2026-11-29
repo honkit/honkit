@@ -47,6 +47,61 @@ function createValidator(): jsonschema.Validator {
 }
 
 /**
+ * Whether jsonschema@1.5.0 can resolve a URL against this `id`.
+ * A URN such as `urn:example:options` is a valid id, but it is not a hierarchical URL,
+ * so resolving the child schemas against it throws `ERR_INVALID_URL`.
+ * jsonschema@1.1.0 accepted it, so HonKit keeps accepting it.
+ */
+const canResolveAgainst = (id: string): boolean => {
+    try {
+        new URL("child", new URL(id, "resolve://"));
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+/**
+ * A copy of the schema without the nested `id` and `$id` that jsonschema@1.5.0 can not resolve against.
+ * The root id is kept, because HonKit sets it.
+ */
+function withoutUnresolvableIds(schema: Record<string, unknown>): Record<string, unknown> {
+    const copy = (value: unknown, isRoot: boolean): unknown => {
+        if (Array.isArray(value)) {
+            return value.map((item) => copy(item, false));
+        }
+        if (value === null || typeof value !== "object") {
+            return value;
+        }
+        const result: Record<string, unknown> = {};
+        for (const [key, child] of Object.entries(value)) {
+            if (!isRoot && (key === "id" || key === "$id") && typeof child === "string" && !canResolveAgainst(child)) {
+                continue;
+            }
+            result[key] = copy(child, false);
+        }
+        return result;
+    };
+    return copy(schema, true) as Record<string, unknown>;
+}
+
+const isInvalidUrlError = (error: unknown): boolean => {
+    // Do not use `instanceof TypeError`: the error can come from another realm, such as the vm of Jest
+    return error !== null && typeof error === "object" && (error as { code?: unknown }).code === "ERR_INVALID_URL";
+};
+
+function validate(value: unknown, schema: Record<string, unknown>): jsonschema.ValidatorResult {
+    try {
+        return createValidator().validate(value, schema);
+    } catch (error) {
+        if (!isInvalidUrlError(error)) {
+            throw error;
+        }
+        return createValidator().validate(value, withoutUnresolvableIds(schema));
+    }
+}
+
+/**
  * Validate a value with a JSON Schema, and return the message of the first error.
  * Return `undefined` when the value is valid.
  *
@@ -59,7 +114,7 @@ export function getSchemaError(
     schema: Record<string, unknown>,
     propertyName: string
 ): string | undefined {
-    const result = createValidator().validate(value, schema);
+    const result = validate(value, schema);
     if (result.errors.length === 0) {
         return undefined;
     }

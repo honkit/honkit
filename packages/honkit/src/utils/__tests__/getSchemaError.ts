@@ -45,4 +45,33 @@ describe("getSchemaError", () => {
             delete (String.prototype as { $id?: unknown }).$id;
         }
     });
+
+    // jsonschema@1.5.0 throws ERR_INVALID_URL for child schemas of a schema with a URN id
+    it("accepts a nested schema with a URN id, as jsonschema@1.1.0 did", () => {
+        const pluginSchema = {
+            id: "/pluginsConfig.foo",
+            type: "object",
+            properties: {
+                options: { id: "urn:example:options", type: "object", properties: { size: { type: "number" } } }
+            }
+        };
+        expect(getSchemaError({ options: { size: 12 } }, pluginSchema, "pluginsConfig.foo")).toBeUndefined();
+        expect(getSchemaError({ options: { size: "x" } }, pluginSchema, "pluginsConfig.foo")).toBe(
+            "pluginsConfig.foo.options.size is not of a type(s) number"
+        );
+    });
+
+    // A local reference to a definition that is itself a reference
+    it("resolves a local $ref alias with the id that HonKit sets for plugins", () => {
+        const pluginSchema = {
+            id: "/pluginsConfig.foo",
+            type: "object",
+            definitions: { size: { type: "number" }, alias: { $ref: "#/definitions/size" } },
+            properties: { size: { $ref: "#/definitions/alias" } }
+        };
+        expect(getSchemaError({ size: 12 }, pluginSchema, "pluginsConfig.foo")).toBeUndefined();
+        expect(getSchemaError({ size: "x" }, pluginSchema, "pluginsConfig.foo")).toBe(
+            "pluginsConfig.foo.size is not of a type(s) number"
+        );
+    });
 });
