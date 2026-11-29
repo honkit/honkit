@@ -1,6 +1,6 @@
 import Immutable from "immutable";
-import jsonschema from "jsonschema";
-import jsonSchemaDefaults from "json-schema-defaults";
+import getSchemaDefaults from "../utils/getSchemaDefaults";
+import getSchemaError from "../utils/getSchemaError";
 import Promise from "../utils/promise";
 import error from "../utils/error";
 import mergeDefaults from "../utils/mergeDefaults";
@@ -28,18 +28,15 @@ function validatePluginConfig(book, plugin) {
     schema.type = "object";
 
     // Validate and throw if invalid
-    const v = new jsonschema.Validator();
-    const result = v.validate(pluginConfig, schema, {
-        propertyName: configKey
-    });
+    const schemaError = getSchemaError(pluginConfig, schema, configKey);
 
     // Throw error
-    if (result.errors.length > 0) {
-        throw new error.ConfigurationError(new Error(result.errors[0].stack));
+    if (schemaError) {
+        throw new error.ConfigurationError(new Error(schemaError));
     }
 
     // Insert default values
-    const defaults = jsonSchemaDefaults(schema);
+    const defaults = getSchemaDefaults(schema);
     pluginConfig = mergeDefaults(pluginConfig, defaults);
 
     // Update configuration

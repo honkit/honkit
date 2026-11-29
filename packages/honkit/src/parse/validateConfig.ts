@@ -1,5 +1,5 @@
-import jsonschema from "jsonschema";
-import jsonSchemaDefaults from "json-schema-defaults";
+import getSchemaDefaults from "../utils/getSchemaDefaults";
+import getSchemaError from "../utils/getSchemaError";
 import schema from "../constants/configSchema";
 import error from "../utils/error";
 import mergeDefaults from "../utils/mergeDefaults";
@@ -13,18 +13,15 @@ import mergeDefaults from "../utils/mergeDefaults";
  */
 
 function validateConfig(bookJson) {
-    const v = new jsonschema.Validator();
-    const result = v.validate(bookJson, schema, {
-        propertyName: "config"
-    });
+    const schemaError = getSchemaError(bookJson, schema, "config");
 
     // Throw error
-    if (result.errors.length > 0) {
-        throw new error.ConfigurationError(new Error(result.errors[0].stack));
+    if (schemaError) {
+        throw new error.ConfigurationError(new Error(schemaError));
     }
 
     // Insert default values
-    const defaults = jsonSchemaDefaults(schema);
+    const defaults = getSchemaDefaults(schema);
     return mergeDefaults(bookJson, defaults);
 }
 
