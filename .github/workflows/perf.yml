@@ -1,0 +1,108 @@
+name: perf
+
+# Compare the build time of the base and head of a pull request.
+# Both are built on the same machine and their runs alternate, so the noise of the machine affects both.
+# The result is shown in the job summary, and as a comment on pull requests from this repository.
+on:
+  pull_request:
+    paths:
+      - "packages/**"
+      - "examples/benchmark/**"
+      - "scripts/perf/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/perf.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  perf:
+    name: "Build performance (base vs head)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Post the result as a comment. Pull requests from forks get a read-only token and skip that step.
+      pull-requests: write
+    steps:
+      - name: checkout head
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          path: head
+          persist-credentials: false
+      - name: checkout base
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+        with:
+          package_json_file: head/package.json
+      - name: setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          cache: "pnpm"
+          cache-dependency-path: |
+            head/pnpm-lock.yaml
+            base/pnpm-lock.yaml
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install and build head
+        working-directory: head
+        run: pnpm install --frozen-lockfile && pnpm run build
+      - name: Install and build base
+        working-directory: base
+        run: pnpm install --frozen-lockfile && pnpm run build
+      - name: Generate synthetic book
+        run: node head/scripts/perf/generate-book.mjs --pages 200 --out "$RUNNER_TEMP/synthetic-200"
+      - name: Run benchmarks
+        run: |
+          mkdir -p "$RUNNER_TEMP/perf"
+          targets=(--target base=base/packages/honkit/bin/honkit.js --target head=head/packages/honkit/bin/honkit.js)
+          # HonKit documentation: a small book without plugins
+          node head/scripts/perf/bench.mjs --name docs --book head "${targets[@]}" \
+            --runs 5 --out "$RUNNER_TEMP/perf/docs.json"
+          # A book with many plugins. Each side builds its own copy, because plugins are installed per checkout.
+          node head/scripts/perf/bench.mjs --name examples/benchmark --book head/examples/benchmark \
+            --target-book base=base/examples/benchmark "${targets[@]}" \
+            --runs 5 --out "$RUNNER_TEMP/perf/examples-benchmark.json"
+          # A large book: build time grows faster than the page count (#245)
+          node head/scripts/perf/bench.mjs --name synthetic-200 --book "$RUNNER_TEMP/synthetic-200" "${targets[@]}" \
+            --runs 3 --warmup 0 --out "$RUNNER_TEMP/perf/synthetic-200.json"
+      - name: Report
+        run: |
+          node head/scripts/perf/report.mjs \
+            "$RUNNER_TEMP/perf/docs.json" \
+            "$RUNNER_TEMP/perf/examples-benchmark.json" \
+            "$RUNNER_TEMP/perf/synthetic-200.json" > "$RUNNER_TEMP/perf/report.md"
+          cat "$RUNNER_TEMP/perf/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload results
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: perf-results
+          path: ${{ runner.temp }}/perf
+          retention-days: 14
+      - name: Comment on the pull request
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          marker="<!-- honkit-perf-report -->"
+          body="${marker}"$'\n'"$(cat "$RUNNER_TEMP/perf/report.md")"
+          # Update the previous report instead of adding a comment on each push
+          comment_id=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments?per_page=100" \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${marker}\")))][0].id // empty")
+          if [ -n "$comment_id" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${comment_id}" -f body="$body" > /dev/null
+          else
+            gh api -X POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -f body="$body" > /dev/null
+          fi
