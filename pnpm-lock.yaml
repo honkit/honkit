@@ -281,6 +281,9 @@ importers:
       front-matter:
         specifier: ^2.3.0
         version: 2.3.0
+      github-slugger:
+        specifier: ^2.0.0
+        version: 2.0.0
       github-slugid:
         specifier: ^1.0.1
         version: 1.0.1
@@ -1688,6 +1691,9 @@ packages:
     resolution: {integrity: sha512-htlxoEWhPkKze4W8xaWJ6KmC95e706dEVH06dKQSmgMEXzfovtxW67PxDwy78f0JB4z1B/3ZkaEoFmbWazAMow==}
     engines: {gitbook: '>=3.1.1'}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+  github-slugger@2.0.0:
+    resolution: {integrity: sha512-IaOQ9puYtjrkq7Y0Ygl9KDZnrf/aiUJYUpVf89y8kyaxbRG7Y1SrX/jaumrv81vc61+kiMempujsM3Yw7w5qcw==}
 
   github-slugid@1.0.1:
     resolution: {integrity: sha512-L5uVRzSM8jyWTgHUtaHwmymZW8S234JrIaOGotPK+0emNz9XsO6qqgw1KiI5YfP1SyBjG0ApNYU0vpb01teM9Q==}
@@ -3472,7 +3478,7 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.1.1
 
-  '@vitest/mocker@5.1.2(vite@8.4.0(@types/node@22.7.4)(esbuild@0.28.2)(yaml@2.8.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.0(esbuild@0.28.2)(yaml@2.8.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
@@ -4315,6 +4321,8 @@ snapshots:
       codemirror-console-ui: 2.0.5
 
   gitbook-plugin-page-toc-button@0.1.1: {}
+
+  github-slugger@2.0.0: {}
 
   github-slugid@1.0.1: {}
 
@@ -5679,7 +5687,7 @@ snapshots:
   vitest@5.1.2(@types/node@22.7.4)(@vitest/coverage-v8@5.1.2)(jsdom@20.0.3)(vite@8.4.0(@types/node@22.7.4)(esbuild@0.28.2)(yaml@2.8.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.0(@types/node@22.7.4)(esbuild@0.28.2)(yaml@2.8.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.0(esbuild@0.28.2)(yaml@2.8.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0

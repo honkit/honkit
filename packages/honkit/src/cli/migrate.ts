@@ -12,6 +12,7 @@ import {
 import { MIGRATION_GUIDE_URL, setMarkdownMigrationReport } from "../parse/reportMarkdownMigration";
 import LocationUtils from "../utils/location";
 import parsers from "../parsers";
+import { listChangedHeadingIds } from "../utils/headingId";
 
 /**
  * The Markdown files of a book: SUMMARY, GLOSSARY, LANGS and the pages of the summary (the readme is a page).
@@ -63,6 +64,66 @@ function listIncludedFiles(contentRoot: string, filePath: string, template: stri
         });
 }
 
+// "https://example.com/page#id" or "//example.com/page#id": not a file of the book
+const EXTERNAL_ADDRESS = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
+
+/**
+ * For each file of the book, the ids of its headings that changed: from the old id to the new id.
+ * The headings are read from the source of the file as it is, without the templating.
+ */
+function createHeadingIdResolver(contentRoot: string) {
+    const changedIdsOfFiles = new Map<string, Promise<Map<string, string>>>();
+    const readChangedIds = async (filePath: string): Promise<Map<string, string>> => {
+        const parser = parsers.getForFile(filePath);
+        const absolutePath = path.resolve(contentRoot, filePath);
+        if (!parser || !isInside(absolutePath, contentRoot) || !fs.existsSync(absolutePath)) {
+            return new Map();
+        }
+        if (!fs.statSync(absolutePath).isFile()) {
+            return new Map();
+        }
+        const page = await parser.parsePage(fs.readFileSync(absolutePath, "utf8"), {
+            baseDirectory: path.dirname(absolutePath)
+        });
+        return listChangedHeadingIds(page.content);
+    };
+    return {
+        /**
+         * The files that the links of a file can point to, with the ids that changed
+         */
+        async forFile(filePath: string, source: string) {
+            const targets = new Map<string, Map<string, string>>();
+            // "#id" is a heading of the file itself
+            const addresses = new Set([""]);
+            for (const match of source.matchAll(/([^\s()<>"'#]*)#[^\s()<>"'#]+/g)) {
+                addresses.add(match[1]);
+            }
+            for (const address of addresses) {
+                let decoded = address;
+                try {
+                    decoded = decodeURIComponent(address);
+                } catch {
+                    // not an encoded address: it is used as it is
+                }
+                if (EXTERNAL_ADDRESS.test(decoded)) {
+                    continue;
+                }
+                const targetPath =
+                    decoded === "" ? filePath : LocationUtils.toAbsolute(decoded, path.dirname(filePath), "");
+                if (!changedIdsOfFiles.has(targetPath)) {
+                    changedIdsOfFiles.set(targetPath, readChangedIds(targetPath));
+                }
+                targets.set(decoded, await changedIdsOfFiles.get(targetPath));
+            }
+            return (address: string, id: string) => targets.get(address)?.get(id);
+        },
+        /** A changed file can have other headings */
+        forget(filePath: string) {
+            changedIdsOfFiles.delete(filePath);
+        }
+    };
+}
+
 async function migrateBook(book): Promise<number> {
     const logger = book.getLogger();
     const contentRoot = book.getContentFS().getRoot();
@@ -71,6 +132,7 @@ async function migrateBook(book): Promise<number> {
     const filePaths: string[] = (await listMarkdownFiles(book)).map((file) => file.getPath());
     const known = new Set(filePaths);
     const bookFileCount = filePaths.length;
+    const headingIds = createHeadingIdResolver(contentRoot);
     for (let index = 0; index < filePaths.length; index++) {
         const filePath = filePaths[index];
         const absolutePath = path.resolve(contentRoot, filePath);
@@ -91,7 +153,9 @@ async function migrateBook(book): Promise<number> {
                 filePaths.push(includedPath);
             }
         }
-        const issues = findMarkdownMigrationIssues(source);
+        const issues = findMarkdownMigrationIssues(source, {
+            resolveHeadingId: await headingIds.forFile(filePath, source)
+        });
         if (issues.length === 0) {
             continue;
         }
@@ -100,6 +164,7 @@ async function migrateBook(book): Promise<number> {
             logger.info.ln(formatMarkdownMigrationIssue(displayPath, issue));
         }
         fs.writeFileSync(absolutePath, applyMarkdownMigration(source, issues));
+        headingIds.forget(filePath);
     }
     return count;
 }
