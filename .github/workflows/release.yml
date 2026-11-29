@@ -146,24 +146,29 @@ jobs:
             ${{ runner.os }}-buildx-
       - name: Set Honkit package version
         run: echo "PACKAGE_VERSION=$(jq -r .version package.json)" >> $GITHUB_ENV
-      # A just-published version and its @honkit/* dependencies can take a while to be installable from the registry.
+      # A just-published version and its @honkit/* dependencies can take a while to be installable from the registry:
+      # the tarball of one package returned 404 for about 9 minutes after the release of v8.0.0.
       # Check the honkit metadata first, which is cheap, and then a real install, as the Docker build does.
+      # It waits up to 30 minutes.
       - name: Wait for package to be installable from npm
         run: |
           INSTALL_DIR="$(mktemp -d)"
-          for i in $(seq 1 30); do
+          INSTALL_LOG="$(mktemp)"
+          for i in $(seq 1 60); do
             if [ "$(npm view "honkit@${PACKAGE_VERSION}" version --prefer-online 2>/dev/null)" = "${PACKAGE_VERSION}" ]; then
               rm -rf "${INSTALL_DIR:?}"/*
-              if npm install --prefix "${INSTALL_DIR}" --no-save --no-audit --no-fund --ignore-scripts --prefer-online "honkit@${PACKAGE_VERSION}" >/dev/null 2>&1; then
+              if npm install --prefix "${INSTALL_DIR}" --no-save --no-audit --no-fund --ignore-scripts --prefer-online "honkit@${PACKAGE_VERSION}" >"${INSTALL_LOG}" 2>&1; then
                 echo "honkit@${PACKAGE_VERSION} is installable"
                 rm -rf "${INSTALL_DIR}"
                 exit 0
               fi
+              # the reason, such as the package whose tarball is not found
+              grep -m 3 "npm error" "${INSTALL_LOG}" || true
             fi
-            echo "Waiting for honkit@${PACKAGE_VERSION} to be installable from npm ($i/30)"
-            sleep 10
+            echo "Waiting for honkit@${PACKAGE_VERSION} to be installable from npm ($i/60)"
+            sleep 30
           done
-          echo "honkit@${PACKAGE_VERSION} is not installable from npm after 5 minutes"
+          echo "honkit@${PACKAGE_VERSION} is not installable from npm after 30 minutes"
           exit 1
       - name: Build image
         run: |
