@@ -177,7 +177,14 @@ class TemplateBlock extends Immutable.Record(
                     .then((result) => {
                         return that.blockResultToHtml(result, blocksOutput);
                     })
-                    .nodeify(callback);
+                    .then(
+                        (html) => {
+                            callback(null, html);
+                        },
+                        (error) => {
+                            callback(error);
+                        }
+                    );
             };
         }
 

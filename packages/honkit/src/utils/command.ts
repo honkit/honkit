@@ -8,10 +8,18 @@ import Promise from "./promise";
  @param {Object} options
  @return {Promise}
  */
-function exec(command: string, options: { encoding?: "buffer" } & childProcess.ExecOptions) {
+function exec(
+    command: string,
+    options: {
+        encoding?: "buffer";
+        /** Called with each chunk of the output (stdout and stderr) of the command */
+        onData?: (data: string | Buffer) => void;
+    } & childProcess.ExecOptions = {}
+) {
+    const { onData, ...execOptions } = options;
     const d = Promise.defer();
 
-    const child = childProcess.exec(command, options, (err, stdout, stderr) => {
+    const child = childProcess.exec(command, execOptions, (err, stdout, stderr) => {
         if (!err) {
             return d.resolve();
         }
@@ -21,11 +29,11 @@ function exec(command: string, options: { encoding?: "buffer" } & childProcess.E
     });
 
     child.stdout.on("data", (data) => {
-        d.notify(data);
+        onData?.(data);
     });
 
     child.stderr.on("data", (data) => {
-        d.notify(data);
+        onData?.(data);
     });
 
     return d.promise;

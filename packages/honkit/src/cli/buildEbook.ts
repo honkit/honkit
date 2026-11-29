@@ -52,9 +52,9 @@ export default function (format) {
                                 );
 
                                 return fs.copy(path.resolve(outputFolder, langID, `index${extension}`), langOutputFile);
-                            }).thenResolve(languages.getCount());
+                            }).then(() => languages.getCount());
                         } else {
-                            return fs.copy(path.resolve(outputFolder, `index${extension}`), outputFile).thenResolve(1);
+                            return fs.copy(path.resolve(outputFolder, `index${extension}`), outputFile).then(() => 1);
                         }
                     })
 

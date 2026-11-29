@@ -48,8 +48,6 @@ Git.prototype.clone = function (host, ref) {
                 // Clone repo
                 return (
                     command
-
-                        // @ts-expect-error ts-migrate(2554) FIXME: Expected 2 arguments, but got 1.
                         .exec(`git clone ${host} ${repoPath}`)
 
                         // Checkout reference if specified
@@ -59,7 +57,7 @@ Git.prototype.clone = function (host, ref) {
                             if (!ref) return;
                             return command.exec(`git checkout ${ref}`, { cwd: repoPath });
                         })
-                        .thenResolve(repoPath)
+                        .then(() => repoPath)
                 );
             })
     );

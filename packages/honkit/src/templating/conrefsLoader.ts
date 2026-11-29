@@ -58,7 +58,14 @@ const ConrefsLoader = nunjucks.Loader.extend({
                         };
                     });
             })
-            .nodeify(callback);
+            .then(
+                (result) => {
+                    callback(null, result);
+                },
+                (error) => {
+                    callback(error, undefined);
+                }
+            );
     },
 
     resolve: function (from, to) {

@@ -11,7 +11,7 @@ import Languages from "../models/languages";
 function parseLanguages(book) {
     const logger = book.getLogger();
 
-    return parseStructureFile(book, "langs").spread((file, result) => {
+    return parseStructureFile(book, "langs").then(([file, result]) => {
         if (!file) {
             return book;
         }

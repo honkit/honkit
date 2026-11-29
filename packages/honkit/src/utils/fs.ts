@@ -289,7 +289,7 @@ function pickFile(rootFolder, fileName) {
  */
 function ensureFolder(rootFolder) {
     return rmDir(rootFolder)
-        .fail(() => {
+        .catch(() => {
             return Promise();
         })
         .then(() => {

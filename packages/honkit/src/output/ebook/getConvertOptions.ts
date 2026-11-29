@@ -48,8 +48,8 @@ function getConvertOptions(output) {
             return options;
         }
 
-        return Promise.all([getPDFTemplate(output, "header"), getPDFTemplate(output, "footer")]).spread(
-            (headerTpl, footerTpl) => {
+        return Promise.all([getPDFTemplate(output, "header"), getPDFTemplate(output, "footer")]).then(
+            ([headerTpl, footerTpl]) => {
                 const pdfOptions = config.getValue("pdf").toJS();
 
                 return (options = Object.assign(options, {

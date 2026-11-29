@@ -62,7 +62,7 @@ const generateMultipleLanguages = (generator: Generator, output: Output) => {
         return processOutput(generator, langOutput);
     });
 
-    return Promise.all(bookList.valueSeq().toArray()).thenResolve(output);
+    return Promise.all(bookList.valueSeq().toArray()).then(() => output);
 };
 
 /**
@@ -109,7 +109,10 @@ function processOutput(generator, output) {
 
         .then(phase("output.generateAssets", (output) => generateAssets(generator, output)))
         .then(phase("output.generatePages", (output) => generatePages(generator, output)))
-        .tap((output) => generateMultipleLanguages(generator, output))
+        .then(async (output) => {
+            await generateMultipleLanguages(generator, output);
+            return output;
+        })
         .then(
             phase(
                 "hook.finish:before",
@@ -194,7 +197,7 @@ function generateBook(generator, book, options = {}) {
                 const rootFolder = output.getRoot();
 
                 logger.debug.ln(`cleanup folder "${rootFolder}"`);
-                return fs.ensureFolder(rootFolder).thenResolve(output);
+                return fs.ensureFolder(rootFolder).then(() => output);
             })
 
             .then(processOutput.bind(null, generator))
@@ -232,7 +235,10 @@ function incrementalBuild(generator, output) {
 
             return output;
         })
-        .tap((output) => generateMultipleLanguages(generator, output));
+        .then(async (output) => {
+            await generateMultipleLanguages(generator, output);
+            return output;
+        });
 }
 
 export { generateBook, incrementalBuild };

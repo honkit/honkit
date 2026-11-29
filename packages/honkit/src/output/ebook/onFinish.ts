@@ -60,27 +60,25 @@ function runEbookConvert(output) {
                 command.optionsToShellArgs(options)
             ].join(" ");
 
-            return (
-                command
-
-                    // @ts-expect-error ts-migrate(2554) FIXME: Expected 2 arguments, but got 1.
-                    .exec(cmd)
-                    .progress((data) => {
+            return command
+                .exec(cmd, {
+                    // Write the output of ebook-convert to the debug log
+                    onData: (data) => {
                         logger.debug(data);
-                    })
-                    .fail((err) => {
-                        if (err.code == 127) {
-                            throw error.RequireInstallError({
-                                cmd: "ebook-convert",
-                                install: "Install it from Calibre: https://calibre-ebook.com"
-                            });
-                        }
+                    }
+                })
+                .catch((err) => {
+                    if (err.code == 127) {
+                        throw error.RequireInstallError({
+                            cmd: "ebook-convert",
+                            install: "Install it from Calibre: https://calibre-ebook.com"
+                        });
+                    }
 
-                        throw error.EbookError(err);
-                    })
-            );
+                    throw error.EbookError(err);
+                });
         })
-        .thenResolve(output);
+        .then(() => output);
 }
 
 /**
@@ -93,4 +91,5 @@ function onFinish(output) {
     return writeSummary(output).then(runEbookConvert);
 }
 
+export { runEbookConvert };
 export default onFinish;
