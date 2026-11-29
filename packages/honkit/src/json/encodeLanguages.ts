@@ -21,7 +21,7 @@ function encodeLanguages(languages) {
                     title: lang.getTitle()
                 };
             })
-            .toArray()
+            .toJS()
     };
 }
 

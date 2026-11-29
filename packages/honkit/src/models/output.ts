@@ -17,19 +17,19 @@ class Output extends Immutable.Record({
     generator: String(),
 
     // Map of plugins to use (String -> Plugin)
-    plugins: Immutable.OrderedMap<string, Plugin>(),
+    plugins: Immutable.OrderedMap(),
 
     // Map pages to generation (String -> Page)
-    pages: Immutable.OrderedMap<string, Page>(),
+    pages: Immutable.OrderedMap(),
 
     // List assets (String)
-    assets: Immutable.List<string>(),
+    assets: Immutable.List(),
 
     // Option for the generation
-    options: Immutable.Map<any, any>(),
+    options: Immutable.Map(),
 
     // Internal state for the generation
-    state: Immutable.Map() as unknown as State,
+    state: Immutable.Map(),
 
     // incrementalChangeFileSet for incremental building
     // If it is empty, should build all
