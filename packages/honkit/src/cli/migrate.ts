@@ -124,7 +124,7 @@ function createHeadingIdResolver(contentRoot: string) {
     };
 }
 
-async function migrateBook(book): Promise<number> {
+async function migrateBook(book, changesHeadingIds: boolean): Promise<number> {
     const logger = book.getLogger();
     const contentRoot = book.getContentFS().getRoot();
     let count = 0;
@@ -154,7 +154,7 @@ async function migrateBook(book): Promise<number> {
             }
         }
         const issues = findMarkdownMigrationIssues(source, {
-            resolveHeadingId: await headingIds.forFile(filePath, source)
+            resolveHeadingId: changesHeadingIds ? await headingIds.forFile(filePath, source) : undefined
         });
         if (issues.length === 0) {
             continue;
@@ -172,20 +172,21 @@ async function migrateBook(book): Promise<number> {
 /**
  * Change the Markdown files that the book has now, and return the number of changed places
  */
-async function migrateOnce(args, kwargs): Promise<number> {
+async function migrateOnce(args, kwargs, changesHeadingIds: boolean): Promise<number> {
     const resultBook = await Parse.parseBook(getBook(args, kwargs));
-    let count = await migrateBook(resultBook);
+    let count = await migrateBook(resultBook, changesHeadingIds);
     if (resultBook.isMultilingual()) {
         // LANGS.md is in the parent book, and each language is a book
         for (const languageBook of resultBook.getBooks().valueSeq().toArray()) {
-            count += await migrateBook(languageBook);
+            count += await migrateBook(languageBook, changesHeadingIds);
         }
     }
     return count;
 }
 
-// LANGS.md, then SUMMARY.md, then the pages, and one more that finds nothing
-const MAX_PASSES = 4;
+// LANGS.md, then SUMMARY.md, then the pages, and one more that finds nothing.
+// Then the ids of headings in links, and one more that finds nothing.
+const MAX_PASSES = 6;
 
 export default {
     name: "migrate [book]",
@@ -199,11 +200,17 @@ export default {
         try {
             // A page that SUMMARY.md links with a space in the path is not in the book until the link is changed,
             // and the same goes for a language in LANGS.md. So the book is read again after each change.
+            // The ids of headings in links are changed after all other changes: a change such as "##Title" to "## Title"
+            // makes a new heading, and a new heading can change the number at the end of the id of another heading.
+            let changesHeadingIds = false;
             for (let pass = 0; pass < MAX_PASSES; pass++) {
-                const changed = await migrateOnce(args, kwargs);
+                const changed = await migrateOnce(args, kwargs, changesHeadingIds);
                 count += changed;
                 if (changed === 0) {
-                    break;
+                    if (changesHeadingIds) {
+                        break;
+                    }
+                    changesHeadingIds = true;
                 }
             }
         } finally {
