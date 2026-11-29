@@ -1,5 +1,4 @@
 import Immutable from "immutable";
-import is from "is";
 
 const timers = {};
 const startDate = Date.now();
@@ -29,7 +28,7 @@ function measure(type, p) {
         timers[type].count++;
         timers[type].total += duration;
 
-        if (is.undefined(timers[type].min)) {
+        if (timers[type].min === undefined) {
             timers[type].min = duration;
         } else {
             timers[type].min = Math.min(timers[type].min, duration);

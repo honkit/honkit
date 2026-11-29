@@ -1,4 +1,3 @@
-import is from "is";
 import semver from "semver";
 import Immutable from "immutable";
 
@@ -64,7 +63,7 @@ class PluginDependency extends Immutable.Record(
      * @return {Plugin|undefined}
      */
     static create(name: string, version: string, enabled?: boolean) {
-        if (is.undefined(enabled)) {
+        if (enabled === undefined) {
             enabled = true;
         }
 

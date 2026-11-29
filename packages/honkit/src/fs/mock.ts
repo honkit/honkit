@@ -1,5 +1,4 @@
 import path from "path";
-import is from "is";
 
 import { Buffer } from "buffer";
 import Immutable from "immutable";
@@ -28,7 +27,7 @@ function createMockFS(files) {
 
             if (!file) return null;
 
-            if (is.string(file)) {
+            if (typeof file === "string") {
                 if (i === parts.length - 1) return file;
                 else return null;
             }
@@ -43,7 +42,7 @@ function createMockFS(files) {
 
     function fsReadFile(filePath) {
         const file = getFile(filePath);
-        if (!is.string(file)) {
+        if (typeof file !== "string") {
             throw error.FileNotFoundError({
                 filename: filePath
             });
@@ -67,7 +66,7 @@ function createMockFS(files) {
 
     function fsReadDir(filePath) {
         const dir = getFile(filePath);
-        if (!dir || is.string(dir)) {
+        if (!dir || typeof dir === "string") {
             throw error.FileNotFoundError({
                 filename: filePath
             });
@@ -75,7 +74,7 @@ function createMockFS(files) {
 
         return dir
             .map((content, name) => {
-                if (!is.string(content)) {
+                if (typeof content !== "string") {
                     name = `${name}/`;
                 }
 

@@ -1,4 +1,3 @@
-import extend from "extend";
 import honkit from "../honkit";
 import encodeSummary from "./encodeSummary";
 import encodeGlossary from "./encodeGlossary";
@@ -33,12 +32,10 @@ function encodeBookToJson(book) {
             version: honkit.version,
             time: honkit.START_TIME
         },
-        book: extend(
-            {
-                language: language ? language : undefined
-            },
-            variables.toJS()
-        )
+        book: {
+            language: language ? language : undefined,
+            ...variables.toJS()
+        }
     };
 }
 

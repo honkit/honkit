@@ -1,4 +1,3 @@
-import is from "is";
 import { getAtPath } from "../utils/safeObjectPath";
 
 const logged = {};
@@ -51,9 +50,9 @@ function deprecateField(book, key, instance, property, value, msg) {
     let store = undefined;
 
     const prepare = function () {
-        if (!is.undefined(store)) return;
+        if (store !== undefined) return;
 
-        if (is.fn(value)) store = value();
+        if (typeof value === "function") store = value();
         else store = value;
     };
 
