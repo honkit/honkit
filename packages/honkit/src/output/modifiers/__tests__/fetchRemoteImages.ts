@@ -26,9 +26,6 @@ describe("fetchRemoteImages", () => {
                 // relative Location header
                 res.writeHead(302, { Location: "/image.png" });
                 res.end();
-            } else if (req.url === "/loop.png") {
-                res.writeHead(302, { Location: "/loop.png" });
-                res.end();
             } else {
                 res.writeHead(404, { "Content-Type": "text/html" });
                 res.end("<h1>Not Found</h1>");
@@ -69,13 +66,15 @@ describe("fetchRemoteImages", () => {
         assert.deepStrictEqual(await fs.readFile(path.join(dir, "test", src)), PNG);
     });
 
-    it("should follow redirects", async () => {
-        const $ = loadHtml(`<img src="${baseUrl}/redirect.png" />`);
+    it("should not follow redirects and keep the remote URL", async () => {
+        const url = `${baseUrl}/redirect.png`;
+        const $ = loadHtml(`<img src="${url}" />`);
 
         await fetchRemoteImages(dir, "index.html", $);
-        const src = $("img").attr("src");
 
-        assert.deepStrictEqual(await fs.readFile(path.join(dir, src)), PNG);
+        assert.strictEqual($("img").attr("src"), url);
+        const files = await fs.readdir(dir).catch(() => []);
+        assert.strictEqual(files.length, 0, files.join(","));
     });
 
     it("should keep the remote URL and not write the error page when the response is not 2xx", async () => {
@@ -87,14 +86,5 @@ describe("fetchRemoteImages", () => {
         assert.strictEqual($("img").attr("src"), url);
         const files = await fs.readdir(dir).catch(() => []);
         assert.strictEqual(files.length, 0, files.join(","));
-    });
-
-    it("should stop on redirect loops", async () => {
-        const url = `${baseUrl}/loop.png`;
-        const $ = loadHtml(`<img src="${url}" />`);
-
-        await fetchRemoteImages(dir, "index.html", $);
-
-        assert.strictEqual($("img").attr("src"), url);
     });
 });

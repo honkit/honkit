@@ -101,26 +101,14 @@ function genTmpDir() {
     return Promise(fs.promises.mkdtemp(path.join(getTmpDir(), "honkit-")));
 }
 
-const MAX_REDIRECTS = 5;
-const isRedirect = (statusCode: number) => [301, 302, 303, 307, 308].includes(statusCode);
-
 // https://stackoverflow.com/questions/11944932/how-to-download-a-file-with-node-js-without-using-third-party-libraries
-const downloadStream = (url: string, dest: string, cb: (error: Error | null) => void, redirectCount = 0) => {
+const downloadStream = (url: string, dest: string, cb: (error: Error | null) => void) => {
     const protocol = url.startsWith("https") ? https : http;
     // Some image hosts reject requests without User-Agent
     const request = protocol.get(url, { headers: { "User-Agent": "HonKit" } }, (response) => {
         const statusCode = response.statusCode ?? 0;
-        if (isRedirect(statusCode) && response.headers.location) {
-            // discard the redirect body
-            response.resume();
-            if (redirectCount >= MAX_REDIRECTS) {
-                return cb(new Error(`Too many redirects: ${url}`));
-            }
-            // Location can be relative to the current URL
-            const nextUrl = new URL(response.headers.location, url).toString();
-            return downloadStream(nextUrl, dest, cb, redirectCount + 1);
-        }
-        // Do not write error pages (404, 403, ...) as the downloaded file
+        // Do not write error pages (404, 403, ...) or redirect bodies as the downloaded file.
+        // Redirects are not followed on purpose: a public host could redirect to a private network service.
         if (statusCode < 200 || statusCode >= 300) {
             response.resume();
             return cb(new Error(`Response status was ${statusCode}: ${url}`));
