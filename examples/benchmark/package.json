@@ -27,6 +27,6 @@
     "gitbook-plugin-js-console": "^2.0.5",
     "gitbook-plugin-page-toc-button": "^0.1.1",
     "honkit": "workspace:*",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   }
 }

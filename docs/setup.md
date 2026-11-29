@@ -8,7 +8,7 @@ Getting HonKit installed and ready-to-go should only take a few minutes.
 
 Installing HonKit is easy and straightforward. Your system just needs to meet these two requirements:
 
-* Node.js v20.19.0 or later (an [LTS](https://nodejs.org/en/about/previous-releases) version is recommended)
+* Node.js v22.12.0 or later (an [LTS](https://nodejs.org/en/about/previous-releases) version is recommended)
 * Windows, Linux, Unix, or Mac OS X
 
 ##### Install with NPM
