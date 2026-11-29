@@ -44,7 +44,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.7.4",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public"
