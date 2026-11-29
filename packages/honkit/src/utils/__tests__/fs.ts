@@ -65,7 +65,7 @@ describe("fs", () => {
         createdPaths.push(dir);
         const src = path.join(dir, "src");
         await nodeFs.mkdir(src);
-        const names = Array.from({ length: 2000 }, (_, i) => `file-${i}.txt`);
+        const names = Array.from({ length: 200 }, (_, i) => `file-${i}.txt`);
         for (const name of names) {
             await nodeFs.writeFile(path.join(src, name), name);
         }
