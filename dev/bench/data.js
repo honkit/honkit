@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795924440674,
+  "lastUpdate": 1795924617731,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -14289,6 +14289,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.23,
             "range": "±1.07%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7b26a3b60b828a0fa2475d8ce07232b26abd1648",
+          "message": "refactor(honkit): replace tiny-lr and gitbook-plugin-livereload with a built-in livereload server (#604)\n\n<!-- claude-projects-attribution: {\"github_login\":\"azu\"} -->\n_Requested by **azu** · [project\nthread](https://claude.ai/code/project/chan_01FvVoMEtg1FrLMj68qGru4t?thread=cmsg_01FvVoMEtg1FrLMj68qGru4tWJaGTgJa2DGDqFQifCjWFy)_\n\n## Summary\n\nStep O4 of the optimization program: `honkit serve` no longer depends on\n`tiny-lr` (last release in 2018) and `gitbook-plugin-livereload` (2014).\nThe livereload server and the script of the page are now a part of the\n`honkit` package, without dependencies.\n\n- **21 packages are removed from the install**: `tiny-lr`,\n`gitbook-plugin-livereload`, `livereload-js`, `faye-websocket`,\n`websocket-driver`, `websocket-extensions`, `http-parser-js`, `body`,\n`raw-body`, `qs`, `debug@3`, `side-channel*`, and others. No package is\nadded.\n- **`--lrport` works in the browser.** The script of the page was fixed\nto the port 35729, so with another `--lrport` the server listened on\nthat port but the page never connected.\n\n## How\n\n### `src/cli/livereload.ts`: the server\n\nIt keeps the protocol that the tests of #594 fixed ([LiveReload protocol\n7](http://livereload.com/api/protocol/)):\n\n- a WebSocket on `/livereload`: the client sends `{\"command\":\"hello\"}`,\nthe server answers with its `hello`\n- after a rebuild the server sends `{\"command\":\"reload\",\"path\":\"<changed\nfile>\", ...}` with the same fields as tiny-lr\n- `GET /livereload.js` returns the script for the browser\n\nThe WebSocket part is the subset of RFC 6455 that the protocol needs\n(handshake, masked text frames up to 64KB, ping/pong, close), about 100\nlines with `node:crypto` and `node:http`. A frame that a livereload\nclient does not send (fragment, unmasked, 64-bit length) closes the\nconnection.\n\nNot kept from tiny-lr: `GET /` (the welcome JSON), `POST /changed`, `GET\n/kill`. `honkit serve` did not use them.\n\n### `builtin-plugins/livereload`: the script of the page\n\n`honkit serve` adds the `livereload` plugin to the book, as before. The\nplugin is now a folder of the `honkit` package (`files` has\n`builtin-plugins`) and is resolved before `node_modules`.\n\n- Its `package.json` name is `gitbook-plugin-livereload` (`private`),\nbecause the name is the folder of the assets in the output. The output\nkeeps `gitbook/gitbook-plugin-livereload/plugin.js`.\n- `plugin.js` (80 lines) opens the WebSocket, and reloads the page on\n`reload`. It connects again when `honkit serve` is restarted. The old\nscript loaded `livereload.js` (39KB) from the server.\n- Port: `pluginsConfig.livereload.port`, which the theme passes with the\n`start` event. `honkit serve` sets it to the port that the server\nlistens on (also for each language of a multilingual book, and with\n`--lrport 0`). It is not added when the port is 35729 and the book does\nnot set one.\n- The same file is served as `/livereload.js`. There it reads the host\nand the port from its own URL, so a page that loads\n`//localhost:<lrport>/livereload.js` with a `<script>` still works.\n\n## Output\n\n**No snapshot changes.** With the default port, the output of `honkit\nserve` is the same as before (the content of `plugin.js` differs; it is\nlisted by name in `__files__.txt`).\nWith another `--lrport`, the pages have `\"livereload\":{\"port\":<lrport>}`\nin the config. The snapshot test of serve uses a free port, so it\ncompares a copy of the output without the port, and a new test checks\nthat every page has the port.\n\n`honkit build` does not load the plugin, and its output does not change.\n\n## Test plan\n\n- [x] The integration tests of #594 and #601 pass without a change of\ntheir expectations (WebSocket hello/reload with the `ws` client,\n`/livereload.js`, script in every page, `--no-live`, `--no-watch`): 31\npassed\n- [x] New unit tests `cli/__tests__/livereload.test.ts` (19): frame\nencoding and decoding (partial frames, 16-bit length, two frames in a\nbuffer, unmasked / fragment / 64-bit rejected), hello, reload to every\nclient, a long path with multi-byte characters, ping/pong, close, text\nthat is not JSON, wrong path, `/livereload.js`, 404, port in use\n- [x] Playwright `e2e/tests/serve/livereload.play.ts` now uses a port\nthat is not 35729: the page connects to\n`ws://localhost:<lrport>/livereload` and reloads after a change\n- [x] `scripts/packed/test-packed.mjs` now starts `honkit serve` from\nthe packed tarball and requests the plugin script and `/livereload.js`.\nIt fails when `builtin-plugins` is not in `files` (checked by removing\nit)\n- [x] After the review: integration tests for a multilingual book, a\nport set in `book.json`, and `--lrport 0`; a unit test for the limit of\ncontrol frames; a Playwright test where a page on another host loads\n`/livereload.js`\n- [x] `jest --ci src` in `packages/honkit`: 526 passed, on top of master\n(b0cd181)\n\n## Performance\n\n`honkit build` does not load this code. `honkit serve` starts without\nloading tiny-lr and its dependencies.\n\nhttps://claude.ai/code/session_01TSdrAJ4NWd4f14toR5VqQ3\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T03:55:50Z",
+          "tree_id": "0b77081fb212ae9f9f8cd91f9becf7e63c330335",
+          "url": "https://github.com/honkit/honkit/commit/7b26a3b60b828a0fa2475d8ce07232b26abd1648"
+        },
+        "date": 1795924616719,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.31,
+            "range": "±1.01%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
