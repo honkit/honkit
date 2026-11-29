@@ -40,15 +40,15 @@ function isInside(filePath: string, rootPath: string): boolean {
 // "{% include "./part.md" %}": the file is read with the page that includes it, and is not a page of the summary
 const INCLUDE_TAG = /\{%-?\s*(?:include|extends|import|from)\s+(["'])([^"'\r\n]+)\1/g;
 
-// A tag in a raw block, in a template comment or in code is an example: the build does not read its file.
-const NOT_TEMPLATE =
-    /\{%-?\s*raw\s*-?%\}[^]*?\{%-?\s*endraw\s*-?%\}|\{#[^]*?#\}|^ {0,3}(`{3,}|~{3,})[^\n]*\n[^]*?^ {0,3}\1[^\n]*$|(`+)(?:(?!\2)[^\n])*?\2/gm;
+// A tag in a raw block or in a template comment is an example: the build does not read its file.
+const NOT_TEMPLATE = /\{%-?\s*raw\s*-?%\}[^]*?\{%-?\s*endraw\s*-?%\}|\{#[^]*?#\}/g;
 
 /**
  * The Markdown files that a file includes, as paths in the book. A file from git or a file that does not exist is left out.
+ * `template` is the source as the build gives it to the template engine.
  */
-function listIncludedFiles(contentRoot: string, filePath: string, source: string): string[] {
-    return [...source.replace(NOT_TEMPLATE, "").matchAll(INCLUDE_TAG)]
+function listIncludedFiles(contentRoot: string, filePath: string, template: string): string[] {
+    return [...template.replace(NOT_TEMPLATE, "").matchAll(INCLUDE_TAG)]
         .map((match) => LocationUtils.toAbsolute(match[2], path.dirname(filePath), ""))
         .filter((includedPath) => {
             const parser = parsers.getForFile(includedPath);
@@ -70,6 +70,7 @@ async function migrateBook(book): Promise<number> {
     // The files of the book, and then the files that they include
     const filePaths: string[] = (await listMarkdownFiles(book)).map((file) => file.getPath());
     const known = new Set(filePaths);
+    const bookFileCount = filePaths.length;
     for (let index = 0; index < filePaths.length; index++) {
         const filePath = filePaths[index];
         const absolutePath = path.resolve(contentRoot, filePath);
@@ -80,7 +81,11 @@ async function migrateBook(book): Promise<number> {
             continue;
         }
         const source = fs.readFileSync(absolutePath, "utf8");
-        for (const includedPath of listIncludedFiles(contentRoot, filePath, source)) {
+        // The build puts the code of a page in raw blocks before the template is read, so a tag in that code is an example.
+        // It does this for code at the top level only: a tag in code of a list or a quote is read.
+        // An included file is given to the template engine as it is.
+        const template = index < bookFileCount ? await parsers.getForFile(filePath).preparePage(source) : source;
+        for (const includedPath of listIncludedFiles(contentRoot, filePath, template)) {
             if (!known.has(includedPath)) {
                 known.add(includedPath);
                 filePaths.push(includedPath);

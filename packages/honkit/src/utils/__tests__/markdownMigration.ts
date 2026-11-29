@@ -300,6 +300,16 @@ describe("applyMarkdownMigration", () => {
             expect(find("```\n> ```\n** example **\n```\n")).toEqual([]);
         });
 
+        it("ends a code block with its quote, when a quote around it goes on", () => {
+            const source = "> > ```\n> > ** code **\n> ** bold ** text\n";
+            expect(fix(source)).toBe("> > ```\n> > ** code **\n> **bold** text\n");
+        });
+
+        it("reads one more > in a code block of a quote as text of the code", () => {
+            // "> > ```" is the text "> ```" of the code, and does not close the code block
+            expect(find("> ```\n> > ```\n> ** code **\n> ```\n")).toEqual([]);
+        });
+
         it("reads the text after a block quote whose code block is not closed", () => {
             expect(fix("> ```\n> code\n\n** bold ** text\n")).toBe("> ```\n> code\n\n**bold** text\n");
         });
