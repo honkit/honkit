@@ -1,0 +1,6 @@
+{% extends template.self %}
+
+{% block book_body %}
+<div class="fixture-layout-override" data-page="{{ file.path }}">Layout of the book: {{ config.title }}</div>
+{{ super() }}
+{% endblock %}
