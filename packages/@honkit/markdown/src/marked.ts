@@ -1,4 +1,4 @@
-import { Marked } from "marked";
+import { Marked, Renderer } from "marked";
 
 const escapeReplacements: Record<string, string> = {
     "&": "&amp;",
@@ -33,16 +33,18 @@ function escapeAttribute(text: string) {
 }
 
 // "[text](path with space.md)": kramed reads a link whose address has spaces, and SUMMARY.md files rely on it.
-// An address with a quote or a parenthesis is left to marked, because it may have a title.
-const LINK_WITH_SPACES = /^(!?)\[((?:\\.|[^[\]\\\n])*)\]\([ \t]*([^\s()<>"'][^()<>"'\n]*?[ \t][^()<>"'\n]*?)[ \t]*\)/;
+// The text can hold one level of brackets, and a title in double quotes can follow the address.
+// An address without a space, or with a quote or a parenthesis, is left to marked.
+const LINK_WITH_SPACES =
+    /^(!?)\[((?:\\.|[^[\]\\\n]|\[[^[\]\n]*\])*)\]\([ \t]*([^\s()<>"'][^()<>"'\n]*?[ \t][^()<>"'\n]*?[^\s()<>"'])(?:[ \t]+"([^"\n]*)")?[ \t]*\)/;
+
+// The default renderer of marked writes this address, and the address of the source replaces it.
+const ADDRESS_PLACEHOLDER = "honkit-address-placeholder";
 
 // "**text**" with no "*" inside.
 const STRONG = /^\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*(?!\*)/;
 const PUNCTUATION = /[\p{P}\p{S}]/u;
 const WHITESPACE = /\s/;
-
-// Only "~~text~~" is a strikethrough, as in kramed. "~text~" stays as text, so that "~10MB and ~20MB" is not struck.
-const DELETE = /^~~(?=[^\s~])((?:\\.|[^\\])*?(?:\\.|[^\s~\\]))~~(?=[^~]|$)/;
 
 function lastCharacter(text: string) {
     return Array.from(text).pop() ?? "";
@@ -109,40 +111,25 @@ export function createMarked() {
                     if (!match) {
                         return undefined;
                     }
-                    const [raw, image, text, href] = match;
+                    const [raw, image, text, href, title = null] = match;
+                    // The text is read as marked reads the text of a link:
+                    // a bare URL in it is not a link, and a link in it replaces this link.
+                    const state = this.lexer.state as { inLink: boolean; linkEmitted: boolean };
+                    const { inLink, linkEmitted } = state;
+                    state.inLink = true;
+                    state.linkEmitted = false;
+                    const tokens = this.lexer.inlineTokens(text);
+                    const hasLink = state.linkEmitted;
+                    state.inLink = inLink;
+                    state.linkEmitted = linkEmitted;
                     if (image) {
-                        return { type: "image", raw, href, title: null, text, tokens: this.lexer.inlineTokens(text) };
+                        return { type: "image", raw, href, title, text, tokens };
                     }
-                    return { type: "link", raw, href, title: null, text, tokens: this.lexer.inlineTokens(text) };
-                }
-            },
-            {
-                name: "strongNextToPunctuation",
-                level: "inline",
-                start(src: string) {
-                    return src.match(/\*\*/)?.index;
-                },
-                tokenizer(src: string, tokens) {
-                    const match = STRONG.exec(src);
-                    if (!match) {
+                    if (hasLink) {
                         return undefined;
                     }
-                    const before = lastCharacter(tokens.at(-1)?.raw ?? "");
-                    // "*" before the delimiters belongs to another emphasis, which marked reads.
-                    if (before === "*") {
-                        return undefined;
-                    }
-                    const after = firstCharacter(src.slice(match[0].length));
-                    if (!isRejectedByPunctuationRule(before, match[1], after)) {
-                        // marked reads the strong emphasis.
-                        return undefined;
-                    }
-                    return {
-                        type: "strong",
-                        raw: match[0],
-                        text: match[1],
-                        tokens: this.lexer.inlineTokens(match[1])
-                    };
+                    state.linkEmitted = true;
+                    return { type: "link", raw, href, title, text, tokens };
                 }
             },
             {
@@ -198,17 +185,31 @@ export function createMarked() {
             }
         ],
         tokenizer: {
+            // "~text~" stays as text. marked reads "~~text~~".
             del(src: string) {
-                const match = DELETE.exec(src);
-                if (!match) {
+                if (src.startsWith("~") && !src.startsWith("~~")) {
                     return undefined;
                 }
-                return {
-                    type: "del",
-                    raw: match[0],
-                    text: match[1],
-                    tokens: this.lexer.inlineTokens(match[1])
-                };
+                return false;
+            },
+            // maskedSrc is the whole inline text, in which marked has hidden code, links and escaped characters,
+            // so that "**" inside them does not close the emphasis.
+            emStrong(src: string, maskedSrc: string, prevChar = "") {
+                if (!src.startsWith("**") || prevChar === "*") {
+                    return false;
+                }
+                const match = STRONG.exec(maskedSrc.slice(maskedSrc.length - src.length));
+                if (!match) {
+                    return false;
+                }
+                const raw = src.slice(0, match[0].length);
+                const text = raw.slice(2, -2);
+                const after = firstCharacter(src.slice(raw.length));
+                if (!isRejectedByPunctuationRule(prevChar, text, after)) {
+                    // marked reads the strong emphasis.
+                    return false;
+                }
+                return { type: "strong", raw, text, tokens: this.lexer.inlineTokens(text) };
             },
             // The id is taken from the source of the heading, before its text is read as Markdown.
             // Otherwise an id such as "_intro_" would be read as an emphasis.
@@ -261,17 +262,18 @@ export function createMarked() {
             },
             // The address of a link or an image is written as it is in the source, as kramed does.
             // HonKit resolves the address to a page or a file later, and "日本語.md" has to stay "日本語.md" for that.
-            link({ href, title, text, tokens, ...token }) {
-                const content = (token as { autolink?: boolean }).autolink
-                    ? escapeHTML(text)
-                    : this.parser.parseInline(tokens);
-                const titleAttribute = title ? ` title="${escapeAttribute(title)}"` : "";
-                return `<a href="${escapeAttribute(href)}"${titleAttribute}>${content}</a>`;
+            // Everything else is written by the default renderer of marked.
+            link(token) {
+                const html = Renderer.prototype.link.call(this, { ...token, href: ADDRESS_PLACEHOLDER });
+                // The address of "<https://example.com/?a&amp;b>" is literal text. In other links,
+                // a character reference in the address stays a character reference.
+                const isAutolink = (token as { autolink?: boolean }).autolink;
+                const href = isAutolink ? escapeHTML(token.href) : escapeAttribute(token.href);
+                return html.replace(ADDRESS_PLACEHOLDER, () => href);
             },
-            image({ href, title, text, tokens }) {
-                const alt = tokens ? this.parser.parseInline(tokens, this.parser.textRenderer) : text;
-                const titleAttribute = title ? ` title="${escapeAttribute(title)}"` : "";
-                return `<img src="${escapeAttribute(href)}" alt="${escapeAttribute(alt)}"${titleAttribute}>`;
+            image(token) {
+                const html = Renderer.prototype.image.call(this, { ...token, href: ADDRESS_PLACEHOLDER });
+                return html.replace(ADDRESS_PLACEHOLDER, () => escapeAttribute(token.href));
             },
             // Alignment of a table cell is written as a style, as kramed does.
             tablecell({ tokens, header, align }) {

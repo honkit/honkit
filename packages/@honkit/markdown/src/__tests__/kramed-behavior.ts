@@ -43,4 +43,40 @@ describe("behavior kept from kramed", () => {
             '<p><a href="https://example.com/日本語">https://example.com/日本語</a></p>'
         );
     });
+
+    it("does not close a strong emphasis inside inline code or at an escaped character", () => {
+        expect(toHTML("**foo `bar.**baz` qux**")).toBe("<p><strong>foo <code>bar.**baz</code> qux</strong></p>");
+        expect(toHTML("**foo\\**bar")).toBe("<p>**foo**bar</p>");
+    });
+
+    it("does not close a strikethrough inside inline code or the address of a link", () => {
+        expect(toHTML("~~`a~~b`~~")).toBe("<p><del><code>a~~b</code></del></p>");
+        expect(toHTML("~~[old](https://example.com/a~~b)~~")).toBe(
+            '<p><del><a href="https://example.com/a~~b">old</a></del></p>'
+        );
+    });
+
+    it("reads a title and brackets in a link whose address has spaces", () => {
+        expect(toHTML('[Chapter](my chapter.md "Read more")')).toBe(
+            '<p><a href="my chapter.md" title="Read more">Chapter</a></p>'
+        );
+        expect(toHTML("[Chapter [Draft]](my chapter.md)")).toBe('<p><a href="my chapter.md">Chapter [Draft]</a></p>');
+        expect(toHTML("[Intro](intro.md  )")).toBe('<p><a href="intro.md">Intro</a></p>');
+    });
+
+    it("does not write a link inside a link whose address has spaces", () => {
+        expect(toHTML("[help@example.org](contact info.md)")).toBe(
+            '<p><a href="contact info.md">help@example.org</a></p>'
+        );
+        expect(toHTML("[See [details](contact info.md)](index.md)")).toBe(
+            '<p>[See <a href="contact info.md">details</a>](index.md)</p>'
+        );
+    });
+
+    it("keeps literal character references in the text of an image and the address of an autolink", () => {
+        expect(toHTML("![`&copy;`](entity.png)")).toBe('<p><img src="entity.png" alt="&amp;copy;"></p>');
+        expect(toHTML("<https://example.com/R&amp;D>")).toBe(
+            '<p><a href="https://example.com/R&amp;amp;D">https://example.com/R&amp;amp;D</a></p>'
+        );
+    });
 });
