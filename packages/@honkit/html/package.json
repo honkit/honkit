@@ -1,6 +1,6 @@
 {
   "name": "@honkit/html",
-  "version": "8.0.1",
+  "version": "8.1.0",
   "description": "Parse HTML content for gitbook",
   "homepage": "https://github.com/honkit/honkit",
   "bugs": {

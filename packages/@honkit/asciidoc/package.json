@@ -1,6 +1,6 @@
 {
   "name": "@honkit/asciidoc",
-  "version": "8.0.1",
+  "version": "8.1.0",
   "description": "Parse AsciiDoc content for gitbook",
   "homepage": "https://github.com/honkit/honkit",
   "bugs": {
