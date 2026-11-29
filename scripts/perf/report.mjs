@@ -64,8 +64,17 @@ for (const file of positionals) {
     const base = result.targets.find((target) => target.name === values.base);
     const head = result.targets.find((target) => target.name === values.head);
     const lines = [];
-    lines.push(`### ${result.book} (${result.htmlFiles} HTML files)`);
+    const baseFiles = base?.htmlFiles;
+    const headFiles = head?.htmlFiles;
+    lines.push(`### ${result.book} (${headFiles ?? baseFiles} HTML files)`);
     lines.push("");
+    if (baseFiles !== undefined && headFiles !== undefined && baseFiles !== headFiles) {
+        lines.push(
+            `> [!NOTE]\n> ${values.base} builds ${baseFiles} HTML files and ${values.head} builds ${headFiles}. ` +
+                "The books differ, so the time difference is not only from HonKit."
+        );
+        lines.push("");
+    }
     lines.push(`| | ${values.base} | ${values.head} | diff |`);
     lines.push("| --- | ---: | ---: | ---: |");
     lines.push(

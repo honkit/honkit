@@ -152,6 +152,17 @@ export function profileSync<T>(category: ProfileCategory, name: string, fn: () =
 }
 
 /**
+ * Return the name of a page in the profile.
+ * Pages of a language book are prefixed with the language, because the books share file names.
+ */
+export function getProfilePageName(
+    book: { isLanguageBook(): boolean; getLanguage(): string },
+    filePath: string
+): string {
+    return book.isLanguageBook() ? `${book.getLanguage()}/${filePath}` : filePath;
+}
+
+/**
  * Measure a rendering step of a page.
  * The duration is added to the "render" entry of the step and to the "page" entry of the page.
  */

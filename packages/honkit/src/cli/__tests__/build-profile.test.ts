@@ -91,4 +91,30 @@ describe("build --profile", () => {
         await run([process.argv[0], "honkit", "build", tempDir, profiledDir, "--reload", "--log", "error", "--profile"]);
         expect(readOutput(profiledDir)).toEqual(readOutput(normalDir));
     });
+
+    it("when the book has languages, names pages with the language", async () => {
+        const bookDir = path.join(tempDir, "multilingual");
+        for (const language of ["en", "ja"]) {
+            fs.mkdirSync(path.join(bookDir, language), { recursive: true });
+            fs.writeFileSync(path.join(bookDir, language, "README.md"), `# ${language}\n`);
+            fs.writeFileSync(path.join(bookDir, language, "SUMMARY.md"), "# Summary\n\n* [Intro](README.md)\n");
+        }
+        fs.writeFileSync(path.join(bookDir, "LANGS.md"), "# Languages\n\n* [English](en/)\n* [日本語](ja/)\n");
+        const profileFile = path.join(tempDir, "multilingual-profile.json");
+        jest.spyOn(process.stdout, "write").mockImplementation(() => true);
+        await run([
+            process.argv[0],
+            "honkit",
+            "build",
+            bookDir,
+            path.join(tempDir, "_multilingual"),
+            "--reload",
+            "--log",
+            "error",
+            "--profile-output",
+            profileFile
+        ]);
+        const report: ProfileReport = JSON.parse(fs.readFileSync(profileFile, "utf-8"));
+        expect(report.pages.map((entry) => entry.name).sort()).toEqual(["en/README.md", "ja/README.md"]);
+    });
 });

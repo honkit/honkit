@@ -102,13 +102,13 @@ const median = (list) => {
 const round = (value) => Math.round(value * 10) / 10;
 
 const durations = new Map(targets.map((target) => [target.name, []]));
-let htmlFiles;
+const htmlFiles = new Map();
 for (let index = 0; index < warmup + runs; index++) {
     for (const target of targets) {
         const { durationMs, outputDir } = build(target);
         const isWarmup = index < warmup;
         if (!isWarmup) durations.get(target.name).push(durationMs);
-        htmlFiles ??= countPages(outputDir);
+        if (!htmlFiles.has(target.name)) htmlFiles.set(target.name, countPages(outputDir));
         console.error(
             `${target.name} ${isWarmup ? "warmup" : `run ${index - warmup + 1}`}: ${durationMs.toFixed(0)}ms`
         );
@@ -126,6 +126,7 @@ const results = targets.map((target) => {
     }
     return {
         name: target.name,
+        htmlFiles: htmlFiles.get(target.name),
         runsMs: list.map(round),
         medianMs: round(median(list)),
         minMs: round(Math.min(...list)),
@@ -136,7 +137,6 @@ const results = targets.map((target) => {
 
 const report = {
     book: values.name ?? path.basename(bookDir),
-    htmlFiles,
     runs,
     node: process.version,
     cpus: os.availableParallelism(),

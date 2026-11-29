@@ -28,7 +28,8 @@ $ honkit build --reload --profile
 ```
 
 It prints the time of each build phase, rendering step, theme helper, plugin hook, and the slowest pages.
-`--profile-output profile.json` also writes the result as JSON, which you can attach to an issue.
+`--profile-output <file>` also writes the result as JSON, which you can attach to an issue.
+Write it outside the book folder (for example `--profile-output ../profile.json`), or HonKit copies it into the output as an asset on the next build.
 With `--profile`, HonKit generates pages one by one to measure each page, so the total time can differ a little from a normal build.
 
 #### Does HonKit supports RTL/bi-directional text ?
