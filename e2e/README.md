@@ -9,6 +9,7 @@ They run against the same output that users deploy, not against `honkit serve`.
 | Directory              | Target                                                                       |
 | ---------------------- | ---------------------------------------------------------------------------- |
 | `tests/theme-default/` | The default theme (`@honkit/honkit-plugin-theme-default`) and its plugin API |
+| `tests/serve/`         | `honkit serve`: the browser reloads the page when a file is changed          |
 
 ## Usage
 
@@ -37,5 +38,8 @@ pnpm --filter @honkit/e2e run test:e2e tests/theme-default/navigation.play.ts
   Use a CSS or XPath locator only when the markup has no role or name, and write the reason in a comment.
 - Use retrying assertions (`await expect(locator).toHaveText()`) instead of reading values and comparing.
   Do not use `page.waitForTimeout`.
+- `aria-snapshot.play.ts` records the accessibility tree of each fixture page in `*.aria.yml`.
+  When a change of the theme or the output changes a page on purpose, update the snapshots with
+  `pnpm --filter @honkit/e2e run test:e2e --update-snapshots` and review the diff.
 - When fixing a bug, first add a test that reproduces it and link the issue with
   `annotation: { type: "issue", description: "https://github.com/honkit/honkit/issues/<number>" }`.

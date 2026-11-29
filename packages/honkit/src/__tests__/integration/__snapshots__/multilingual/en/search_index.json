@@ -1,0 +1,315 @@
+{
+  "index": {
+    "corpusTokens": [
+      "1",
+      "back",
+      "book.",
+      "chapter",
+      "chapter.",
+      "english",
+      "first",
+      "introduct",
+      "introduction.",
+      "link",
+      "read",
+      "version"
+    ],
+    "documentStore": {
+      "length": 2,
+      "store": {
+        "./": [
+          "book.",
+          "chapter.",
+          "english",
+          "first",
+          "introduct",
+          "read",
+          "version"
+        ],
+        "chapter-1.html": [
+          "1",
+          "back",
+          "chapter",
+          "english",
+          "introduction.",
+          "link"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "boost": 10,
+        "name": "title"
+      },
+      {
+        "boost": 15,
+        "name": "keywords"
+      },
+      {
+        "boost": 1,
+        "name": "body"
+      }
+    ],
+    "pipeline": [
+      "stopWordFilter",
+      "stemmer"
+    ],
+    "ref": "url",
+    "tokenStore": {
+      "length": 13,
+      "root": {
+        "1": {
+          "docs": {
+            "chapter-1.html": {
+              "ref": "chapter-1.html",
+              "tf": 5.142857142857143
+            }
+          }
+        },
+        "b": {
+          "a": {
+            "c": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "chapter-1.html": {
+                    "ref": "chapter-1.html",
+                    "tf": 0.14285714285714285
+                  }
+                }
+              }
+            },
+            "docs": {}
+          },
+          "docs": {},
+          "o": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "k": {
+                ".": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.14285714285714285
+                    }
+                  }
+                },
+                "docs": {}
+              }
+            }
+          }
+        },
+        "c": {
+          "docs": {},
+          "h": {
+            "a": {
+              "docs": {},
+              "p": {
+                "docs": {},
+                "t": {
+                  "docs": {},
+                  "e": {
+                    "docs": {},
+                    "r": {
+                      ".": {
+                        "docs": {
+                          "./": {
+                            "ref": "./",
+                            "tf": 0.14285714285714285
+                          }
+                        }
+                      },
+                      "docs": {
+                        "chapter-1.html": {
+                          "ref": "chapter-1.html",
+                          "tf": 5.285714285714286
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "docs": {}
+          }
+        },
+        "docs": {},
+        "e": {
+          "docs": {},
+          "n": {
+            "docs": {},
+            "g": {
+              "docs": {},
+              "l": {
+                "docs": {},
+                "i": {
+                  "docs": {},
+                  "s": {
+                    "docs": {},
+                    "h": {
+                      "docs": {
+                        "./": {
+                          "ref": "./",
+                          "tf": 0.14285714285714285
+                        },
+                        "chapter-1.html": {
+                          "ref": "chapter-1.html",
+                          "tf": 0.14285714285714285
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "f": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "s": {
+                "docs": {},
+                "t": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.14285714285714285
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "i": {
+          "docs": {},
+          "n": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "r": {
+                "docs": {},
+                "o": {
+                  "d": {
+                    "docs": {},
+                    "u": {
+                      "c": {
+                        "docs": {},
+                        "t": {
+                          "docs": {
+                            "./": {
+                              "ref": "./",
+                              "tf": 10.142857142857142
+                            }
+                          },
+                          "i": {
+                            "docs": {},
+                            "o": {
+                              "docs": {},
+                              "n": {
+                                ".": {
+                                  "docs": {
+                                    "chapter-1.html": {
+                                      "ref": "chapter-1.html",
+                                      "tf": 0.14285714285714285
+                                    }
+                                  }
+                                },
+                                "docs": {}
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "docs": {}
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "l": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "n": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "chapter-1.html": {
+                    "ref": "chapter-1.html",
+                    "tf": 0.14285714285714285
+                  }
+                }
+              }
+            }
+          }
+        },
+        "r": {
+          "docs": {},
+          "e": {
+            "a": {
+              "d": {
+                "docs": {
+                  "./": {
+                    "ref": "./",
+                    "tf": 0.14285714285714285
+                  }
+                }
+              },
+              "docs": {}
+            },
+            "docs": {}
+          }
+        },
+        "v": {
+          "docs": {},
+          "e": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "s": {
+                "docs": {},
+                "i": {
+                  "docs": {},
+                  "o": {
+                    "docs": {},
+                    "n": {
+                      "docs": {
+                        "./": {
+                          "ref": "./",
+                          "tf": 0.14285714285714285
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "version": "0.5.12"
+  },
+  "store": {
+    "./": {
+      "body": "Introduction\nThis is the English version of the book.\nRead the first chapter.\n",
+      "keywords": "",
+      "title": "Introduction",
+      "url": "./"
+    },
+    "chapter-1.html": {
+      "body": "Chapter 1\nThe English chapter links back to the introduction.\n",
+      "keywords": "",
+      "title": "Chapter 1",
+      "url": "chapter-1.html"
+    }
+  }
+}

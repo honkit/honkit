@@ -1,0 +1,569 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`exports of honkit when CONFIG_FILES is exported, its value matches the snapshot 1`] = `
+[
+  "book.js",
+  "book.json",
+]
+`;
+
+exports[`exports of honkit when ConfigModifier is exported, its value matches the snapshot 1`] = `
+[
+  "addPlugin",
+  "editPlugin",
+  "getPluginConfig",
+  "hasPlugin",
+  "isDefaultPlugin",
+  "removePlugin",
+  "togglePlugin",
+]
+`;
+
+exports[`exports of honkit when DEFAULT_PLUGINS is exported, its value matches the snapshot 1`] = `
+[
+  {
+    "enabled": true,
+    "name": "highlight",
+    "path": "",
+    "version": "*",
+  },
+  {
+    "enabled": true,
+    "name": "search",
+    "path": "",
+    "version": "^2.2.1",
+  },
+  {
+    "enabled": true,
+    "name": "lunr",
+    "path": "",
+    "version": "*",
+  },
+  {
+    "enabled": true,
+    "name": "fontsettings",
+    "path": "",
+    "version": "*",
+  },
+  {
+    "enabled": true,
+    "name": "theme-default",
+    "path": "",
+    "version": "*",
+  },
+]
+`;
+
+exports[`exports of honkit when EXTENSIONS_ASCIIDOC is exported, its value matches the snapshot 1`] = `
+[
+  ".adoc",
+  ".asciidoc",
+]
+`;
+
+exports[`exports of honkit when EXTENSIONS_MARKDOWN is exported, its value matches the snapshot 1`] = `
+[
+  ".md",
+  ".markdown",
+  ".mdown",
+]
+`;
+
+exports[`exports of honkit when IGNORE_FILES is exported, its value matches the snapshot 1`] = `
+[
+  ".ignore",
+  ".gitignore",
+  ".bookignore",
+]
+`;
+
+exports[`exports of honkit when Output is exported, its value matches the snapshot 1`] = `
+[
+  "generate",
+  "getGenerator",
+  "incrementalBuild",
+]
+`;
+
+exports[`exports of honkit when Parse is exported, its value matches the snapshot 1`] = `
+[
+  "listAssets",
+  "lookupStructureFile",
+  "parseBook",
+  "parseConfig",
+  "parseGlossary",
+  "parseIgnore",
+  "parseLanguages",
+  "parsePage",
+  "parsePageFromString",
+  "parsePagesList",
+  "parseReadme",
+  "parseSummary",
+]
+`;
+
+exports[`exports of honkit when SummaryModifier is exported, its value matches the snapshot 1`] = `
+[
+  "editArticleRef",
+  "editArticleTitle",
+  "editPartTitle",
+  "insertArticle",
+  "insertPart",
+  "moveArticle",
+  "moveArticleAfter",
+  "removeArticle",
+  "removePart",
+  "unshiftArticle",
+]
+`;
+
+exports[`exports of honkit when createNodeFS is exported, its value matches the snapshot 1`] = `"function"`;
+
+exports[`exports of honkit when honkit is loaded as a library, the exported names match the snapshot: names 1`] = `
+[
+  "Book",
+  "CONFIG_FILES",
+  "Config",
+  "ConfigModifier",
+  "DEFAULT_PLUGINS",
+  "EXTENSIONS_ASCIIDOC",
+  "EXTENSIONS_MARKDOWN",
+  "FS",
+  "File",
+  "Glossary",
+  "IGNORE_FILES",
+  "Output",
+  "Page",
+  "Parse",
+  "PluginDependency",
+  "Summary",
+  "SummaryModifier",
+  "commands",
+  "createNodeFS",
+  "initBook",
+]
+`;
+
+exports[`exports of honkit when initBook is exported, its value matches the snapshot 1`] = `"function"`;
+
+exports[`exports of honkit when the commands are exported, their names and options match the snapshot 1`] = `
+[
+  {
+    "name": "build [book] [output]",
+    "options": [
+      {
+        "defaults": "info",
+        "name": "log",
+        "values": [
+          "debug",
+          "info",
+          "warn",
+          "error",
+          "disabled",
+        ],
+      },
+      {
+        "defaults": "website",
+        "name": "format",
+        "values": [
+          "website",
+          "json",
+          "ebook",
+        ],
+      },
+      {
+        "defaults": false,
+        "name": "timing",
+        "values": undefined,
+      },
+      {
+        "defaults": false,
+        "name": "reload",
+        "values": undefined,
+      },
+      {
+        "defaults": false,
+        "name": "profile",
+        "values": undefined,
+      },
+      {
+        "defaults": undefined,
+        "name": "profile-output",
+        "values": undefined,
+      },
+    ],
+  },
+  {
+    "name": "serve [book] [output]",
+    "options": [
+      {
+        "defaults": 4000,
+        "name": "port",
+        "values": undefined,
+      },
+      {
+        "defaults": 35729,
+        "name": "lrport",
+        "values": undefined,
+      },
+      {
+        "defaults": true,
+        "name": "watch",
+        "values": undefined,
+      },
+      {
+        "defaults": true,
+        "name": "live",
+        "values": undefined,
+      },
+      {
+        "defaults": false,
+        "name": "open",
+        "values": undefined,
+      },
+      {
+        "defaults": "",
+        "name": "browser",
+        "values": undefined,
+      },
+      {
+        "defaults": "info",
+        "name": "log",
+        "values": [
+          "debug",
+          "info",
+          "warn",
+          "error",
+          "disabled",
+        ],
+      },
+      {
+        "defaults": "website",
+        "name": "format",
+        "values": [
+          "website",
+          "json",
+          "ebook",
+        ],
+      },
+      {
+        "defaults": false,
+        "name": "reload",
+        "values": undefined,
+      },
+    ],
+  },
+  {
+    "name": "parse [book]",
+    "options": [
+      {
+        "defaults": "info",
+        "name": "log",
+        "values": [
+          "debug",
+          "info",
+          "warn",
+          "error",
+          "disabled",
+        ],
+      },
+    ],
+  },
+  {
+    "name": "init [book]",
+    "options": [
+      {
+        "defaults": "info",
+        "name": "log",
+        "values": [
+          "debug",
+          "info",
+          "warn",
+          "error",
+          "disabled",
+        ],
+      },
+    ],
+  },
+  {
+    "name": "pdf [book] [output]",
+    "options": [
+      {
+        "defaults": "info",
+        "name": "log",
+        "values": [
+          "debug",
+          "info",
+          "warn",
+          "error",
+          "disabled",
+        ],
+      },
+    ],
+  },
+  {
+    "name": "epub [book] [output]",
+    "options": [
+      {
+        "defaults": "info",
+        "name": "log",
+        "values": [
+          "debug",
+          "info",
+          "warn",
+          "error",
+          "disabled",
+        ],
+      },
+    ],
+  },
+  {
+    "name": "mobi [book] [output]",
+    "options": [
+      {
+        "defaults": "info",
+        "name": "log",
+        "values": [
+          "debug",
+          "info",
+          "warn",
+          "error",
+          "disabled",
+        ],
+      },
+    ],
+  },
+]
+`;
+
+exports[`exports of honkit when the model Book is exported, its fields and methods match the snapshot 1`] = `
+{
+  "fields": [
+    "books",
+    "config",
+    "fs",
+    "glossary",
+    "ignore",
+    "language",
+    "languages",
+    "logger",
+    "readme",
+    "summary",
+  ],
+  "methods": [
+    "addLanguageBook",
+    "getBooks",
+    "getConfig",
+    "getContentFS",
+    "getContentRoot",
+    "getDefaultExt",
+    "getDefaultGlossaryPath",
+    "getDefaultReadmePath",
+    "getDefaultSummaryPath",
+    "getFS",
+    "getGlossary",
+    "getIgnore",
+    "getLanguage",
+    "getLanguageBook",
+    "getLanguages",
+    "getLogger",
+    "getReadme",
+    "getRoot",
+    "getSummary",
+    "isContentFileIgnored",
+    "isFileIgnored",
+    "isLanguageBook",
+    "isMultilingual",
+    "setConfig",
+    "setIgnore",
+    "setLogLevel",
+    "setReadme",
+    "setSummary",
+  ],
+  "staticMethods": [
+    "createForFS",
+    "createFromParent",
+  ],
+}
+`;
+
+exports[`exports of honkit when the model Config is exported, its fields and methods match the snapshot 1`] = `
+{
+  "fields": [
+    "file",
+    "values",
+  ],
+  "methods": [
+    "getFile",
+    "getPluginDependencies",
+    "getPluginDependency",
+    "getValue",
+    "getValues",
+    "mergeValues",
+    "setFile",
+    "setPluginDependencies",
+    "setValue",
+    "toReducedVersion",
+    "toText",
+    "updateValues",
+  ],
+  "staticMethods": [
+    "create",
+    "createWithValues",
+    "keyToKeyPath",
+  ],
+}
+`;
+
+exports[`exports of honkit when the model FS is exported, its fields and methods match the snapshot 1`] = `
+{
+  "fields": [
+    "fsExists",
+    "fsLoadObject",
+    "fsReadAsStream",
+    "fsReadDir",
+    "fsReadFile",
+    "fsStatFile",
+    "root",
+  ],
+  "methods": [
+    "exists",
+    "findFile",
+    "getRoot",
+    "isInScope",
+    "listAllFiles",
+    "listFiles",
+    "loadAsObject",
+    "read",
+    "readAsStream",
+    "readAsString",
+    "readDir",
+    "resolve",
+    "statFile",
+  ],
+  "staticMethods": [
+    "create",
+    "reduceScope",
+  ],
+}
+`;
+
+exports[`exports of honkit when the model File is exported, its fields and methods match the snapshot 1`] = `
+{
+  "fields": [
+    "mtime",
+    "path",
+  ],
+  "methods": [
+    "exists",
+    "getBaseDirectory",
+    "getExtension",
+    "getMTime",
+    "getParser",
+    "getPath",
+    "getType",
+  ],
+  "staticMethods": [
+    "createFromStat",
+    "createWithFilepath",
+  ],
+}
+`;
+
+exports[`exports of honkit when the model Glossary is exported, its fields and methods match the snapshot 1`] = `
+{
+  "fields": [
+    "entries",
+    "file",
+  ],
+  "methods": [
+    "getEntries",
+    "getEntry",
+    "getFile",
+    "toText",
+  ],
+  "staticMethods": [
+    "addEntry",
+    "addEntryByName",
+    "createFromEntries",
+  ],
+}
+`;
+
+exports[`exports of honkit when the model Page is exported, its fields and methods match the snapshot 1`] = `
+{
+  "fields": [
+    "attributes",
+    "content",
+    "dir",
+    "file",
+  ],
+  "methods": [
+    "getAttributes",
+    "getContent",
+    "getDir",
+    "getFile",
+    "getPath",
+    "hash",
+    "toText",
+  ],
+  "staticMethods": [
+    "createForFile",
+    "fromJSON",
+    "loadFile",
+    "toJSON",
+  ],
+}
+`;
+
+exports[`exports of honkit when the model PluginDependency is exported, its fields and methods match the snapshot 1`] = `
+{
+  "fields": [
+    "enabled",
+    "name",
+    "path",
+    "version",
+  ],
+  "methods": [
+    "getName",
+    "getPath",
+    "getVersion",
+    "isEnabled",
+    "isGitDependency",
+    "toggle",
+  ],
+  "staticMethods": [
+    "create",
+    "createFromString",
+    "listFromArray",
+    "listFromString",
+    "listToArray",
+  ],
+}
+`;
+
+exports[`exports of honkit when the model Summary is exported, its fields and methods match the snapshot 1`] = `
+{
+  "fields": [
+    "file",
+    "parts",
+  ],
+  "methods": [
+    "getArticle",
+    "getArticlesAsList",
+    "getByLevel",
+    "getByPath",
+    "getFile",
+    "getFirstArticle",
+    "getNextArticle",
+    "getParent",
+    "getPart",
+    "getParts",
+    "getPrevArticle",
+    "toText",
+  ],
+  "staticMethods": [
+    "createFromParts",
+  ],
+}
+`;

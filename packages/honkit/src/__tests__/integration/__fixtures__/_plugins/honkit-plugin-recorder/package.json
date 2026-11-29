@@ -1,0 +1,24 @@
+{
+    "name": "honkit-plugin-recorder",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Record the values that HonKit passes to a plugin",
+    "main": "index.js",
+    "engines": {
+        "honkit": "*"
+    },
+    "honkit": {
+        "properties": {
+            "greeting": {
+                "type": "string",
+                "default": "hi",
+                "description": "A value that the test reads through this.config"
+            },
+            "withDefault": {
+                "type": "number",
+                "default": 42,
+                "description": "A value that the book does not set"
+            }
+        }
+    }
+}
