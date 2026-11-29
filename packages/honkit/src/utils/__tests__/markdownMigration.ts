@@ -419,6 +419,12 @@ describe("applyMarkdownMigration", () => {
             expect(findMarkdownMigrationIssues(source, { resolveHeadingId })).toEqual([]);
         });
 
+        it("does not change the id in a definition that is removed", () => {
+            // The first definition is removed, because CommonMark would use it instead of the last one.
+            const source = "[ref]\n\n[ref]: #パーティ🎉\n[ref]: page.md#setup\n";
+            expect(fixAnchors(source)).toBe("[ref]\n\n[ref]: page.md#setup\n");
+        });
+
         it("does not search for ids without the caller", () => {
             expect(findMarkdownMigrationIssues("[a](page.md#postnew)\n")).toEqual([]);
         });

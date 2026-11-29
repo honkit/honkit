@@ -1,9 +1,19 @@
-import GithubSlugger from "github-slugger";
+import GithubSlugger, { slug as slugText } from "github-slugger";
 import legacySlug from "github-slugid";
 import { loadHtml } from "@honkit/html";
 
+/**
+ * The id for the text of a heading, without a look at the other headings of the page
+ */
+export function slugHeadingText(text: string): string {
+    return slugText(text);
+}
+
 export type HeadingSlugger = {
-    /** The id for the text of a heading. A text that was given before gets "-1", "-2" at the end. */
+    /**
+     * The id for the text of a heading. A text that was given before gets "-1", "-2" at the end.
+     * It is empty when the text has no letter or number, such as an emoji: that heading gets no id.
+     */
     slug(text: string): string;
     /** An id that a heading of the page already has: no other heading gets it. */
     reserve(id: string): void;
@@ -18,6 +28,9 @@ export function createHeadingSlugger(): HeadingSlugger {
     const slugger = new GithubSlugger();
     return {
         slug(text) {
+            if (slugText(text) === "") {
+                return "";
+            }
             return slugger.slug(text);
         },
         reserve(id) {
@@ -35,6 +48,7 @@ export function createHeadingSlugger(): HeadingSlugger {
  * - a heading that has an id in the source keeps it
  * - an old id that several headings had: a link went to the first one, so only the first one is listed
  * - an old id that is also a new id of the page: a link with it can be a link that is already changed
+ * - a heading without a new id, because its text has no letter or number
  *
  * `honkit migrate` uses this to change the links of a book. It is removed with the command.
  */
@@ -67,7 +81,7 @@ export function listChangedHeadingIds(html: string): Map<string, string> {
     });
     const changedIds = new Map<string, string>();
     for (const [oldId, newId] of firstNewIds) {
-        if (oldId !== "" && oldId !== newId && !newIds.has(oldId)) {
+        if (oldId !== "" && newId !== "" && oldId !== newId && !newIds.has(oldId)) {
             changedIds.set(oldId, newId);
         }
     }

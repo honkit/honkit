@@ -47,4 +47,8 @@ describe("addHeadingId", () => {
     test("does not give the id that another heading has in the source", async () => {
         expect(await getIds('<h2>Intro</h2><h2 id="intro">Second</h2>')).toEqual(["intro-1", "intro"]);
     });
+
+    test("adds no id to a heading whose text has no letter or number", async () => {
+        expect(await getIds("<h2>🎉</h2><h2>Next</h2>")).toEqual([undefined, "next"]);
+    });
 });

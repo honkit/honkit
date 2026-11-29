@@ -252,4 +252,13 @@ This is the default content
 `;
         expect(page.prepare(code)).toMatchSnapshot("conrefs.md inline");
     });
+
+    it("should escape inline code after a URL, when an HTML link is open in a paragraph before", () => {
+        // Between "<a>" and "</a>" marked does not read a URL as a link, so the backtick after it starts inline code.
+        const source = 'An <a href="guide.html">intro\n\nSee https://example.org/`{% example %}`\n\nMore</a>\n';
+        assert.equal(
+            page.prepare(source),
+            'An <a href="guide.html">intro\n\nSee https://example.org/{% raw %}`{% example %}`{% endraw %}\n\nMore</a>\n'
+        );
+    });
 });

@@ -15,3 +15,5 @@ HonKit in a code block is not linked.
 ```
 
 ## HonKit in a heading
+
+The post_new view is a term with an underscore.

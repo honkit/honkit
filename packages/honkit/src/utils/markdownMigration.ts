@@ -569,7 +569,15 @@ export function findMarkdownMigrationIssues(
         });
     }
 
-    return issues.sort((a, b) => a.start - b.start);
+    // A definition that is removed has no other change: two changes can not overlap.
+    const removed = issues.filter((issue) => issue.kind === "definition");
+    return issues
+        .filter(
+            (issue) =>
+                issue.kind === "definition" ||
+                !removed.some((definition) => definition.start <= issue.start && issue.end <= definition.end)
+        )
+        .sort((a, b) => a.start - b.start);
 }
 
 /**

@@ -1,5 +1,5 @@
 import Immutable from "immutable";
-import slug from "github-slugid";
+import { slugHeadingText } from "../utils/headingId";
 
 /*
     A definition represents an entry in the glossary
@@ -25,10 +25,11 @@ class GlossaryEntry extends Immutable.Record({
     }
 
     /**
-     Normalize a glossary entry name into a unique id
+     Normalize a glossary entry name into a unique id.
+     It is the id that the heading of the entry gets in the glossary page, so that a link to the entry finds it.
      */
     static nameToID(name: string): string {
-        return slug(name);
+        return slugHeadingText(name);
     }
 }
 

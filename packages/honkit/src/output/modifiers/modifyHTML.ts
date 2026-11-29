@@ -14,24 +14,29 @@ const serializeOptions = {
     emptyAttrs: true
 };
 
-const NOSCRIPT_TEXT_ESCAPES: Record<string, string> = {
+const TEXT_ESCAPES: Record<string, string> = {
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     "\u00a0": "&nbsp;"
 };
 
+// The serializer writes the text of these elements as it is, but the parser reads character references in it.
+// <script> and <style> are not here: the parser reads their text as it is too.
+const ELEMENTS_WITH_UNESCAPED_TEXT = "noscript,iframe,noembed,noframes,xmp,plaintext";
+
 /**
- * The serializer writes the text of <noscript> as it is, as it does for <script>.
- * But the parser reads the content of <noscript> as HTML, so "&lt;b&gt;" in it is the text "<b>":
- * written as it is, it would become an element. The text is escaped here, before the page is written.
+ * The serializer writes the text of <noscript> or <iframe> as it is, as it does for <script>.
+ * But the parser reads a character reference in it, so "&lt;b&gt;" is the text "<b>":
+ * written as it is, it would become an element, and "&lt;/iframe&gt;" would close the iframe.
+ * The text is escaped here, before the page is written.
  */
-function escapeNoscriptText($: cheerio.CheerioAPI) {
-    $("noscript")
+function escapeUnescapedText($: cheerio.CheerioAPI) {
+    $(ELEMENTS_WITH_UNESCAPED_TEXT)
         .contents()
         .each((_, node) => {
             if (node.type === "text") {
-                node.data = node.data.replace(/[&<>\u00a0]/g, (character) => NOSCRIPT_TEXT_ESCAPES[character]);
+                node.data = node.data.replace(/[&<>\u00a0]/g, (character) => TEXT_ESCAPES[character]);
             }
         });
 }
@@ -52,7 +57,7 @@ function modifyHTML(page, operations) {
     return forEachSeries(operations, (op) => {
         return op($);
     }).then(() => {
-        escapeNoscriptText($);
+        escapeUnescapedText($);
         return page.set("content", $.html(serializeOptions as cheerio.CheerioOptions));
     });
 }

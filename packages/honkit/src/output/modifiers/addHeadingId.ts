@@ -17,8 +17,13 @@ function addHeadingId($) {
     });
     $headings.each((_, heading) => {
         const $heading = $(heading);
-        if (!$heading.attr("id")) {
-            $heading.attr("id", slugger.slug($heading.text()));
+        if ($heading.attr("id")) {
+            return;
+        }
+        const id = slugger.slug($heading.text());
+        // The text of a heading can have no letter or number, such as an emoji: an empty id is not valid.
+        if (id !== "") {
+            $heading.attr("id", id);
         }
     });
     return Promise.resolve();

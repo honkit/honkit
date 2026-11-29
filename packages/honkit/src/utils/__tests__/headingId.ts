@@ -18,6 +18,11 @@ describe("createHeadingSlugger", () => {
         ]);
     });
 
+    it("gives no id for a text without a letter or a number", () => {
+        const slugger = createHeadingSlugger();
+        expect([slugger.slug("🎉"), slugger.slug("!!!"), slugger.slug("🎉")]).toEqual(["", "", ""]);
+    });
+
     it("does not give a reserved id", () => {
         const slugger = createHeadingSlugger();
         slugger.reserve("example");
@@ -44,6 +49,11 @@ describe("listChangedHeadingIds", () => {
         expect(list("<h2>a_b</h2><h2>a_b</h2>")).toEqual({ ab: "a_b" });
         // The first heading keeps its id, so a link with "#ab" is not changed
         expect(list("<h2>a.b</h2><h2>a_b</h2>")).toEqual({});
+    });
+
+    it("leaves out a heading without a new id", () => {
+        // The text has no letter or number, so a link with "#🎉" has no id to go to
+        expect(list("<h2>🎉</h2>")).toEqual({});
     });
 
     it("leaves out an old id that is a new id of the page", () => {

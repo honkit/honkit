@@ -25,6 +25,12 @@ describe("modifyHTML", () => {
         expect(await write(html)).toBe(html);
     });
 
+    it("keeps escaped text of <iframe> as text", async () => {
+        // "</iframe>" as it is would close the iframe
+        const html = '<iframe src="video.html">Fallback: &lt;/iframe&gt; closes the embed.</iframe>';
+        expect(await write(html)).toBe(html);
+    });
+
     it("writes characters outside of ASCII as they are", async () => {
         const html = '<p title="日本語 ©">日本語 © 🎉 &amp; &lt;tag&gt; &nbsp;</p>';
         expect(await write(html)).toBe(html);
