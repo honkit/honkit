@@ -1,4 +1,5 @@
 import path from "path";
+import { finishMarkdownMigrationReport } from "../parse/reportMarkdownMigration";
 import Immutable from "immutable";
 import Output from "../models/output";
 import fs from "../utils/fs";
@@ -209,6 +210,7 @@ function generateBook(generator, book, options = {}) {
                 const end = Date.now();
                 const duration = (end - start) / 1000;
 
+                finishMarkdownMigrationReport(logger);
                 logger.info.ok(`generation finished with success in ${duration.toFixed(1)}s !`);
 
                 return output;
@@ -232,6 +234,7 @@ function incrementalBuild(generator, output) {
             const logger = output.getLogger();
             const end = Date.now();
             const duration = (end - start) / 1000;
+            finishMarkdownMigrationReport(logger);
             logger.info.ok(`generation finished with success in ${duration.toFixed(1)}s !`);
 
             return output;

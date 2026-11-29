@@ -1,16 +1,18 @@
 import error from "../utils/error";
 import lookupStructureFile from "./lookupStructureFile";
 import path from "path";
+import { reportMarkdownMigration } from "./reportMarkdownMigration";
 
 /**
  Parse a ParsableFile using a specific method
 
+ @param {Book} book
  @param {FS} fs
  @param {ParsableFile} file
  @param {string} type
  @return {Promise<Array<String, List|Map>>}
  */
-function parseFile(fs, file, type) {
+function parseFile(book, fs, file, type) {
     const filepath = file.getPath();
     const parser = file.getParser();
 
@@ -26,6 +28,10 @@ function parseFile(fs, file, type) {
     return fs
         .readAsString(filepath)
         .then((content) => {
+            // The readme is also a page, and it is reported as a page.
+            if (type !== "readme") {
+                reportMarkdownMigration(book, file, content);
+            }
             if (type === "readme") {
                 return parser.parseReadme(content, { baseDirectory });
             } else if (type === "glossary") {
@@ -58,7 +64,7 @@ function parseStructureFile(book, type) {
     return lookupStructureFile(book, type).then((file) => {
         if (!file) return [undefined, undefined];
 
-        return parseFile(fs, file, type);
+        return parseFile(book, fs, file, type);
     });
 }
 
