@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795911374082,
+  "lastUpdate": 1795911612272,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -13576,6 +13576,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.27,
             "range": "±1.68%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2bdc2af30ddd0c2019c5b7663aa6690638439a99",
+          "message": "Release v7.0.4 (#575)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## What's Changed\n### Bug Fixes\n* fix(theme-default): make wide tables scroll horizontally by @azu in\nhttps://github.com/honkit/honkit/pull/572\n### Refactoring\n* fix: replace deprecated url.parse() with WHATWG URL API by @azu in\nhttps://github.com/honkit/honkit/pull/574\n### Dependency Updates\n* chore(deps): bump lodash from 4.17.23 to 4.18.1 by @dependabot[bot] in\nhttps://github.com/honkit/honkit/pull/506\n* chore(deps): bump @tootallnate/once from 2.0.0 to 2.0.1 by\n@dependabot[bot] in https://github.com/honkit/honkit/pull/515\n* chore(deps): bump js-yaml from 4.1.1 to 4.3.2 by @dependabot[bot] in\nhttps://github.com/honkit/honkit/pull/530\n* chore(deps-dev): update esbuild to 0.28.2 by @azu in\nhttps://github.com/honkit/honkit/pull/573\n\n\n**Full Changelog**:\nhttps://github.com/honkit/honkit/compare/v7.0.3...v7.0.4\n\nCo-authored-by: azu <19714+azu@users.noreply.github.com>",
+          "timestamp": "2026-11-29T00:19:16Z",
+          "tree_id": "4f3bff5b5f8c9faf2fb61f20827c0cdb5b9b8729",
+          "url": "https://github.com/honkit/honkit/commit/2bdc2af30ddd0c2019c5b7663aa6690638439a99"
+        },
+        "date": 1795911611040,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.3,
+            "range": "±3.45%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
