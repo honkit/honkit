@@ -73,7 +73,7 @@ function encodePage(page: Page, summary: Summary): EncodedPage {
         const articles = article
             .getArticles()
             .map((article) => encodeSummaryArticle(article))
-            .toJS();
+            .toArray();
         if (articles.length > 0) {
             result.articles = articles;
         }
