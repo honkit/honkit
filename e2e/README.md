@@ -9,6 +9,7 @@ They run against the same output that users deploy, not against `honkit serve`.
 | Directory              | Target                                                                       |
 | ---------------------- | ---------------------------------------------------------------------------- |
 | `tests/theme-default/` | The default theme (`@honkit/honkit-plugin-theme-default`) and its plugin API |
+| `tests/serve/`         | `honkit serve`: the browser reloads the page when a file is changed          |
 
 ## Usage
 

@@ -12,6 +12,16 @@ Do not import internal modules in these tests, so that they keep working when th
     - The files under `gitbook/` (the assets of the theme and the plugins) are only listed in `__files__.txt`
 - `__helpers__/`: `buildFixture()` and `expectOutputToMatchSnapshot()`
 
+## Tests of `honkit serve`
+
+`serve.integration.test.ts` starts `honkit serve` as a child process on a copy of a fixture book, changes a file, and checks the output, the HTTP server and the livereload server.
+It uses the built CLI (`bin/honkit.js`), so run `pnpm run build` before the test.
+
+- `__helpers__/serve.ts`: `startServe()`, `rebuildAfter()` and `connectLivereload()`
+- Wait for a log line of `honkit serve`, not for a fixed time. `startServe()` waits until the file watcher is ready, and `rebuildAfter()` waits until the rebuild of the changed file has finished
+- Check the output of a rebuild in `eventually()`, because a file watcher may report one change twice
+- The reload in a browser is tested in `e2e/tests/serve/`
+
 ## Add a test
 
 1. Create a book in `__fixtures__/<name>/`
