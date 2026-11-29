@@ -1,0 +1,2042 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`glossary: parsed structure > empty 1`] = `
+{
+  "parsed": [],
+  "source": "",
+}
+`;
+
+exports[`glossary: parsed structure > entries 1`] = `
+{
+  "parsed": [
+    {
+      "description": "Definition of the word.",
+      "name": "Word",
+    },
+    {
+      "description": "Definition with markup and a link.",
+      "name": "Other word",
+    },
+  ],
+  "source": "# Glossary
+
+## Word
+Definition of the word.
+
+## Other word
+Definition with **markup** and [a link](http://example.com).
+",
+}
+`;
+
+exports[`glossary: parsed structure > entry with a link in the name 1`] = `
+{
+  "parsed": [
+    {
+      "description": "The practice of classification.",
+      "name": "Taxonomy",
+    },
+  ],
+  "source": "## [Taxonomy](https://en.wikipedia.org/wiki/Taxonomy)
+
+The practice of classification.
+",
+}
+`;
+
+exports[`glossary: parsed structure > entry with several paragraphs 1`] = `
+{
+  "parsed": [
+    {
+      "description": "First paragraph.",
+      "name": "Term",
+    },
+  ],
+  "source": "## Term
+
+First paragraph.
+
+Second paragraph.
+",
+}
+`;
+
+exports[`inline: inline Markdown to HTML > HTML is kept 1`] = `
+{
+  "html": "a <b>b</b> &amp; c",
+  "source": "a <b>b</b> &amp; c",
+}
+`;
+
+exports[`inline: inline Markdown to HTML > Japanese strong 1`] = `
+{
+  "html": "<strong>強調。</strong>テキスト",
+  "source": "**強調。**テキスト",
+}
+`;
+
+exports[`inline: inline Markdown to HTML > block syntax stays inline 1`] = `
+{
+  "html": "# not a heading",
+  "source": "# not a heading",
+}
+`;
+
+exports[`inline: inline Markdown to HTML > em, code and link 1`] = `
+{
+  "html": "<em>em</em> <code>code</code> <a href="a.md">link</a>",
+  "source": "*em* \`code\` [link](a.md)",
+}
+`;
+
+exports[`inline: inline Markdown to HTML > line break 1`] = `
+{
+  "html": "a<br>b",
+  "source": "a  
+b",
+}
+`;
+
+exports[`inline: inline Markdown to HTML > strong 1`] = `
+{
+  "html": "Hello <strong>World</strong>",
+  "source": "Hello **World**",
+}
+`;
+
+exports[`langs: parsed structure > empty 1`] = `
+{
+  "parsed": [],
+  "source": "",
+}
+`;
+
+exports[`langs: parsed structure > languages 1`] = `
+{
+  "parsed": [
+    {
+      "articles": [],
+      "ref": "en/",
+      "title": "English",
+    },
+    {
+      "articles": [],
+      "ref": "ja/",
+      "title": "日本語",
+    },
+  ],
+  "source": "# Languages
+
+* [English](en/)
+* [日本語](ja/)
+",
+}
+`;
+
+exports[`langs: parsed structure > without trailing slash 1`] = `
+{
+  "parsed": [
+    {
+      "articles": [],
+      "ref": "en",
+      "title": "English",
+    },
+    {
+      "articles": [],
+      "ref": "fr/README.md",
+      "title": "French",
+    },
+  ],
+  "source": "* [English](en)
+* [French](fr/README.md)
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > CRLF and non-breaking space 1`] = `
+{
+  "prepared": "Hello
+{% raw %}\`\`\`
+a b
+\`\`\`
+{% endraw %}",
+  "source": "Hello\\r
+\`\`\`\\r
+a\\u00a0b\\r
+\`\`\`\\r
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > code after existing raw ends 1`] = `
+{
+  "prepared": "{% raw %}\`a\`{% endraw %}
+
+{% raw %}\`\`\`
+{{ b }}
+\`\`\`
+{% endraw %}",
+  "source": "{% raw %}\`a\`{% endraw %}
+
+\`\`\`
+{{ b }}
+\`\`\`
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > code block in a list item 1`] = `
+{
+  "prepared": "- item
+
+    \`\`\`
+    {{ a }}
+    \`\`\`
+",
+  "source": "- item
+
+    \`\`\`
+    {{ a }}
+    \`\`\`
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > code with template syntax 1`] = `
+{
+  "prepared": "{% raw %}\`\`\`
+{% if a %}{{ b }}{% endif %}
+\`\`\`
+{% endraw %}",
+  "source": "\`\`\`
+{% if a %}{{ b }}{% endif %}
+\`\`\`
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > existing raw around code 1`] = `
+{
+  "prepared": "{% raw %}
+\`\`\`
+{{ a }}
+\`\`\`
+{% endraw %}
+",
+  "source": "{% raw %}
+\`\`\`
+{{ a }}
+\`\`\`
+{% endraw %}
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > existing raw around inline code 1`] = `
+{
+  "prepared": "Hello {% raw %}\`{{ a }}\`{% endraw %} world",
+  "source": "Hello {% raw %}\`{{ a }}\`{% endraw %} world",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > fenced code block 1`] = `
+{
+  "prepared": "Hello
+{% raw %}\`\`\`js
+world test
+\`\`\`
+{% endraw %}",
+  "source": "Hello
+\`\`\`js
+world test
+\`\`\`
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > fenced code block with tabs 1`] = `
+{
+  "prepared": "Hello
+{% raw %}\`\`\`
+test
+    world
+    test
+\`\`\`{% endraw %}",
+  "source": "Hello
+\`\`\`
+test
+	world
+	test
+\`\`\`",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > indented code block 1`] = `
+{
+  "prepared": "Hello
+
+
+{% raw %}    world
+    hello{% endraw %}
+
+
+test",
+  "source": "Hello
+
+
+	world
+	hello
+
+
+test",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > inline code 1`] = `
+{
+  "prepared": "Hello {% raw %}\`world\`{% endraw %}",
+  "source": "Hello \`world\`",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > inline code in a blockquote 1`] = `
+{
+  "prepared": "> quote \`{{ a }}\`
+",
+  "source": "> quote \`{{ a }}\`
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > inline code in a heading 1`] = `
+{
+  "prepared": "# Title {% raw %}\`{{ a }}\`{% endraw %}
+",
+  "source": "# Title \`{{ a }}\`
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > inline code in a list item 1`] = `
+{
+  "prepared": "- item \`{{ a }}\`
+",
+  "source": "- item \`{{ a }}\`
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > inline code in a table 1`] = `
+{
+  "prepared": "| a |
+|---|
+| \`{{ b }}\` |
+",
+  "source": "| a |
+|---|
+| \`{{ b }}\` |
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > inline code with spaces 1`] = `
+{
+  "prepared": "Hello {% raw %}\`world test\`{% endraw %}",
+  "source": "Hello \`world test\`",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > nested raw 1`] = `
+{
+  "prepared": "{% raw %}{% raw %}\`a\`{% endraw %}{% raw %}\`b\`{% endraw %}{% endraw %}{% raw %}\`c\`{% endraw %}",
+  "source": "{% raw %}{% raw %}\`a\`{% endraw %}\`b\`{% endraw %}\`c\`",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > no code 1`] = `
+{
+  "prepared": "# Title
+
+Text **strong**
+",
+  "source": "# Title
+
+Text **strong**
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > template block around code 1`] = `
+{
+  "prepared": "{% if a %}
+{% raw %}\`\`\`
+{{ b }}
+\`\`\`
+{% endraw %}{% endif %}
+",
+  "source": "{% if a %}
+\`\`\`
+{{ b }}
+\`\`\`
+{% endif %}
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > template tags in a heading 1`] = `
+{
+  "prepared": "# {{ page.title }} {% if a %}x{% endif %}
+",
+  "source": "# {{ page.title }} {% if a %}x{% endif %}
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > template tags in a paragraph 1`] = `
+{
+  "prepared": "Text {% include "a.md" %} and {{ book.title }}
+",
+  "source": "Text {% include "a.md" %} and {{ book.title }}
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > tilde fence 1`] = `
+{
+  "prepared": "{% raw %}~~~
+{{ a }}
+~~~
+{% endraw %}",
+  "source": "~~~
+{{ a }}
+~~~
+",
+}
+`;
+
+exports[`page.prepare: raw blocks around code > triple backtick inline 1`] = `
+{
+  "prepared": "Hello {% raw %}\`\`\`world test\`\`\`{% endraw %}",
+  "source": "Hello \`\`\`world test\`\`\`",
+}
+`;
+
+exports[`page: block Markdown to HTML > autolink > angle brackets 1`] = `
+{
+  "html": "<p><a href="http://example.com">http://example.com</a></p>
+",
+  "source": "<http://example.com>
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > autolink > bare URL 1`] = `
+{
+  "html": "<p>Visit <a href="http://example.com/path?a=1&amp;b=2">http://example.com/path?a=1&amp;b=2</a> now</p>
+",
+  "source": "Visit http://example.com/path?a=1&b=2 now
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > autolink > bare URL followed by punctuation 1`] = `
+{
+  "html": "<p>See <a href="https://example.com">https://example.com</a>.</p>
+",
+  "source": "See https://example.com.
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > autolink > bare e-mail 1`] = `
+{
+  "html": "<p>Contact <a href="mailto:foo@example.com">foo@example.com</a> for help</p>
+",
+  "source": "Contact foo@example.com for help
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > autolink > bare e-mail before Japanese text 1`] = `
+{
+  "html": "<p>連絡先は<a href="mailto:foo@example.com">foo@example.com</a>まで</p>
+",
+  "source": "連絡先はfoo@example.comまで
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > autolink > bare www 1`] = `
+{
+  "html": "<p>Visit <a href="http://www.example.com">www.example.com</a> now</p>
+",
+  "source": "Visit www.example.com now
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > autolink > e-mail in angle brackets 1`] = `
+{
+  "html": "<p><a href="mailto:foo@example.com">foo@example.com</a></p>
+",
+  "source": "<foo@example.com>
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > blockquote > GitHub alert syntax 1`] = `
+{
+  "html": "<blockquote>
+<p>[!TIP]
+For adding new documents</p>
+</blockquote>
+",
+  "source": "> [!TIP]
+> For adding new documents
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > blockquote > lazy continuation 1`] = `
+{
+  "html": "<blockquote>
+<p>line one
+line two</p>
+</blockquote>
+",
+  "source": "> line one
+line two
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > blockquote > nested 1`] = `
+{
+  "html": "<blockquote>
+<p>a</p>
+<blockquote>
+<p>b</p>
+</blockquote>
+</blockquote>
+",
+  "source": "> a
+>> b
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > blockquote > simple 1`] = `
+{
+  "html": "<blockquote>
+<p>quote</p>
+</blockquote>
+",
+  "source": "> quote
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > blockquote > with a list and code 1`] = `
+{
+  "html": "<blockquote>
+<ul>
+<li>a</li>
+<li>b</li>
+</ul>
+<pre><code class="lang-js">var a;
+</code></pre>
+</blockquote>
+",
+  "source": "> - a
+> - b
+>
+> \`\`\`js
+> var a;
+> \`\`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > character references > ampersand and angle brackets 1`] = `
+{
+  "html": "<p>AT&amp;T 1 &lt; 2 &gt; 0 &amp; &lt;</p>
+",
+  "source": "AT&T 1 < 2 > 0 & <
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > character references > in a code span 1`] = `
+{
+  "html": "<p><code>&amp;copy; &lt;b&gt;</code></p>
+",
+  "source": "\`&copy; <b>\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > character references > named, decimal and hex 1`] = `
+{
+  "html": "<p>&copy; © © &nbsp;</p>
+",
+  "source": "&copy; &#169; &#xA9; &nbsp;
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > character references > quotes 1`] = `
+{
+  "html": "<p>&quot;double&quot; &#39;single&#39;</p>
+",
+  "source": ""double" 'single'
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > character references > unknown entity 1`] = `
+{
+  "html": "<p>&unknown; &amp;amp</p>
+",
+  "source": "&unknown; &amp
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > code span > Japanese around 1`] = `
+{
+  "html": "<p>これは<code>getState</code>です</p>
+",
+  "source": "これは\`getState\`です
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > code span > backtick inside 1`] = `
+{
+  "html": "<p><code>a \` b</code></p>
+",
+  "source": "\`\` a \` b \`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > code span > simple 1`] = `
+{
+  "html": "<p><code>code</code></p>
+",
+  "source": "\`code\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > code span > spaces at the edges 1`] = `
+{
+  "html": "<p><code> a </code> and <code>b</code></p>
+",
+  "source": "\`  a  \` and \` b \`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > Japanese: em between Japanese text 1`] = `
+{
+  "html": "<p>これは<em>middleware</em>には</p>
+",
+  "source": "これは*middleware*には
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > Japanese: strong ending with 。 followed by text 1`] = `
+{
+  "html": "<p><strong>強調。</strong>テキスト</p>
+",
+  "source": "**強調。**テキスト
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > Japanese: strong ending with ） followed by text 1`] = `
+{
+  "html": "<p>これは<strong>索引（index）</strong>の作用。</p>
+",
+  "source": "これは**索引（index）**の作用。
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > Japanese: underscore em between Japanese text 1`] = `
+{
+  "html": "<p>Node.js以外においても_Rack_などHTTPサーバー</p>
+",
+  "source": "Node.js以外においても_Rack_などHTTPサーバー
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > empty strong 1`] = `
+{
+  "html": "<p>幂运算符 (**)：</p>
+",
+  "source": "幂运算符 (**)：
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > escaped markers 1`] = `
+{
+  "html": "<p>*not em* and _not em_</p>
+",
+  "source": "\\*not em\\* and \\_not em\\_
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > intraword asterisk 1`] = `
+{
+  "html": "<p>foo<em>bar</em>baz</p>
+",
+  "source": "foo*bar*baz
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > intraword underscore 1`] = `
+{
+  "html": "<p>snake_case_name and foo_bar_</p>
+",
+  "source": "snake_case_name and foo_bar_
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > space after the opening ** 1`] = `
+{
+  "html": "<p>** text** and ** text **</p>
+",
+  "source": "** text** and ** text **
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > strikethrough 1`] = `
+{
+  "html": "<p><del>del</del> and <del>one tilde</del></p>
+",
+  "source": "~~del~~ and ~one tilde~
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > strong and em 1`] = `
+{
+  "html": "<p><strong>strong</strong> <em>em</em> <strong>strong</strong> <em>em</em></p>
+",
+  "source": "**strong** *em* __strong__ _em_
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > emphasis > strong em 1`] = `
+{
+  "html": "<p><em><strong>both</strong></em> and <strong><em>mixed</em></strong></p>
+",
+  "source": "***both*** and **_mixed_**
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > fenced code > HTML is escaped 1`] = `
+{
+  "html": "<pre><code class="lang-html">&lt;div class=&quot;a&quot;&gt;&amp;amp;&lt;/div&gt;
+</code></pre>
+",
+  "source": "\`\`\`html
+<div class="a">&amp;</div>
+\`\`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > fenced code > blank line at the end 1`] = `
+{
+  "html": "<pre><code class="lang-css">h1 a {
+    color: #C25100;
+}
+</code></pre>
+",
+  "source": "\`\`\`css
+h1 a {
+    color: #C25100;
+}
+
+\`\`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > fenced code > directly after a paragraph 1`] = `
+{
+  "html": "<p>Text</p>
+<pre><code class="lang-js">var a = 1;
+</code></pre>
+",
+  "source": "Text
+\`\`\`js
+var a = 1;
+\`\`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > fenced code > lines of only spaces become empty 1`] = `
+{
+  "html": "<pre><code class="lang-js">var a = 1;
+    
+var b = 2;
+</code></pre>
+",
+  "source": "\`\`\`js
+var a = 1;
+    
+var b = 2;
+\`\`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > fenced code > tabs become four spaces 1`] = `
+{
+  "html": "<pre><code class="lang-js">if (a) {
+	return 1;
+}
+</code></pre>
+",
+  "source": "\`\`\`js
+if (a) {
+	return 1;
+}
+\`\`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > fenced code > template tags stay as text 1`] = `
+{
+  "html": "<pre><code>{% include &quot;a.md&quot; %}
+{{ book.title }}
+</code></pre>
+",
+  "source": "\`\`\`
+{% include "a.md" %}
+{{ book.title }}
+\`\`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > fenced code > tilde fence 1`] = `
+{
+  "html": "<pre><code class="lang-python">print(1)
+</code></pre>
+",
+  "source": "~~~python
+print(1)
+~~~
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > fenced code > with a language 1`] = `
+{
+  "html": "<pre><code class="lang-js">var a = 1;
+</code></pre>
+",
+  "source": "\`\`\`js
+var a = 1;
+\`\`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > fenced code > with a language and attributes 1`] = `
+{
+  "html": "<pre><code class="lang-js">var a = 1;
+</code></pre>
+",
+  "source": "\`\`\`js title="a.js"
+var a = 1;
+\`\`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > fenced code > without a language 1`] = `
+{
+  "html": "<pre><code>plain
+</code></pre>
+",
+  "source": "\`\`\`
+plain
+\`\`\`
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > footnote > definition only 1`] = `
+{
+  "html": "<blockquote id="fn_1">
+<sup>1</sup>. Lonely note.<a href="#reffn_1" title="Jump back to footnote [1] in the text."> &#8617;</a>
+</blockquote>
+",
+  "source": "[^1]: Lonely note.
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > footnote > reference and definition 1`] = `
+{
+  "html": "<p>Hello<sup><a href="#fn_1" id="reffn_1">1</a></sup> and <sup><a href="#fn_note" id="reffn_note">note</a></sup>.</p>
+<blockquote id="fn_1">
+<sup>1</sup>. First <em>note</em>.<a href="#reffn_1" title="Jump back to footnote [1] in the text."> &#8617;</a>
+</blockquote>
+<blockquote id="fn_note">
+<sup>note</sup>. Second.<a href="#reffn_note" title="Jump back to footnote [note] in the text."> &#8617;</a>
+</blockquote>
+",
+  "source": "Hello[^1] and [^note].
+
+[^1]: First *note*.
+[^note]: Second.
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > footnote > reference without a definition 1`] = `
+{
+  "html": "<p>Hello<sup><a href="#fn_missing" id="reffn_missing">missing</a></sup>.</p>
+",
+  "source": "Hello[^missing].
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > heading > # in a list item becomes a heading 1`] = `
+{
+  "html": "<ul>
+<li>#1782 comment</li>
+<li>text</li>
+</ul>
+",
+  "source": "- #1782 comment
+- text
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > heading > {#id} becomes the id 1`] = `
+{
+  "html": "<h1 id="custom-id">Hello</h1>
+",
+  "source": "# Hello {#custom-id}
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > heading > {#id} on a Setext heading 1`] = `
+{
+  "html": "<h1 id="setext-id">Title</h1>
+",
+  "source": "Title {#setext-id}
+=====
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > heading > {#id} with Japanese text 1`] = `
+{
+  "html": "<h2 id="japanese">日本語の見出し</h2>
+",
+  "source": "## 日本語の見出し {#japanese}
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > heading > ATX levels 1`] = `
+{
+  "html": "<h1>h1</h1>
+<h2>h2</h2>
+<h3>h3</h3>
+<h4>h4</h4>
+<h5>h5</h5>
+<h6>h6</h6>
+",
+  "source": "# h1
+## h2
+### h3
+#### h4
+##### h5
+###### h6
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > heading > Setext 1`] = `
+{
+  "html": "<h1>Title</h1>
+<h2>Sub</h2>
+",
+  "source": "Title
+=====
+
+Sub
+---
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > heading > closing hashes 1`] = `
+{
+  "html": "<h2>Title</h2>
+",
+  "source": "## Title ##
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > heading > no id without {#id} 1`] = `
+{
+  "html": "<h1>Hello World</h1>
+",
+  "source": "# Hello World
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > heading > no space after # 1`] = `
+{
+  "html": "<p>#Title</p>
+",
+  "source": "#Title
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > indented code > blank lines inside 1`] = `
+{
+  "html": "<pre><code>line1
+
+
+line2
+</code></pre>
+",
+  "source": "    line1
+
+
+    line2
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > indented code > four spaces 1`] = `
+{
+  "html": "<p>Text</p>
+<pre><code>var a = 1;
+var b = 2;
+</code></pre>
+",
+  "source": "Text
+
+    var a = 1;
+    var b = 2;
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > indented code > tab indent 1`] = `
+{
+  "html": "<p>Text</p>
+<pre><code>var a = 1;
+	nested();
+</code></pre>
+",
+  "source": "Text
+
+	var a = 1;
+		nested();
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > link > image 1`] = `
+{
+  "html": "<p><img src="img/a.png" alt="alt text" title="title"></p>
+",
+  "source": "![alt text](img/a.png "title")
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > link > image inside a link 1`] = `
+{
+  "html": "<p><a href="https://example.com"><img src="https://img.shields.io/badge.svg" alt="badge"></a></p>
+",
+  "source": "[![badge](https://img.shields.io/badge.svg)](https://example.com)
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > link > inline link 1`] = `
+{
+  "html": "<p><a href="http://example.com">text</a></p>
+",
+  "source": "[text](http://example.com)
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > link > parenthesis in the URL 1`] = `
+{
+  "html": "<p><a href="https://en.wikipedia.org/wiki/Taxonomy_(general)">Taxonomy</a> is</p>
+",
+  "source": "[Taxonomy](https://en.wikipedia.org/wiki/Taxonomy_(general)) is
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > link > percent-encoded and non-ASCII URL 1`] = `
+{
+  "html": "<p><a href="a%20b.md">a</a> <a href="%E6%97%A5%E6%9C%AC%E8%AA%9E.md">b</a></p>
+",
+  "source": "[a](a%20b.md) [b](日本語.md)
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > link > reference link 1`] = `
+{
+  "html": "<p><a href="http://example.com">text</a></p>
+",
+  "source": "[text][ref]
+
+[ref]: http://example.com
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > link > relative .md link 1`] = `
+{
+  "html": "<p><a href="./next.md#section">next</a></p>
+",
+  "source": "[next](./next.md#section)
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > link > space in the URL with <> 1`] = `
+{
+  "html": "<p><a href="path%20with%20space.md">a</a></p>
+",
+  "source": "[a](<path with space.md>)
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > link > with a title 1`] = `
+{
+  "html": "<p><a href="http://example.com" title="Title">text</a></p>
+",
+  "source": "[text](http://example.com "Title")
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > code block after an ordered list item 1`] = `
+{
+  "html": "<ol>
+<li>Add notes</li>
+</ol>
+<pre><code>Contribute to jsprimer
+</code></pre>
+<ol start="2">
+<li>next</li>
+</ol>
+",
+  "source": "1. Add notes
+\`\`\`
+Contribute to jsprimer
+\`\`\`
+2. next
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > different markers 1`] = `
+{
+  "html": "<ul>
+<li>a</li>
+</ul>
+<ul>
+<li>b</li>
+</ul>
+<ul>
+<li>c</li>
+</ul>
+",
+  "source": "- a
+* b
++ c
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > image indented after a list item 1`] = `
+{
+  "html": "<ul>
+<li><strong>Edit:</strong> text
+<img src="a.png" alt="Reset"></li>
+<li>next</li>
+</ul>
+",
+  "source": "- **Edit:** text
+![Reset](a.png)
+- next
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > loose 1`] = `
+{
+  "html": "<ul>
+<li><p>a</p>
+</li>
+<li><p>b</p>
+</li>
+</ul>
+",
+  "source": "- a
+
+- b
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > nested 1`] = `
+{
+  "html": "<ul>
+<li>a<ul>
+<li>b<ul>
+<li>c</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>d</li>
+</ul>
+",
+  "source": "- a
+    - b
+        - c
+- d
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > nested with two spaces 1`] = `
+{
+  "html": "<ul>
+<li>a<ul>
+<li>b</li>
+</ul>
+</li>
+</ul>
+",
+  "source": "- a
+  - b
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > ordered starting at 3 1`] = `
+{
+  "html": "<ol start="3">
+<li>a</li>
+<li>b</li>
+</ol>
+",
+  "source": "3. a
+4. b
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > paragraph after a nested list 1`] = `
+{
+  "html": "<ul>
+<li><p>a</p>
+<ul>
+<li>b</li>
+</ul>
+<p>  continued</p>
+</li>
+</ul>
+",
+  "source": "- a
+    - b
+
+    continued
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > unordered 1`] = `
+{
+  "html": "<ul>
+<li>a</li>
+<li>b</li>
+<li>c</li>
+</ul>
+",
+  "source": "- a
+- b
+- c
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > with a fenced code block 1`] = `
+{
+  "html": "<ul>
+<li><p>item</p>
+<pre><code class="lang-js">var a = 1;
+</code></pre>
+</li>
+<li><p>next</p>
+</li>
+</ul>
+",
+  "source": "- item
+
+    \`\`\`js
+    var a = 1;
+    \`\`\`
+
+- next
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > list > with an indented code block 1`] = `
+{
+  "html": "<ol>
+<li><p>item</p>
+<pre><code> code
+</code></pre>
+</li>
+<li><p>next</p>
+</li>
+</ol>
+",
+  "source": "1. item
+
+        code
+
+2. next
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > other > CRLF line ends 1`] = `
+{
+  "html": "<h1>Title</h1>
+<p>Text
+more</p>
+",
+  "source": "# Title\\r
+\\r
+Text\\r
+more\\r
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > other > empty 1`] = `
+{
+  "html": "",
+  "source": "",
+}
+`;
+
+exports[`page: block Markdown to HTML > other > hard line break with a backslash 1`] = `
+{
+  "html": "<p>Line one.<br>Line two.</p>
+",
+  "source": "Line one.\\
+Line two.
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > other > hard line break with two spaces 1`] = `
+{
+  "html": "<p>Line one.<br>Line two.</p>
+",
+  "source": "Line one.  
+Line two.
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > other > horizontal rules 1`] = `
+{
+  "html": "<hr>
+<hr>
+<hr>
+",
+  "source": "***
+
+---
+
+___
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > other > math stays as text 1`] = `
+{
+  "html": "<p>$$a_b$$ and $$x * y * z$$</p>
+<p>$$
+E = mc^2
+$$</p>
+",
+  "source": "$$a_b$$ and $$x * y * z$$
+
+$$
+E = mc^2
+$$
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > other > non-breaking space 1`] = `
+{
+  "html": "<p>a b</p>
+",
+  "source": "a\\u00a0b
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > other > soft line break 1`] = `
+{
+  "html": "<p>Line one.
+Line two.</p>
+",
+  "source": "Line one.
+Line two.
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > other > template tags in text 1`] = `
+{
+  "html": "<p>{% include "a.md" %}</p>
+<p>text {{ a.b }} and {% if x %}<strong>b</strong>{% endif %}</p>
+",
+  "source": "{% include "a.md" %}
+
+text {{ a.b }} and {% if x %}**b**{% endif %}
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > raw HTML > HTML tag on its own line 1`] = `
+{
+  "html": "<p>Text</p>
+<br><p>More</p>
+",
+  "source": "Text
+
+<br>
+
+More
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > raw HTML > block 1`] = `
+{
+  "html": "<div>
+*not markdown*
+</div>
+",
+  "source": "<div>
+*not markdown*
+</div>
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > raw HTML > block followed by Markdown 1`] = `
+{
+  "html": "<div class="note"><p><em>markdown</em></p>
+</div>
+",
+  "source": "<div class="note">
+
+*markdown*
+
+</div>
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > raw HTML > comment 1`] = `
+{
+  "html": "<!-- comment --><p>text <!-- inline --></p>
+",
+  "source": "<!-- comment -->
+
+text <!-- inline -->
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > raw HTML > details 1`] = `
+{
+  "html": "<details>
+<summary>More</summary><p>Hidden <strong>text</strong></p>
+</details>
+",
+  "source": "<details>
+<summary>More</summary>
+
+Hidden **text**
+
+</details>
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > raw HTML > inline tags 1`] = `
+{
+  "html": "<p>a<br>b <span>x</span> <kbd>Ctrl</kbd></p>
+",
+  "source": "a<br>b <span>x</span> <kbd>Ctrl</kbd>
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > raw HTML > unknown tag in text 1`] = `
+{
+  "html": "<p>Create file under <lang>/chapter-<n>/ directory.</p>
+",
+  "source": "Create file under <lang>/chapter-<n>/ directory.
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > table > alignment 1`] = `
+{
+  "html": "<table>
+<thead>
+<tr>
+<th style="text-align:left">left</th>
+<th style="text-align:center">center</th>
+<th style="text-align:right">right</th>
+<th>none</th>
+</tr>
+</thead>
+<tbody><tr>
+<td style="text-align:left">1</td>
+<td style="text-align:center">2</td>
+<td style="text-align:right">3</td>
+<td>4</td>
+</tr>
+</tbody></table>
+",
+  "source": "| left | center | right | none |
+|:--|:-:|--:|---|
+| 1 | 2 | 3 | 4 |
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > table > escaped pipe 1`] = `
+{
+  "html": "<table>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>x | y</td>
+</tr>
+</tbody></table>
+",
+  "source": "| a |
+|---|
+| x \\| y |
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > table > fewer cells than the header 1`] = `
+{
+  "html": "<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+<th>c</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+",
+  "source": "| a | b | c |
+|---|---|---|
+| 1 |
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > table > header only 1`] = `
+{
+  "html": "<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+</tr>
+</thead>
+</table>
+",
+  "source": "| a | b |
+|---|---|
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > table > inline syntax in cells 1`] = `
+{
+  "html": "<table>
+<thead>
+<tr>
+<th>code</th>
+<th>link</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>\`a</td>
+<td>b\`</td>
+</tr>
+</tbody></table>
+",
+  "source": "| code | link |
+|---|---|
+| \`a|b\` | [x](http://example.com) |
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > table > without outer pipes 1`] = `
+{
+  "html": "<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody></table>
+",
+  "source": "a | b
+--- | ---
+1 | 2
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > task list > nested 1`] = `
+{
+  "html": "<ul>
+<li><input disabled="" type="checkbox"> parent<ul>
+<li><input checked="" disabled="" type="checkbox"> child</li>
+</ul>
+</li>
+</ul>
+",
+  "source": "- [ ] parent
+    - [x] child
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > task list > ordered 1`] = `
+{
+  "html": "<ol>
+<li><input disabled="" type="checkbox"> first</li>
+<li><input checked="" disabled="" type="checkbox"> second</li>
+</ol>
+",
+  "source": "1. [ ] first
+2. [x] second
+",
+}
+`;
+
+exports[`page: block Markdown to HTML > task list > unchecked and checked 1`] = `
+{
+  "html": "<ul>
+<li><input disabled="" type="checkbox"> todo</li>
+<li><input checked="" disabled="" type="checkbox"> done</li>
+<li><input checked="" disabled="" type="checkbox"> done upper case</li>
+</ul>
+",
+  "source": "- [ ] todo
+- [x] done
+- [X] done upper case
+",
+}
+`;
+
+exports[`readme: parsed structure > description with markup 1`] = `
+{
+  "parsed": {
+    "description": "Text with strong and link.",
+    "title": "Book",
+  },
+  "source": "# Book
+
+Text with **strong** and [link](a.md).
+",
+}
+`;
+
+exports[`readme: parsed structure > heading with an id 1`] = `
+{
+  "parsed": {
+    "description": "Description.",
+    "title": "Book",
+  },
+  "source": "# Book {#book}
+
+Description.
+",
+}
+`;
+
+exports[`readme: parsed structure > no heading 1`] = `
+{
+  "parsed": {
+    "description": "Only a paragraph.",
+    "title": "",
+  },
+  "source": "Only a paragraph.
+",
+}
+`;
+
+exports[`readme: parsed structure > second-level heading first 1`] = `
+{
+  "parsed": {
+    "description": "Text.",
+    "title": "",
+  },
+  "source": "## Section
+
+Text.
+",
+}
+`;
+
+exports[`readme: parsed structure > title and description 1`] = `
+{
+  "parsed": {
+    "description": "This is the description.",
+    "title": "My Book",
+  },
+  "source": "# My Book
+
+This is the description.
+
+More text.
+",
+}
+`;
+
+exports[`summary: parsed structure > anchor and external links 1`] = `
+{
+  "parsed": {
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "ref": "a.md#section",
+            "title": "A",
+          },
+          {
+            "articles": [],
+            "ref": "https://example.com",
+            "title": "Site",
+          },
+        ],
+        "title": "",
+      },
+    ],
+  },
+  "source": "* [A](a.md#section)
+* [Site](https://example.com)
+",
+}
+`;
+
+exports[`summary: parsed structure > chapters and articles 1`] = `
+{
+  "parsed": {
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "ref": "README.md",
+            "title": "Intro",
+          },
+          {
+            "articles": [
+              {
+                "articles": [],
+                "ref": "ch1/a.md",
+                "title": "Article",
+              },
+            ],
+            "ref": "ch1/README.md",
+            "title": "Chapter 1",
+          },
+        ],
+        "title": "",
+      },
+    ],
+  },
+  "source": "# Summary
+
+* [Intro](README.md)
+* [Chapter 1](ch1/README.md)
+    * [Article](ch1/a.md)
+",
+}
+`;
+
+exports[`summary: parsed structure > empty 1`] = `
+{
+  "parsed": {
+    "parts": [],
+  },
+  "source": "",
+}
+`;
+
+exports[`summary: parsed structure > entry without a link 1`] = `
+{
+  "parsed": {
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "ref": "a.md",
+            "title": "A",
+          },
+          {
+            "articles": [
+              {
+                "articles": [],
+                "ref": "b.md",
+                "title": "B",
+              },
+            ],
+            "title": "Not a link",
+          },
+        ],
+        "title": "",
+      },
+    ],
+  },
+  "source": "* [A](a.md)
+* Not a link
+    * [B](b.md)
+",
+}
+`;
+
+exports[`summary: parsed structure > markup in titles 1`] = `
+{
+  "parsed": {
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "ref": "a.md",
+            "title": "Bold code",
+          },
+          {
+            "articles": [],
+            "ref": "ja.md",
+            "title": "日本語",
+          },
+        ],
+        "title": "",
+      },
+    ],
+  },
+  "source": "* [**Bold** \`code\`](a.md)
+* [日本語](ja.md)
+",
+}
+`;
+
+exports[`summary: parsed structure > ordered list 1`] = `
+{
+  "parsed": {
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "ref": "a.md",
+            "title": "A",
+          },
+          {
+            "articles": [],
+            "ref": "b.md",
+            "title": "B",
+          },
+        ],
+        "title": "",
+      },
+    ],
+  },
+  "source": "1. [A](a.md)
+2. [B](b.md)
+",
+}
+`;
+
+exports[`summary: parsed structure > parts with headings 1`] = `
+{
+  "parsed": {
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "ref": "a.md",
+            "title": "A",
+          },
+        ],
+        "title": "Part I",
+      },
+      {
+        "articles": [
+          {
+            "articles": [],
+            "ref": "b.md",
+            "title": "B",
+          },
+        ],
+        "title": "Part II",
+      },
+    ],
+  },
+  "source": "# Summary
+
+### Part I
+
+* [A](a.md)
+
+### Part II
+
+* [B](b.md)
+",
+}
+`;
+
+exports[`summary: parsed structure > parts with horizontal rules 1`] = `
+{
+  "parsed": {
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "ref": "a.md",
+            "title": "A",
+          },
+        ],
+        "title": "",
+      },
+      {
+        "articles": [
+          {
+            "articles": [],
+            "ref": "b.md",
+            "title": "B",
+          },
+        ],
+        "title": "",
+      },
+    ],
+  },
+  "source": "* [A](a.md)
+
+---
+
+* [B](b.md)
+",
+}
+`;
+
+exports[`summary: parsed structure > space in the path 1`] = `
+{
+  "parsed": {
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "title": "[Raw space](path with space.md)",
+          },
+          {
+            "articles": [],
+            "ref": "path%20with%20space.md",
+            "title": "Brackets",
+          },
+          {
+            "articles": [],
+            "ref": "path%20with%20space.md",
+            "title": "Encoded",
+          },
+        ],
+        "title": "",
+      },
+    ],
+  },
+  "source": "* [Raw space](path with space.md)
+* [Brackets](<path with space.md>)
+* [Encoded](path%20with%20space.md)
+",
+}
+`;

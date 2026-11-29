@@ -1,4 +1,5 @@
 import { Marked } from "marked";
+import markedCjkFriendly from "marked-cjk-friendly";
 
 const escapeReplacements: Record<string, string> = {
     "&": "&amp;",
@@ -35,6 +36,13 @@ export function createMarked() {
         // GitHub Flavored Markdown: tables, strikethrough, task lists and autolinks
         gfm: true
     });
+
+    // The only addition to CommonMark and GFM that changes how Markdown is read.
+    // "**強調。**テキスト" is a strong emphasis, as in kramed. CommonMark does not read it,
+    // because a punctuation character next to "**" needs a space or a punctuation character on its other side.
+    // Text without spaces between words, such as Japanese, Chinese and Korean, hits this rule often.
+    // https://github.com/tats-u/markdown-cjk-friendly
+    marked.use(markedCjkFriendly());
 
     marked.use({
         extensions: [
