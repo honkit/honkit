@@ -22,7 +22,8 @@ const TEMPLATE_TAG = /^(?:\{%[\s\S]*?%\}|\{\{[\s\S]*?\}\})/;
 
 // "[^name]" refers to a footnote and "[^name]: text" defines it, in the HTML that kramed writes.
 const FOOTNOTE_REFERENCE = /^\[\^([^\]\s]+)\]/;
-const FOOTNOTE_DEFINITION = /^ {0,3}\[\^([^\]\s]+)\]: *([^\n]*(?:\n(?!\s*\n| {0,3}\[\^)[^\n]*)*)(?:\n+|$)/;
+// A definition is one line, as in kramed. The next line starts a new block.
+const FOOTNOTE_DEFINITION = /^ {0,3}\[\^([^\]\s]+)\]: *([^\n]*)(?:\n|$)/;
 
 export type TemplateToken = {
     type: "template";
@@ -91,7 +92,9 @@ export function createMarked() {
                         raw: match[0],
                         name: match[1],
                         text,
-                        tokens: this.lexer.inlineTokens(text)
+                        // lexer.inline() reads the text after all blocks, so that a link definition
+                        // below the footnote can be used in it.
+                        tokens: this.lexer.inline(text)
                     };
                 },
                 renderer(token) {
@@ -106,6 +109,30 @@ export function createMarked() {
                 }
             }
         ],
+        tokenizer: {
+            // The id is taken from the source of the heading, before its text is read as Markdown.
+            // Otherwise an id such as "_intro_" would be read as an emphasis.
+            heading(src: string) {
+                const match = this.rules.block.heading.exec(src);
+                if (!match) {
+                    return false;
+                }
+                const text = match[2].trim().replace(/(?:^|[ \t]+)#+$/, "");
+                const id = HEADING_ID.exec(text);
+                if (!id) {
+                    // Without an id, the tokenizer of marked reads the heading.
+                    return false;
+                }
+                return {
+                    type: "heading",
+                    raw: match[0].replace(/\n+$/, ""),
+                    depth: match[1].length,
+                    text: text.slice(0, id.index),
+                    headingId: id[1],
+                    tokens: this.lexer.inline(text.slice(0, id.index))
+                };
+            }
+        },
         renderer: {
             // The class name of a code block is "lang-xxx", which themes and plugins of HonKit select on.
             code({ text, lang, escaped }) {
@@ -117,8 +144,14 @@ export function createMarked() {
                 }
                 return `<pre><code class="lang-${escapeHTML(language)}">${code}</code></pre>\n`;
             },
-            heading({ tokens, depth }) {
+            heading(token) {
+                const { tokens, depth } = token;
                 const text = this.parser.parseInline(tokens);
+                const headingId = (token as { headingId?: string }).headingId;
+                if (headingId) {
+                    return `<h${depth} id="${escapeHTML(headingId)}">${text}</h${depth}>\n`;
+                }
+                // A heading that is underlined with "===" or "---" is not read by the tokenizer above.
                 const match = HEADING_ID.exec(text);
                 if (!match) {
                     return `<h${depth}>${text}</h${depth}>\n`;
