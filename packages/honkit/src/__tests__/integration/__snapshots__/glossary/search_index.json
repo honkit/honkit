@@ -1,1018 +1,5 @@
 {
   "index": {
-    "version": "0.5.12",
-    "fields": [
-      {
-        "name": "title",
-        "boost": 10
-      },
-      {
-        "name": "keywords",
-        "boost": 15
-      },
-      {
-        "name": "body",
-        "boost": 1
-      }
-    ],
-    "ref": "url",
-    "documentStore": {
-      "store": {
-        "./": [
-          "book",
-          "build",
-          "files.",
-          "honkit",
-          "introduct",
-          "markdown"
-        ],
-        "terms.html": [
-          "again:",
-          "block",
-          "c++.",
-          "code",
-          "github.",
-          "head",
-          "honkit",
-          "honkit.",
-          "inlin",
-          "link",
-          "linked.",
-          "linked:",
-          "lowercase:",
-          "markdown.",
-          "page",
-          "site.",
-          "static",
-          "symbols:",
-          "term",
-          "two",
-          "words:"
-        ],
-        "chapter/nested.html": [
-          "directori",
-          "glossari",
-          "honkit",
-          "link",
-          "page",
-          "page.",
-          "rel"
-        ],
-        "GLOSSARY.html": [
-          "are.",
-          "asciidoc",
-          "book",
-          "build",
-          "c++",
-          "charact",
-          "expression.",
-          "file",
-          "files.",
-          "glossari",
-          "honkit",
-          "language.",
-          "lightweight",
-          "made",
-          "markdown",
-          "markup",
-          "mean",
-          "regular",
-          "return",
-          "server",
-          "site",
-          "static",
-          "term",
-          "tool",
-          "websit"
-        ]
-      },
-      "length": 4
-    },
-    "tokenStore": {
-      "root": {
-        "docs": {},
-        "b": {
-          "docs": {},
-          "o": {
-            "docs": {},
-            "o": {
-              "docs": {},
-              "k": {
-                "docs": {
-                  "./": {
-                    "ref": "./",
-                    "tf": 0.16666666666666666
-                  },
-                  "GLOSSARY.html": {
-                    "ref": "GLOSSARY.html",
-                    "tf": 0.038461538461538464
-                  }
-                }
-              }
-            }
-          },
-          "u": {
-            "docs": {},
-            "i": {
-              "docs": {},
-              "l": {
-                "docs": {},
-                "d": {
-                  "docs": {
-                    "./": {
-                      "ref": "./",
-                      "tf": 0.16666666666666666
-                    },
-                    "GLOSSARY.html": {
-                      "ref": "GLOSSARY.html",
-                      "tf": 0.038461538461538464
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "l": {
-            "docs": {},
-            "o": {
-              "docs": {},
-              "c": {
-                "docs": {},
-                "k": {
-                  "docs": {
-                    "terms.html": {
-                      "ref": "terms.html",
-                      "tf": 0.03333333333333333
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "f": {
-          "docs": {},
-          "i": {
-            "docs": {},
-            "l": {
-              "docs": {},
-              "e": {
-                "docs": {
-                  "GLOSSARY.html": {
-                    "ref": "GLOSSARY.html",
-                    "tf": 0.038461538461538464
-                  }
-                },
-                "s": {
-                  "docs": {},
-                  ".": {
-                    "docs": {
-                      "./": {
-                        "ref": "./",
-                        "tf": 0.16666666666666666
-                      },
-                      "GLOSSARY.html": {
-                        "ref": "GLOSSARY.html",
-                        "tf": 0.038461538461538464
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "h": {
-          "docs": {},
-          "o": {
-            "docs": {},
-            "n": {
-              "docs": {},
-              "k": {
-                "docs": {},
-                "i": {
-                  "docs": {},
-                  "t": {
-                    "docs": {
-                      "./": {
-                        "ref": "./",
-                        "tf": 0.16666666666666666
-                      },
-                      "terms.html": {
-                        "ref": "terms.html",
-                        "tf": 0.1
-                      },
-                      "chapter/nested.html": {
-                        "ref": "chapter/nested.html",
-                        "tf": 0.14285714285714285
-                      },
-                      "GLOSSARY.html": {
-                        "ref": "GLOSSARY.html",
-                        "tf": 0.038461538461538464
-                      }
-                    },
-                    ".": {
-                      "docs": {
-                        "terms.html": {
-                          "ref": "terms.html",
-                          "tf": 0.03333333333333333
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "e": {
-            "docs": {},
-            "a": {
-              "docs": {},
-              "d": {
-                "docs": {
-                  "terms.html": {
-                    "ref": "terms.html",
-                    "tf": 0.03333333333333333
-                  }
-                }
-              }
-            }
-          }
-        },
-        "i": {
-          "docs": {},
-          "n": {
-            "docs": {},
-            "t": {
-              "docs": {},
-              "r": {
-                "docs": {},
-                "o": {
-                  "docs": {},
-                  "d": {
-                    "docs": {},
-                    "u": {
-                      "docs": {},
-                      "c": {
-                        "docs": {},
-                        "t": {
-                          "docs": {
-                            "./": {
-                              "ref": "./",
-                              "tf": 10.166666666666666
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "l": {
-              "docs": {},
-              "i": {
-                "docs": {},
-                "n": {
-                  "docs": {
-                    "terms.html": {
-                      "ref": "terms.html",
-                      "tf": 0.03333333333333333
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "m": {
-          "docs": {},
-          "a": {
-            "docs": {},
-            "r": {
-              "docs": {},
-              "k": {
-                "docs": {},
-                "d": {
-                  "docs": {},
-                  "o": {
-                    "docs": {},
-                    "w": {
-                      "docs": {},
-                      "n": {
-                        "docs": {
-                          "./": {
-                            "ref": "./",
-                            "tf": 0.16666666666666666
-                          },
-                          "GLOSSARY.html": {
-                            "ref": "GLOSSARY.html",
-                            "tf": 0.07692307692307693
-                          }
-                        },
-                        ".": {
-                          "docs": {
-                            "terms.html": {
-                              "ref": "terms.html",
-                              "tf": 0.03333333333333333
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                "u": {
-                  "docs": {},
-                  "p": {
-                    "docs": {
-                      "GLOSSARY.html": {
-                        "ref": "GLOSSARY.html",
-                        "tf": 0.038461538461538464
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "d": {
-              "docs": {},
-              "e": {
-                "docs": {
-                  "GLOSSARY.html": {
-                    "ref": "GLOSSARY.html",
-                    "tf": 0.038461538461538464
-                  }
-                }
-              }
-            }
-          },
-          "e": {
-            "docs": {},
-            "a": {
-              "docs": {},
-              "n": {
-                "docs": {
-                  "GLOSSARY.html": {
-                    "ref": "GLOSSARY.html",
-                    "tf": 0.038461538461538464
-                  }
-                }
-              }
-            }
-          }
-        },
-        "a": {
-          "docs": {},
-          "g": {
-            "docs": {},
-            "a": {
-              "docs": {},
-              "i": {
-                "docs": {},
-                "n": {
-                  "docs": {},
-                  ":": {
-                    "docs": {
-                      "terms.html": {
-                        "ref": "terms.html",
-                        "tf": 0.03333333333333333
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "r": {
-            "docs": {},
-            "e": {
-              "docs": {},
-              ".": {
-                "docs": {
-                  "GLOSSARY.html": {
-                    "ref": "GLOSSARY.html",
-                    "tf": 0.038461538461538464
-                  }
-                }
-              }
-            }
-          },
-          "s": {
-            "docs": {},
-            "c": {
-              "docs": {},
-              "i": {
-                "docs": {},
-                "i": {
-                  "docs": {},
-                  "d": {
-                    "docs": {},
-                    "o": {
-                      "docs": {},
-                      "c": {
-                        "docs": {
-                          "GLOSSARY.html": {
-                            "ref": "GLOSSARY.html",
-                            "tf": 0.038461538461538464
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "c": {
-          "docs": {},
-          "+": {
-            "docs": {},
-            "+": {
-              "docs": {
-                "GLOSSARY.html": {
-                  "ref": "GLOSSARY.html",
-                  "tf": 0.038461538461538464
-                }
-              },
-              ".": {
-                "docs": {
-                  "terms.html": {
-                    "ref": "terms.html",
-                    "tf": 0.03333333333333333
-                  }
-                }
-              }
-            }
-          },
-          "o": {
-            "docs": {},
-            "d": {
-              "docs": {},
-              "e": {
-                "docs": {
-                  "terms.html": {
-                    "ref": "terms.html",
-                    "tf": 0.06666666666666667
-                  }
-                }
-              }
-            }
-          },
-          "h": {
-            "docs": {},
-            "a": {
-              "docs": {},
-              "r": {
-                "docs": {},
-                "a": {
-                  "docs": {},
-                  "c": {
-                    "docs": {},
-                    "t": {
-                      "docs": {
-                        "GLOSSARY.html": {
-                          "ref": "GLOSSARY.html",
-                          "tf": 0.038461538461538464
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "g": {
-          "docs": {},
-          "i": {
-            "docs": {},
-            "t": {
-              "docs": {},
-              "h": {
-                "docs": {},
-                "u": {
-                  "docs": {},
-                  "b": {
-                    "docs": {},
-                    ".": {
-                      "docs": {
-                        "terms.html": {
-                          "ref": "terms.html",
-                          "tf": 0.03333333333333333
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "l": {
-            "docs": {},
-            "o": {
-              "docs": {},
-              "s": {
-                "docs": {},
-                "s": {
-                  "docs": {},
-                  "a": {
-                    "docs": {},
-                    "r": {
-                      "docs": {},
-                      "i": {
-                        "docs": {
-                          "chapter/nested.html": {
-                            "ref": "chapter/nested.html",
-                            "tf": 0.14285714285714285
-                          },
-                          "GLOSSARY.html": {
-                            "ref": "GLOSSARY.html",
-                            "tf": 0.038461538461538464
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "l": {
-          "docs": {},
-          "i": {
-            "docs": {},
-            "n": {
-              "docs": {},
-              "k": {
-                "docs": {
-                  "terms.html": {
-                    "ref": "terms.html",
-                    "tf": 0.06666666666666667
-                  },
-                  "chapter/nested.html": {
-                    "ref": "chapter/nested.html",
-                    "tf": 0.14285714285714285
-                  }
-                },
-                "e": {
-                  "docs": {},
-                  "d": {
-                    "docs": {},
-                    ".": {
-                      "docs": {
-                        "terms.html": {
-                          "ref": "terms.html",
-                          "tf": 0.03333333333333333
-                        }
-                      }
-                    },
-                    ":": {
-                      "docs": {
-                        "terms.html": {
-                          "ref": "terms.html",
-                          "tf": 0.03333333333333333
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "g": {
-              "docs": {},
-              "h": {
-                "docs": {},
-                "t": {
-                  "docs": {},
-                  "w": {
-                    "docs": {},
-                    "e": {
-                      "docs": {},
-                      "i": {
-                        "docs": {},
-                        "g": {
-                          "docs": {},
-                          "h": {
-                            "docs": {},
-                            "t": {
-                              "docs": {
-                                "GLOSSARY.html": {
-                                  "ref": "GLOSSARY.html",
-                                  "tf": 0.038461538461538464
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "o": {
-            "docs": {},
-            "w": {
-              "docs": {},
-              "e": {
-                "docs": {},
-                "r": {
-                  "docs": {},
-                  "c": {
-                    "docs": {},
-                    "a": {
-                      "docs": {},
-                      "s": {
-                        "docs": {},
-                        "e": {
-                          "docs": {},
-                          ":": {
-                            "docs": {
-                              "terms.html": {
-                                "ref": "terms.html",
-                                "tf": 0.03333333333333333
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "a": {
-            "docs": {},
-            "n": {
-              "docs": {},
-              "g": {
-                "docs": {},
-                "u": {
-                  "docs": {},
-                  "a": {
-                    "docs": {},
-                    "g": {
-                      "docs": {},
-                      "e": {
-                        "docs": {},
-                        ".": {
-                          "docs": {
-                            "GLOSSARY.html": {
-                              "ref": "GLOSSARY.html",
-                              "tf": 0.038461538461538464
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "p": {
-          "docs": {},
-          "a": {
-            "docs": {},
-            "g": {
-              "docs": {},
-              "e": {
-                "docs": {
-                  "terms.html": {
-                    "ref": "terms.html",
-                    "tf": 5.033333333333333
-                  },
-                  "chapter/nested.html": {
-                    "ref": "chapter/nested.html",
-                    "tf": 5.142857142857143
-                  }
-                },
-                ".": {
-                  "docs": {
-                    "chapter/nested.html": {
-                      "ref": "chapter/nested.html",
-                      "tf": 0.14285714285714285
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "s": {
-          "docs": {},
-          "i": {
-            "docs": {},
-            "t": {
-              "docs": {},
-              "e": {
-                "docs": {
-                  "GLOSSARY.html": {
-                    "ref": "GLOSSARY.html",
-                    "tf": 0.038461538461538464
-                  }
-                },
-                ".": {
-                  "docs": {
-                    "terms.html": {
-                      "ref": "terms.html",
-                      "tf": 0.03333333333333333
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "t": {
-            "docs": {},
-            "a": {
-              "docs": {},
-              "t": {
-                "docs": {},
-                "i": {
-                  "docs": {},
-                  "c": {
-                    "docs": {
-                      "terms.html": {
-                        "ref": "terms.html",
-                        "tf": 0.03333333333333333
-                      },
-                      "GLOSSARY.html": {
-                        "ref": "GLOSSARY.html",
-                        "tf": 0.038461538461538464
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "y": {
-            "docs": {},
-            "m": {
-              "docs": {},
-              "b": {
-                "docs": {},
-                "o": {
-                  "docs": {},
-                  "l": {
-                    "docs": {},
-                    "s": {
-                      "docs": {},
-                      ":": {
-                        "docs": {
-                          "terms.html": {
-                            "ref": "terms.html",
-                            "tf": 0.03333333333333333
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "e": {
-            "docs": {},
-            "r": {
-              "docs": {},
-              "v": {
-                "docs": {},
-                "e": {
-                  "docs": {},
-                  "r": {
-                    "docs": {
-                      "GLOSSARY.html": {
-                        "ref": "GLOSSARY.html",
-                        "tf": 0.038461538461538464
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "t": {
-          "docs": {},
-          "e": {
-            "docs": {},
-            "r": {
-              "docs": {},
-              "m": {
-                "docs": {
-                  "terms.html": {
-                    "ref": "terms.html",
-                    "tf": 5.2
-                  },
-                  "GLOSSARY.html": {
-                    "ref": "GLOSSARY.html",
-                    "tf": 0.038461538461538464
-                  }
-                }
-              }
-            }
-          },
-          "w": {
-            "docs": {},
-            "o": {
-              "docs": {
-                "terms.html": {
-                  "ref": "terms.html",
-                  "tf": 0.03333333333333333
-                }
-              }
-            }
-          },
-          "o": {
-            "docs": {},
-            "o": {
-              "docs": {},
-              "l": {
-                "docs": {
-                  "GLOSSARY.html": {
-                    "ref": "GLOSSARY.html",
-                    "tf": 0.038461538461538464
-                  }
-                }
-              }
-            }
-          }
-        },
-        "w": {
-          "docs": {},
-          "o": {
-            "docs": {},
-            "r": {
-              "docs": {},
-              "d": {
-                "docs": {},
-                "s": {
-                  "docs": {},
-                  ":": {
-                    "docs": {
-                      "terms.html": {
-                        "ref": "terms.html",
-                        "tf": 0.03333333333333333
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "e": {
-            "docs": {},
-            "b": {
-              "docs": {},
-              "s": {
-                "docs": {},
-                "i": {
-                  "docs": {},
-                  "t": {
-                    "docs": {
-                      "GLOSSARY.html": {
-                        "ref": "GLOSSARY.html",
-                        "tf": 0.038461538461538464
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "d": {
-          "docs": {},
-          "i": {
-            "docs": {},
-            "r": {
-              "docs": {},
-              "e": {
-                "docs": {},
-                "c": {
-                  "docs": {},
-                  "t": {
-                    "docs": {},
-                    "o": {
-                      "docs": {},
-                      "r": {
-                        "docs": {},
-                        "i": {
-                          "docs": {
-                            "chapter/nested.html": {
-                              "ref": "chapter/nested.html",
-                              "tf": 5.142857142857143
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "r": {
-          "docs": {},
-          "e": {
-            "docs": {},
-            "l": {
-              "docs": {
-                "chapter/nested.html": {
-                  "ref": "chapter/nested.html",
-                  "tf": 0.14285714285714285
-                }
-              }
-            },
-            "g": {
-              "docs": {},
-              "u": {
-                "docs": {},
-                "l": {
-                  "docs": {},
-                  "a": {
-                    "docs": {},
-                    "r": {
-                      "docs": {
-                        "GLOSSARY.html": {
-                          "ref": "GLOSSARY.html",
-                          "tf": 0.038461538461538464
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "t": {
-              "docs": {},
-              "u": {
-                "docs": {},
-                "r": {
-                  "docs": {},
-                  "n": {
-                    "docs": {
-                      "GLOSSARY.html": {
-                        "ref": "GLOSSARY.html",
-                        "tf": 0.038461538461538464
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "e": {
-          "docs": {},
-          "x": {
-            "docs": {},
-            "p": {
-              "docs": {},
-              "r": {
-                "docs": {},
-                "e": {
-                  "docs": {},
-                  "s": {
-                    "docs": {},
-                    "s": {
-                      "docs": {},
-                      "i": {
-                        "docs": {},
-                        "o": {
-                          "docs": {},
-                          "n": {
-                            "docs": {},
-                            ".": {
-                              "docs": {
-                                "GLOSSARY.html": {
-                                  "ref": "GLOSSARY.html",
-                                  "tf": 0.038461538461538464
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "length": 59
-    },
     "corpusTokens": [
       "again:",
       "are.",
@@ -1062,34 +49,1047 @@
       "websit",
       "words:"
     ],
+    "documentStore": {
+      "length": 4,
+      "store": {
+        "./": [
+          "book",
+          "build",
+          "files.",
+          "honkit",
+          "introduct",
+          "markdown"
+        ],
+        "GLOSSARY.html": [
+          "are.",
+          "asciidoc",
+          "book",
+          "build",
+          "c++",
+          "charact",
+          "expression.",
+          "file",
+          "files.",
+          "glossari",
+          "honkit",
+          "language.",
+          "lightweight",
+          "made",
+          "markdown",
+          "markup",
+          "mean",
+          "regular",
+          "return",
+          "server",
+          "site",
+          "static",
+          "term",
+          "tool",
+          "websit"
+        ],
+        "chapter/nested.html": [
+          "directori",
+          "glossari",
+          "honkit",
+          "link",
+          "page",
+          "page.",
+          "rel"
+        ],
+        "terms.html": [
+          "again:",
+          "block",
+          "c++.",
+          "code",
+          "github.",
+          "head",
+          "honkit",
+          "honkit.",
+          "inlin",
+          "link",
+          "linked.",
+          "linked:",
+          "lowercase:",
+          "markdown.",
+          "page",
+          "site.",
+          "static",
+          "symbols:",
+          "term",
+          "two",
+          "words:"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "boost": 10,
+        "name": "title"
+      },
+      {
+        "boost": 15,
+        "name": "keywords"
+      },
+      {
+        "boost": 1,
+        "name": "body"
+      }
+    ],
     "pipeline": [
       "stopWordFilter",
       "stemmer"
-    ]
+    ],
+    "ref": "url",
+    "tokenStore": {
+      "length": 59,
+      "root": {
+        "a": {
+          "docs": {},
+          "g": {
+            "a": {
+              "docs": {},
+              "i": {
+                "docs": {},
+                "n": {
+                  ":": {
+                    "docs": {
+                      "terms.html": {
+                        "ref": "terms.html",
+                        "tf": 0.03333333333333333
+                      }
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            },
+            "docs": {}
+          },
+          "r": {
+            "docs": {},
+            "e": {
+              ".": {
+                "docs": {
+                  "GLOSSARY.html": {
+                    "ref": "GLOSSARY.html",
+                    "tf": 0.038461538461538464
+                  }
+                }
+              },
+              "docs": {}
+            }
+          },
+          "s": {
+            "c": {
+              "docs": {},
+              "i": {
+                "docs": {},
+                "i": {
+                  "d": {
+                    "docs": {},
+                    "o": {
+                      "c": {
+                        "docs": {
+                          "GLOSSARY.html": {
+                            "ref": "GLOSSARY.html",
+                            "tf": 0.038461538461538464
+                          }
+                        }
+                      },
+                      "docs": {}
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            },
+            "docs": {}
+          }
+        },
+        "b": {
+          "docs": {},
+          "l": {
+            "docs": {},
+            "o": {
+              "c": {
+                "docs": {},
+                "k": {
+                  "docs": {
+                    "terms.html": {
+                      "ref": "terms.html",
+                      "tf": 0.03333333333333333
+                    }
+                  }
+                }
+              },
+              "docs": {}
+            }
+          },
+          "o": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "./": {
+                    "ref": "./",
+                    "tf": 0.16666666666666666
+                  },
+                  "GLOSSARY.html": {
+                    "ref": "GLOSSARY.html",
+                    "tf": 0.038461538461538464
+                  }
+                }
+              }
+            }
+          },
+          "u": {
+            "docs": {},
+            "i": {
+              "docs": {},
+              "l": {
+                "d": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.16666666666666666
+                    },
+                    "GLOSSARY.html": {
+                      "ref": "GLOSSARY.html",
+                      "tf": 0.038461538461538464
+                    }
+                  }
+                },
+                "docs": {}
+              }
+            }
+          }
+        },
+        "c": {
+          "+": {
+            "+": {
+              ".": {
+                "docs": {
+                  "terms.html": {
+                    "ref": "terms.html",
+                    "tf": 0.03333333333333333
+                  }
+                }
+              },
+              "docs": {
+                "GLOSSARY.html": {
+                  "ref": "GLOSSARY.html",
+                  "tf": 0.038461538461538464
+                }
+              }
+            },
+            "docs": {}
+          },
+          "docs": {},
+          "h": {
+            "a": {
+              "docs": {},
+              "r": {
+                "a": {
+                  "c": {
+                    "docs": {},
+                    "t": {
+                      "docs": {
+                        "GLOSSARY.html": {
+                          "ref": "GLOSSARY.html",
+                          "tf": 0.038461538461538464
+                        }
+                      }
+                    }
+                  },
+                  "docs": {}
+                },
+                "docs": {}
+              }
+            },
+            "docs": {}
+          },
+          "o": {
+            "d": {
+              "docs": {},
+              "e": {
+                "docs": {
+                  "terms.html": {
+                    "ref": "terms.html",
+                    "tf": 0.06666666666666667
+                  }
+                }
+              }
+            },
+            "docs": {}
+          }
+        },
+        "d": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "e": {
+                "c": {
+                  "docs": {},
+                  "t": {
+                    "docs": {},
+                    "o": {
+                      "docs": {},
+                      "r": {
+                        "docs": {},
+                        "i": {
+                          "docs": {
+                            "chapter/nested.html": {
+                              "ref": "chapter/nested.html",
+                              "tf": 5.142857142857143
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "docs": {}
+              }
+            }
+          }
+        },
+        "docs": {},
+        "e": {
+          "docs": {},
+          "x": {
+            "docs": {},
+            "p": {
+              "docs": {},
+              "r": {
+                "docs": {},
+                "e": {
+                  "docs": {},
+                  "s": {
+                    "docs": {},
+                    "s": {
+                      "docs": {},
+                      "i": {
+                        "docs": {},
+                        "o": {
+                          "docs": {},
+                          "n": {
+                            ".": {
+                              "docs": {
+                                "GLOSSARY.html": {
+                                  "ref": "GLOSSARY.html",
+                                  "tf": 0.038461538461538464
+                                }
+                              }
+                            },
+                            "docs": {}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "f": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "l": {
+              "docs": {},
+              "e": {
+                "docs": {
+                  "GLOSSARY.html": {
+                    "ref": "GLOSSARY.html",
+                    "tf": 0.038461538461538464
+                  }
+                },
+                "s": {
+                  ".": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.16666666666666666
+                      },
+                      "GLOSSARY.html": {
+                        "ref": "GLOSSARY.html",
+                        "tf": 0.038461538461538464
+                      }
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "g": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "h": {
+                "docs": {},
+                "u": {
+                  "b": {
+                    ".": {
+                      "docs": {
+                        "terms.html": {
+                          "ref": "terms.html",
+                          "tf": 0.03333333333333333
+                        }
+                      }
+                    },
+                    "docs": {}
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          },
+          "l": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "s": {
+                "docs": {},
+                "s": {
+                  "a": {
+                    "docs": {},
+                    "r": {
+                      "docs": {},
+                      "i": {
+                        "docs": {
+                          "GLOSSARY.html": {
+                            "ref": "GLOSSARY.html",
+                            "tf": 0.038461538461538464
+                          },
+                          "chapter/nested.html": {
+                            "ref": "chapter/nested.html",
+                            "tf": 0.14285714285714285
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "h": {
+          "docs": {},
+          "e": {
+            "a": {
+              "d": {
+                "docs": {
+                  "terms.html": {
+                    "ref": "terms.html",
+                    "tf": 0.03333333333333333
+                  }
+                }
+              },
+              "docs": {}
+            },
+            "docs": {}
+          },
+          "o": {
+            "docs": {},
+            "n": {
+              "docs": {},
+              "k": {
+                "docs": {},
+                "i": {
+                  "docs": {},
+                  "t": {
+                    ".": {
+                      "docs": {
+                        "terms.html": {
+                          "ref": "terms.html",
+                          "tf": 0.03333333333333333
+                        }
+                      }
+                    },
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.16666666666666666
+                      },
+                      "GLOSSARY.html": {
+                        "ref": "GLOSSARY.html",
+                        "tf": 0.038461538461538464
+                      },
+                      "chapter/nested.html": {
+                        "ref": "chapter/nested.html",
+                        "tf": 0.14285714285714285
+                      },
+                      "terms.html": {
+                        "ref": "terms.html",
+                        "tf": 0.1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "i": {
+          "docs": {},
+          "n": {
+            "docs": {},
+            "l": {
+              "docs": {},
+              "i": {
+                "docs": {},
+                "n": {
+                  "docs": {
+                    "terms.html": {
+                      "ref": "terms.html",
+                      "tf": 0.03333333333333333
+                    }
+                  }
+                }
+              }
+            },
+            "t": {
+              "docs": {},
+              "r": {
+                "docs": {},
+                "o": {
+                  "d": {
+                    "docs": {},
+                    "u": {
+                      "c": {
+                        "docs": {},
+                        "t": {
+                          "docs": {
+                            "./": {
+                              "ref": "./",
+                              "tf": 10.166666666666666
+                            }
+                          }
+                        }
+                      },
+                      "docs": {}
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "l": {
+          "a": {
+            "docs": {},
+            "n": {
+              "docs": {},
+              "g": {
+                "docs": {},
+                "u": {
+                  "a": {
+                    "docs": {},
+                    "g": {
+                      "docs": {},
+                      "e": {
+                        ".": {
+                          "docs": {
+                            "GLOSSARY.html": {
+                              "ref": "GLOSSARY.html",
+                              "tf": 0.038461538461538464
+                            }
+                          }
+                        },
+                        "docs": {}
+                      }
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          },
+          "docs": {},
+          "i": {
+            "docs": {},
+            "g": {
+              "docs": {},
+              "h": {
+                "docs": {},
+                "t": {
+                  "docs": {},
+                  "w": {
+                    "docs": {},
+                    "e": {
+                      "docs": {},
+                      "i": {
+                        "docs": {},
+                        "g": {
+                          "docs": {},
+                          "h": {
+                            "docs": {},
+                            "t": {
+                              "docs": {
+                                "GLOSSARY.html": {
+                                  "ref": "GLOSSARY.html",
+                                  "tf": 0.038461538461538464
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "n": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "chapter/nested.html": {
+                    "ref": "chapter/nested.html",
+                    "tf": 0.14285714285714285
+                  },
+                  "terms.html": {
+                    "ref": "terms.html",
+                    "tf": 0.06666666666666667
+                  }
+                },
+                "e": {
+                  "d": {
+                    ".": {
+                      "docs": {
+                        "terms.html": {
+                          "ref": "terms.html",
+                          "tf": 0.03333333333333333
+                        }
+                      }
+                    },
+                    ":": {
+                      "docs": {
+                        "terms.html": {
+                          "ref": "terms.html",
+                          "tf": 0.03333333333333333
+                        }
+                      }
+                    },
+                    "docs": {}
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          },
+          "o": {
+            "docs": {},
+            "w": {
+              "docs": {},
+              "e": {
+                "docs": {},
+                "r": {
+                  "c": {
+                    "a": {
+                      "docs": {},
+                      "s": {
+                        "docs": {},
+                        "e": {
+                          ":": {
+                            "docs": {
+                              "terms.html": {
+                                "ref": "terms.html",
+                                "tf": 0.03333333333333333
+                              }
+                            }
+                          },
+                          "docs": {}
+                        }
+                      }
+                    },
+                    "docs": {}
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "m": {
+          "a": {
+            "d": {
+              "docs": {},
+              "e": {
+                "docs": {
+                  "GLOSSARY.html": {
+                    "ref": "GLOSSARY.html",
+                    "tf": 0.038461538461538464
+                  }
+                }
+              }
+            },
+            "docs": {},
+            "r": {
+              "docs": {},
+              "k": {
+                "d": {
+                  "docs": {},
+                  "o": {
+                    "docs": {},
+                    "w": {
+                      "docs": {},
+                      "n": {
+                        ".": {
+                          "docs": {
+                            "terms.html": {
+                              "ref": "terms.html",
+                              "tf": 0.03333333333333333
+                            }
+                          }
+                        },
+                        "docs": {
+                          "./": {
+                            "ref": "./",
+                            "tf": 0.16666666666666666
+                          },
+                          "GLOSSARY.html": {
+                            "ref": "GLOSSARY.html",
+                            "tf": 0.07692307692307693
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "docs": {},
+                "u": {
+                  "docs": {},
+                  "p": {
+                    "docs": {
+                      "GLOSSARY.html": {
+                        "ref": "GLOSSARY.html",
+                        "tf": 0.038461538461538464
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "docs": {},
+          "e": {
+            "a": {
+              "docs": {},
+              "n": {
+                "docs": {
+                  "GLOSSARY.html": {
+                    "ref": "GLOSSARY.html",
+                    "tf": 0.038461538461538464
+                  }
+                }
+              }
+            },
+            "docs": {}
+          }
+        },
+        "p": {
+          "a": {
+            "docs": {},
+            "g": {
+              "docs": {},
+              "e": {
+                ".": {
+                  "docs": {
+                    "chapter/nested.html": {
+                      "ref": "chapter/nested.html",
+                      "tf": 0.14285714285714285
+                    }
+                  }
+                },
+                "docs": {
+                  "chapter/nested.html": {
+                    "ref": "chapter/nested.html",
+                    "tf": 5.142857142857143
+                  },
+                  "terms.html": {
+                    "ref": "terms.html",
+                    "tf": 5.033333333333333
+                  }
+                }
+              }
+            }
+          },
+          "docs": {}
+        },
+        "r": {
+          "docs": {},
+          "e": {
+            "docs": {},
+            "g": {
+              "docs": {},
+              "u": {
+                "docs": {},
+                "l": {
+                  "a": {
+                    "docs": {},
+                    "r": {
+                      "docs": {
+                        "GLOSSARY.html": {
+                          "ref": "GLOSSARY.html",
+                          "tf": 0.038461538461538464
+                        }
+                      }
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            },
+            "l": {
+              "docs": {
+                "chapter/nested.html": {
+                  "ref": "chapter/nested.html",
+                  "tf": 0.14285714285714285
+                }
+              }
+            },
+            "t": {
+              "docs": {},
+              "u": {
+                "docs": {},
+                "r": {
+                  "docs": {},
+                  "n": {
+                    "docs": {
+                      "GLOSSARY.html": {
+                        "ref": "GLOSSARY.html",
+                        "tf": 0.038461538461538464
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "s": {
+          "docs": {},
+          "e": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "v": {
+                "docs": {},
+                "e": {
+                  "docs": {},
+                  "r": {
+                    "docs": {
+                      "GLOSSARY.html": {
+                        "ref": "GLOSSARY.html",
+                        "tf": 0.038461538461538464
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "i": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "e": {
+                ".": {
+                  "docs": {
+                    "terms.html": {
+                      "ref": "terms.html",
+                      "tf": 0.03333333333333333
+                    }
+                  }
+                },
+                "docs": {
+                  "GLOSSARY.html": {
+                    "ref": "GLOSSARY.html",
+                    "tf": 0.038461538461538464
+                  }
+                }
+              }
+            }
+          },
+          "t": {
+            "a": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "i": {
+                  "c": {
+                    "docs": {
+                      "GLOSSARY.html": {
+                        "ref": "GLOSSARY.html",
+                        "tf": 0.038461538461538464
+                      },
+                      "terms.html": {
+                        "ref": "terms.html",
+                        "tf": 0.03333333333333333
+                      }
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            },
+            "docs": {}
+          },
+          "y": {
+            "docs": {},
+            "m": {
+              "b": {
+                "docs": {},
+                "o": {
+                  "docs": {},
+                  "l": {
+                    "docs": {},
+                    "s": {
+                      ":": {
+                        "docs": {
+                          "terms.html": {
+                            "ref": "terms.html",
+                            "tf": 0.03333333333333333
+                          }
+                        }
+                      },
+                      "docs": {}
+                    }
+                  }
+                }
+              },
+              "docs": {}
+            }
+          }
+        },
+        "t": {
+          "docs": {},
+          "e": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "m": {
+                "docs": {
+                  "GLOSSARY.html": {
+                    "ref": "GLOSSARY.html",
+                    "tf": 0.038461538461538464
+                  },
+                  "terms.html": {
+                    "ref": "terms.html",
+                    "tf": 5.2
+                  }
+                }
+              }
+            }
+          },
+          "o": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "l": {
+                "docs": {
+                  "GLOSSARY.html": {
+                    "ref": "GLOSSARY.html",
+                    "tf": 0.038461538461538464
+                  }
+                }
+              }
+            }
+          },
+          "w": {
+            "docs": {},
+            "o": {
+              "docs": {
+                "terms.html": {
+                  "ref": "terms.html",
+                  "tf": 0.03333333333333333
+                }
+              }
+            }
+          }
+        },
+        "w": {
+          "docs": {},
+          "e": {
+            "b": {
+              "docs": {},
+              "s": {
+                "docs": {},
+                "i": {
+                  "docs": {},
+                  "t": {
+                    "docs": {
+                      "GLOSSARY.html": {
+                        "ref": "GLOSSARY.html",
+                        "tf": 0.038461538461538464
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "docs": {}
+          },
+          "o": {
+            "docs": {},
+            "r": {
+              "d": {
+                "docs": {},
+                "s": {
+                  ":": {
+                    "docs": {
+                      "terms.html": {
+                        "ref": "terms.html",
+                        "tf": 0.03333333333333333
+                      }
+                    }
+                  },
+                  "docs": {}
+                }
+              },
+              "docs": {}
+            }
+          }
+        }
+      }
+    },
+    "version": "0.5.12"
   },
   "store": {
     "./": {
-      "url": "./",
+      "body": "Introduction\nHonKit builds a book from Markdown files.\n",
+      "keywords": "",
       "title": "Introduction",
-      "keywords": "",
-      "body": "Introduction\nHonKit builds a book from Markdown files.\n"
-    },
-    "terms.html": {
-      "url": "terms.html",
-      "title": "Terms in a page",
-      "keywords": "",
-      "body": "Terms in a page\nA term in lowercase: markdown.\nA term with two words: static site.\nA term with symbols: C++.\nA term in a link is not linked again: HonKit on GitHub.\nA term in inline code is not linked: HonKit.\nHonKit in a code block is not linked.\nHonKit in a heading\n"
-    },
-    "chapter/nested.html": {
-      "url": "chapter/nested.html",
-      "title": "A page in a directory",
-      "keywords": "",
-      "body": "A page in a directory\nThe link to the glossary of HonKit is relative to this page.\n"
+      "url": "./"
     },
     "GLOSSARY.html": {
-      "url": "GLOSSARY.html",
+      "body": "Glossary\nHonKit\nA tool to build books from Markdown or AsciiDoc files.\nMarkdown\nA lightweight markup language.\nStatic site\nA website made of files that the server returns as they are.\nC++\nA term with characters that have a meaning in a regular expression.\n",
       "keywords": "",
-      "body": "Glossary\nHonKit\nA tool to build books from Markdown or AsciiDoc files.\nMarkdown\nA lightweight markup language.\nStatic site\nA website made of files that the server returns as they are.\nC++\nA term with characters that have a meaning in a regular expression.\n"
+      "url": "GLOSSARY.html"
+    },
+    "chapter/nested.html": {
+      "body": "A page in a directory\nThe link to the glossary of HonKit is relative to this page.\n",
+      "keywords": "",
+      "title": "A page in a directory",
+      "url": "chapter/nested.html"
+    },
+    "terms.html": {
+      "body": "Terms in a page\nA term in lowercase: markdown.\nA term with two words: static site.\nA term with symbols: C++.\nA term in a link is not linked again: HonKit on GitHub.\nA term in inline code is not linked: HonKit.\nHonKit in a code block is not linked.\nHonKit in a heading\n",
+      "keywords": "",
+      "title": "Terms in a page",
+      "url": "terms.html"
     }
   }
 }
