@@ -33,6 +33,8 @@
     "build": "tsc -p .",
     "clean": "rimraf lib/",
     "test": "jest src",
+    "test:unit": "jest --selectProjects unit src",
+    "test:integration": "jest --selectProjects integration src",
     "test:contract": "jest --config jest.contract.config.js --coverage src/utils/__tests__/promise.contract.test.ts src/utils/__tests__/objectPath.contract.test.ts",
     "updateSnapshot": "jest src -u"
   },
