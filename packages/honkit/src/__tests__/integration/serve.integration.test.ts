@@ -15,7 +15,8 @@ import {
  * Tests of `honkit serve`: the first build, the HTTP server, the file watcher and the livereload server.
  *
  * A test starts `honkit serve` as a child process on a copy of the fixture book, changes a file,
- * and waits for the log of the rebuild. It does not sleep for a fixed time, except to check that nothing happens.
+ * and waits for the log of the rebuild. It does not sleep for a fixed time, except to check that nothing happens
+ * and to save one file twice.
  */
 jest.setTimeout(120 * 1000);
 
@@ -188,6 +189,28 @@ describe("honkit serve: rebuild on changes", () => {
         });
     });
 
+    it("when book.json is saved with a syntax error, the error is reported and the next change is built", async () => {
+        serve = await startServe(FIXTURE);
+
+        const from = serve.logs().length;
+        writeBookFile("book.json", '{ "title": ');
+        await serve.waitForLog("Rebuild failed", from);
+        // The last output is still served
+        const response = await fetch(serve.url("/chapter.html"));
+        expect(response.status).toBe(200);
+        expect(await response.text()).toContain("<title>Chapter · Serve fixture</title>");
+
+        // A file watcher reports two changes of one file as one change when they are made within a short time
+        // (50ms with chokidar), and the test writes faster than a person saves. Leave a gap before the second save.
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await serve.rebuildAfter(() => {
+            writeBookFile("book.json", JSON.stringify({ title: "Repaired title" }));
+        }, bookFile("book.json"));
+        await eventually(() => {
+            expect(readOutputFile("chapter.html")).toContain("<title>Chapter · Repaired title</title>");
+        });
+    });
+
     it("when a Markdown file is added, it is copied to the output", async () => {
         serve = await startServe(FIXTURE);
 
@@ -341,7 +364,7 @@ describe("honkit serve: options", () => {
             const from = serve.logs().length;
             writeBookFile("chapter.md", "# Chapter\n\nThe changed text of the chapter.\n");
             writeBookFile("added.md", "# Added\n");
-            // There is no event to wait for when nothing should happen, so this is the only fixed wait.
+            // There is no event to wait for when nothing should happen, so this is a fixed wait.
             // It can not make the test fail by being too short.
             await new Promise((resolve) => setTimeout(resolve, 1000));
 
@@ -350,6 +373,25 @@ describe("honkit serve: options", () => {
             expect(fs.existsSync(outputFile("added.md"))).toBe(false);
         }
     );
+
+    it("when an option that is on by default is before the path of the book, the book of the path is served", async () => {
+        // "--watch <book>" must not read the path as the value of --watch
+        serve = await startServe(FIXTURE, { argsBeforeBook: ["--watch", "--live"] });
+
+        expect(readOutputFile("chapter.html")).toContain("The original text of the chapter.");
+        const response = await fetch(serve.url("/chapter.html"));
+        expect(response.status).toBe(200);
+    });
+
+    // A signal ends a process on Windows without running the handler of SIGINT
+    const itOnPosix = process.platform === "win32" ? it.skip : it;
+    itOnPosix("when CTRL+C is pressed with --no-watch, the server is closed and the process exits", async () => {
+        serve = await startServe(FIXTURE, { args: ["--no-watch"], watch: false });
+
+        await serve.interrupt();
+
+        expect(await isPortClosed(serve.port)).toBe(true);
+    });
 
     it("when --watch=true and --live=true are given, a change is rebuilt with livereload", async () => {
         serve = await startServe(FIXTURE, { args: ["--watch=true", "--live=true"] });

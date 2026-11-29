@@ -30,7 +30,7 @@ function triggerLiveReload() {
 function waitForCtrlC() {
     const d = Promise.defer();
 
-    process.on("SIGINT", () => {
+    process.once("SIGINT", () => {
         d.resolve();
     });
 
@@ -72,8 +72,15 @@ function startServer(args, kwargs) {
         })
         .then(() => {
             if (!hasWatch) {
-                return waitForCtrlC();
+                // Close the server, otherwise it keeps the process running after CTRL+C
+                return waitForCtrlC().then(() => server.stop());
             }
+            // A file can be saved while it is being edited, for example book.json with a syntax error.
+            // Report the error and keep serving the last output, so that the next change is built again.
+            const onRebuildError = (error) => {
+                logger.error.ln("Rebuild failed");
+                logger.error.ln((error && (error.stack || error.message)) || error);
+            };
             // update book immutably. does not use book again
             // Pass outputFolder to watch to prevent infinite rebuild loops
             // https://github.com/honkit/honkit/issues/491
@@ -108,9 +115,11 @@ function startServer(args, kwargs) {
                         return incrementalBuild({
                             output: changedOutput,
                             Generator
-                        }).then(() => {
-                            if (hasLiveReloading) triggerLiveReload();
-                        });
+                        })
+                            .then(() => {
+                                if (hasLiveReloading) triggerLiveReload();
+                            })
+                            .then(undefined, onRebuildError);
                     }
 
                     // Full rebuild for structure changes, new files, or non-markdown files
@@ -122,10 +131,12 @@ function startServer(args, kwargs) {
                         hasLiveReloading,
                         Generator,
                         reload
-                    }).then((output) => {
-                        lastOutput = output;
-                        if (hasLiveReloading) triggerLiveReload();
-                    });
+                    })
+                        .then((output) => {
+                            lastOutput = output;
+                            if (hasLiveReloading) triggerLiveReload();
+                        })
+                        .then(undefined, onRebuildError);
                 }
             });
             // A change made before this point may be missed, because the watcher is still scanning the book.
