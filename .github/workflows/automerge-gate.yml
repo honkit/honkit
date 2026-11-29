@@ -20,7 +20,7 @@ jobs:
     name: automerge-gate/all-passed # must match the required check in the ruleset
     runs-on: ubuntu-latest
     # The action has no timeout input; this bounds the polling loop.
-    # The test matrix (macOS/Windows/Ubuntu x Node 20/22/24) usually takes 3-5 minutes.
+    # The test workflow (unit: macOS/Windows/Ubuntu x Node 20/22/24, integration: 4 jobs) usually takes 3-5 minutes.
     timeout-minutes: 20
     permissions:
       checks: read

@@ -33,8 +33,9 @@ jobs:
       - name: Format check
         run: pnpm run format:check
 
-  test:
-    name: "Test on Node:${{ matrix.node-version }} OS: ${{ matrix.os }}"
+  # Unit tests are fast, so they run on every supported OS and Node.js version.
+  unit:
+    name: "Unit test on Node:${{ matrix.node-version }} OS: ${{ matrix.os }}"
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -55,9 +56,42 @@ jobs:
         run: pnpm install
       - name: Build
         run: pnpm run build
-      - name: Test
-        run: pnpm test
-      - name: Run E2E
+      - name: Unit test
+        run: pnpm run test:unit
+
+  # Integration tests build books, so file path handling differs by OS.
+  # They run on 3 OSes, but only on the lowest (20) and the latest (24) Node.js on Ubuntu.
+  # The release check runs them on the full matrix.
+  # When a job takes more than 3 minutes, split it with `shard` (jest --shard=1/2).
+  integration:
+    name: "Integration test on Node:${{ matrix.node-version }} OS: ${{ matrix.os }}"
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, node-version: 20 }
+          - { os: ubuntu-latest, node-version: 24 }
+          - { os: windows-latest, node-version: 24 }
+          - { os: macos-latest, node-version: 24 }
+    steps:
+      - name: checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - name: setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          cache: 'pnpm'
+          node-version: ${{ matrix.node-version }}
+      - name: Install
+        run: pnpm install
+      - name: Build
+        run: pnpm run build
+      - name: Integration test
+        run: pnpm run test:integration
+      # Build a book with many plugins installed from npm
+      - name: Build examples/benchmark
         run: pnpm run build
         working-directory: examples/benchmark
 
