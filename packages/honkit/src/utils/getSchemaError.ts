@@ -62,29 +62,60 @@ const canResolveAgainst = (id: string): boolean => {
 };
 
 /**
- * A hierarchical URL that stands for an id that can not be resolved against.
+ * A hierarchical URL that stands for an id that jsonschema@1.5.0 can not use as a base.
  * The same id always gives the same URL, so `$ref` to the id still points to the same schema.
  */
-const OPAQUE_ID_BASE = "honkit-opaque-id://id/";
-const toResolvableId = (id: string): string =>
-    canResolveAgainst(id) ? id : `${OPAQUE_ID_BASE}${encodeURIComponent(id)}`;
+const OPAQUE_ID_BASE = "honkit-schema-id://id/";
+const toHierarchicalId = (id: string): string => `${OPAQUE_ID_BASE}${encodeURIComponent(id)}`;
+
+const hasScheme = (id: string): boolean => /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(id);
 
 /**
- * Rewrite a `$ref` that starts with an opaque id, such as `urn:example:options#/definitions/size`.
+ * The ids to replace, and their replacements.
+ *
+ * - The root id: HonKit gives a plugin schema a path-only id, such as `/pluginsConfig.foo`.
+ *   jsonschema@1.5.0 parses a `$ref` against it with the base `thismessage::/`,
+ *   and the URL parser of newer Node.js (such as Node.js 24) rejects it with `ERR_INVALID_URL`
+ * - A nested id that is not a hierarchical URL, such as `urn:example:options`.
+ *   jsonschema@1.5.0 throws `ERR_INVALID_URL` when it resolves the child schemas against it
+ *
+ * jsonschema@1.1.0 accepted both, so HonKit keeps accepting them.
+ */
+function collectIdReplacements(schema: unknown, isRoot: boolean, replacements: Map<string, string>): void {
+    walkSchema(
+        schema,
+        (node, nodeIsRoot) => {
+            for (const key of ["id", "$id"]) {
+                const id = node[key];
+                if (typeof id !== "string" || replacements.has(id)) {
+                    continue;
+                }
+                if ((nodeIsRoot && !hasScheme(id)) || !canResolveAgainst(id)) {
+                    replacements.set(id, toHierarchicalId(id));
+                }
+            }
+        },
+        isRoot
+    );
+}
+
+/**
+ * Rewrite a `$ref` whose base is a replaced id, such as `urn:example:options#/definitions/size`.
  * A fragment-only `$ref` such as `#/definitions/size` is kept, so it still resolves against its own schema.
  */
-const toResolvableRef = (ref: string): string => {
+const rewriteRef = (ref: string, replacements: Map<string, string>): string => {
     const hashIndex = ref.indexOf("#");
     const base = hashIndex === -1 ? ref : ref.slice(0, hashIndex);
-    if (base === "") {
+    const replacement = replacements.get(base);
+    if (base === "" || replacement === undefined) {
         return ref;
     }
-    return toResolvableId(base) + (hashIndex === -1 ? "" : ref.slice(hashIndex));
+    return replacement + (hashIndex === -1 ? "" : ref.slice(hashIndex));
 };
 
 /**
  * The keywords whose value is a schema, a list of schemas, or a map of schemas.
- * The other keywords, such as `enum`, `const` and `default`, hold data, and they are copied as they are.
+ * The other keywords, such as `enum`, `const` and `default`, hold data, and they are not walked.
  */
 const SCHEMA_KEYWORDS = new Set([
     "items",
@@ -96,62 +127,75 @@ const SCHEMA_KEYWORDS = new Set([
     "if",
     "then",
     "else",
-    "extends"
+    "extends",
+    "allOf",
+    "anyOf",
+    "oneOf"
 ]);
-const SCHEMA_LIST_KEYWORDS = new Set(["allOf", "anyOf", "oneOf"]);
 const SCHEMA_MAP_KEYWORDS = new Set(["properties", "patternProperties", "definitions", "$defs", "dependencies"]);
 
 /**
- * A copy of the schema where every `id` / `$id` that jsonschema@1.5.0 can not resolve against
- * is replaced with a hierarchical URL, and the `$ref` to it is rewritten.
- * Only the schemas are walked, so data such as an object in `enum` is not changed.
+ * Copy a schema, and call `visit` with each copied schema object.
+ * Only the schemas are walked, so data such as an object in `enum` is copied as it is.
  */
-function withResolvableIds(schema: unknown): unknown {
+function walkSchema(
+    schema: unknown,
+    visit: (node: Record<string, unknown>, isRoot: boolean) => void,
+    isRoot = false
+): unknown {
     if (Array.isArray(schema)) {
-        return schema.map((item) => withResolvableIds(item));
+        return schema.map((item) => walkSchema(item, visit));
     }
     if (schema === null || typeof schema !== "object") {
         return schema;
     }
     const result: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(schema)) {
-        if ((key === "id" || key === "$id") && typeof value === "string") {
-            result[key] = toResolvableId(value);
-        } else if (key === "$ref" && typeof value === "string") {
-            result[key] = toResolvableRef(value);
-        } else if (SCHEMA_KEYWORDS.has(key) || SCHEMA_LIST_KEYWORDS.has(key)) {
-            result[key] = withResolvableIds(value);
+        if (SCHEMA_KEYWORDS.has(key)) {
+            result[key] = walkSchema(value, visit);
         } else if (
             SCHEMA_MAP_KEYWORDS.has(key) &&
             value !== null &&
             typeof value === "object" &&
             !Array.isArray(value)
         ) {
-            // `dependencies` can also hold a list of property names, which is kept by withResolvableIds()
+            // `dependencies` can also hold a list of property names, which walkSchema() copies as it is
             result[key] = Object.fromEntries(
-                Object.entries(value).map(([name, child]) => [name, withResolvableIds(child)])
+                Object.entries(value).map(([name, child]) => [name, walkSchema(child, visit)])
             );
         } else {
             result[key] = value;
         }
     }
+    visit(result, isRoot);
     return result;
 }
 
-const isInvalidUrlError = (error: unknown): boolean => {
-    // Do not use `instanceof TypeError`: the error can come from another realm, such as the vm of Jest
-    return error !== null && typeof error === "object" && (error as { code?: unknown }).code === "ERR_INVALID_URL";
-};
-
-function validate(value: unknown, schema: Record<string, unknown>): jsonschema.ValidatorResult {
-    try {
-        return createValidator().validate(value, schema);
-    } catch (error) {
-        if (!isInvalidUrlError(error)) {
-            throw error;
-        }
-        return createValidator().validate(value, withResolvableIds(schema) as Record<string, unknown>);
+/**
+ * A copy of the schema where the ids that jsonschema@1.5.0 can not use are replaced with hierarchical URLs,
+ * and the `$ref` to them are rewritten. A schema without such ids is returned as it is.
+ */
+function withResolvableIds(schema: Record<string, unknown>): Record<string, unknown> {
+    const replacements = new Map<string, string>();
+    collectIdReplacements(schema, true, replacements);
+    if (replacements.size === 0) {
+        return schema;
     }
+    return walkSchema(
+        schema,
+        (node) => {
+            for (const key of ["id", "$id"]) {
+                const id = node[key];
+                if (typeof id === "string" && replacements.has(id)) {
+                    node[key] = replacements.get(id);
+                }
+            }
+            if (typeof node.$ref === "string") {
+                node.$ref = rewriteRef(node.$ref, replacements);
+            }
+        },
+        true
+    ) as Record<string, unknown>;
 }
 
 /**
@@ -167,7 +211,7 @@ export function getSchemaError(
     schema: Record<string, unknown>,
     propertyName: string
 ): string | undefined {
-    const result = validate(value, schema);
+    const result = createValidator().validate(value, withResolvableIds(schema));
     if (result.errors.length === 0) {
         return undefined;
     }

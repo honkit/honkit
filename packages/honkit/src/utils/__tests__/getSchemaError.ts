@@ -61,6 +61,21 @@ describe("getSchemaError", () => {
         );
     });
 
+    // HonKit gives a plugin schema a path-only id. jsonschema@1.5.0 resolved a $ref against it
+    // with the base `thismessage::/`, which the URL parser of Node.js 24 rejects
+    it("resolves a $ref to the path-only id that HonKit sets for plugins", () => {
+        const pluginSchema = {
+            id: "/pluginsConfig.foo",
+            type: "object",
+            definitions: { size: { type: "number" } },
+            properties: { size: { $ref: "/pluginsConfig.foo#/definitions/size" } }
+        };
+        expect(getSchemaError({ size: 12 }, pluginSchema, "pluginsConfig.foo")).toBeUndefined();
+        expect(getSchemaError({ size: "x" }, pluginSchema, "pluginsConfig.foo")).toBe(
+            "pluginsConfig.foo.size is not of a type(s) number"
+        );
+    });
+
     // A local reference to a definition that is itself a reference
     it("resolves a local $ref alias with the id that HonKit sets for plugins", () => {
         const pluginSchema = {
