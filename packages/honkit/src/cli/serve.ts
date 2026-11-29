@@ -136,7 +136,12 @@ function startServer(args, kwargs) {
                             lastOutput = output;
                             if (hasLiveReloading) triggerLiveReload();
                         })
-                        .then(undefined, onRebuildError);
+                        .then(undefined, (error) => {
+                            // The last output does not know the pages of the failed build,
+                            // so the next change must be a full rebuild, not a partial build on the old output
+                            lastOutput = null;
+                            onRebuildError(error);
+                        });
                 }
             });
             // A change made before this point may be missed, because the watcher is still scanning the book.

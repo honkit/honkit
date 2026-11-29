@@ -211,6 +211,27 @@ describe("honkit serve: rebuild on changes", () => {
         });
     });
 
+    it("when a new page fails to build and is repaired, the page is built by the next change", async () => {
+        serve = await startServe(FIXTURE);
+        // The page is in SUMMARY.md, but its file does not exist yet
+        await serve.rebuildAfter(() => {
+            writeBookFile("SUMMARY.md", "# Summary\n\n* [Introduction](README.md)\n* [Draft](draft.md)\n");
+        }, bookFile("SUMMARY.md"));
+
+        const from = serve.logs().length;
+        writeBookFile("draft.md", "# Draft\n\n{% if %}\n");
+        await serve.waitForLog("Rebuild failed", from);
+
+        // See the test of book.json with a syntax error for the gap
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await serve.rebuildAfter(() => {
+            writeBookFile("draft.md", "# Draft\n\nThe repaired draft.\n");
+        }, bookFile("draft.md"));
+        await eventually(() => {
+            expect(readOutputFile("draft.html")).toContain("The repaired draft.");
+        });
+    });
+
     it("when a Markdown file is added, it is copied to the output", async () => {
         serve = await startServe(FIXTURE);
 
