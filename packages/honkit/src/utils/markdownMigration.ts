@@ -42,8 +42,10 @@ const LINK_WITH_SPACES =
     /(!?\[(?:\\.|[^[\]\\]|\[[^[\]]*\])*\]\([ \t]*)([^\s()<>"'][^()<>"']*?[ \t][^()<>"']*?[^\s()<>"'])([ \t]*\))/g;
 // "<code>`</code>": a backtick as the only content of a code tag
 const CODE_TAG_WITH_BACKTICK = /<code>(`+)<\/code>/g;
-// "[name]: address". "[^name]:" is a footnote.
-const LINK_DEFINITION = /^ {0,3}\[(?!\^)((?:\\.|[^\]\\])+)\]:[ \t]*(\S.*)$/;
+// "[name]: address" or "[name]: address "title"", as both parsers read it. "[^name]:" is a footnote.
+// A line with other text after the address is a paragraph, not a definition.
+const LINK_DEFINITION =
+    /^ {0,3}\[(?!\^)((?:\\.|[^\]\\])+)\]:[ \t]*((?:<[^<>\s]+>|[^\s<>]+)(?:[ \t]+(?:"[^"]*"|\([^()]*\)))?)[ \t]*$/;
 // Inline code and template tags are not read as Markdown. They are hidden before the search.
 // A template tag can be anywhere in the source and can go over several lines.
 // Inline code on one line is matched in the same pass, so that "{{" in inline code does not open a template tag.
@@ -77,25 +79,39 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
         if (block.length === 0) {
             return;
         }
-        let text = block.map(({ index }) => searchableLines[index].replace(/\r$/, "")).join("\n");
-        // A backtick in a code tag is a problem only when CommonMark finds a second backtick for it in the block.
-        const hasCodeTagIssue = CODE_TAG_WITH_BACKTICK.test(text) && text.match(/`+/g).length > 1;
-        CODE_TAG_WITH_BACKTICK.lastIndex = 0;
-        const codeTagLines = hasCodeTagIssue ? text.split("\n") : [];
-        if (hasCodeTagIssue) {
-            // after the change these backticks are gone, so they are hidden for the search of inline code
-            text = hide(text, CODE_TAG_WITH_BACKTICK);
-        }
-        hide(text, INLINE_CODE)
+        const text = block.map(({ index }) => searchableLines[index].replace(/\r$/, "")).join("\n");
+        // "<code>`</code>" in the block. The tags are hidden first, so that their backticks are not read as inline code.
+        const withoutCodeTags = hide(text, CODE_TAG_WITH_BACKTICK);
+        // A tag inside of inline code ("``<code>`</code>``") is text of that code and stays.
+        const codeRanges = [...withoutCodeTags.matchAll(INLINE_CODE)].map((match) => [
+            match.index,
+            match.index + match[0].length
+        ]);
+        const codeTags = [...text.matchAll(CODE_TAG_WITH_BACKTICK)].filter(
+            (match) => !codeRanges.some(([start, end]) => start < match.index && match.index < end)
+        );
+        // The backtick is a problem only when CommonMark finds a second backtick for it in the block.
+        const hasCodeTagIssue = codeTags.length > 0 && text.match(/`+/g).length > 1;
+        // positions of the tags in each line
+        const lineStarts: number[] = [];
+        text.split("\n").reduce((start, line) => {
+            lineStarts.push(start);
+            return start + line.length + 1;
+        }, 0);
+        hide(withoutCodeTags, INLINE_CODE)
             .split("\n")
             .forEach((searchable, blockIndex) => {
                 const { index, lineStart, line } = block[blockIndex];
                 const changes: InlineChange[] = [];
-                for (const match of (codeTagLines[blockIndex] ?? "").matchAll(CODE_TAG_WITH_BACKTICK)) {
+                for (const match of hasCodeTagIssue ? codeTags : []) {
+                    const start = match.index - lineStarts[blockIndex];
+                    if (start < 0 || start >= searchable.length) {
+                        continue;
+                    }
                     changes.push({
                         kind: "code",
-                        start: match.index,
-                        end: match.index + match[0].length,
+                        start,
+                        end: start + match[0].length,
                         // inline code with one more backtick around it: "`` ` ``"
                         replacement: `${"`".repeat(match[1].length + 1)} ${match[1]} ${"`".repeat(match[1].length + 1)}`
                     });
@@ -211,11 +227,19 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
             const start = link.index;
             const addressStart = start + before.length;
             const originalAddress = line.slice(addressStart, addressStart + address.length);
+            const end = start + whole.length;
+            // A code tag in the text of the link is changed in the replacement of the link: two changes can not overlap.
+            let linkStart = line.slice(start, addressStart);
+            for (const inner of links.filter((change) => start <= change.start && change.end <= end).reverse()) {
+                linkStart =
+                    linkStart.slice(0, inner.start - start) + inner.replacement + linkStart.slice(inner.end - start);
+                links.splice(links.indexOf(inner), 1);
+            }
             links.push({
                 kind: "link",
                 start,
-                end: start + whole.length,
-                replacement: `${line.slice(start, addressStart)}<${originalAddress}>${after}`
+                end,
+                replacement: `${linkStart}<${originalAddress}>${after}`
             });
         }
 

@@ -187,6 +187,17 @@ describe("applyMarkdownMigration", () => {
             );
         });
 
+        it("is changed in the text of a link that is changed too", () => {
+            expect(fix("[Use <code>`</code>](my page.md) and `x`\n")).toBe("[Use `` ` ``](<my page.md>) and `x`\n");
+            expect(fix("#T [Use <code>`</code>](my page.md) and `x`\n")).toBe(
+                "# T [Use `` ` ``](<my page.md>) and `x`\n"
+            );
+        });
+
+        it("does not report a tag that is the text of inline code", () => {
+            expect(find("Use ``<code>`</code>`` and `x`.\n")).toEqual([]);
+        });
+
         it("is changed in a heading without a space", () => {
             expect(fix("#The <code>`</code> and `x`\n")).toBe("# The `` ` `` and `x`\n");
         });
@@ -205,6 +216,15 @@ describe("applyMarkdownMigration", () => {
             expect(find("[a][]\n\n[a]: one.md\n[a]: one.md\n")).toEqual([]);
             expect(find("[^1]: one\n[^1]: two\n")).toEqual([]);
             expect(find("[a][]\n\n[a]: one.md\n\n```\n[a]: two.md\n```\n")).toEqual([]);
+        });
+
+        it("does not read a line with text after the address as a definition", () => {
+            expect(find("[a][]\n\n[a]: The old page is gone.\n\n[a]: two.md\n")).toEqual([]);
+            expect(find("[a][]\n\n[a]: two.md\n\n[a]: The old page is gone.\n")).toEqual([]);
+        });
+
+        it("reads a definition with a title or angle brackets", () => {
+            expect(fix('[a][]\n\n[a]: <one.md> "One"\n[a]: two.md (Two)\n')).toBe("[a][]\n\n[a]: two.md (Two)\n");
         });
 
         it("does not report a name that no link uses", () => {
