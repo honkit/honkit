@@ -52,22 +52,22 @@ function runEbookConvert(output) {
 
     return getConvertOptions(output)
         .then((options) => {
-            const cmd = [
-                "ebook-convert",
+            const args = [
                 path.resolve(outputFolder, SUMMARY_FILE),
                 path.resolve(outputFolder, `index.${format}`),
-                command.optionsToShellArgs(options)
-            ].join(" ");
+                ...command.optionsToArgs(options)
+            ];
 
             return command
-                .exec(cmd, {
+                .execFile("ebook-convert", args, {
                     // Write the output of ebook-convert to the debug log
                     onData: (data) => {
                         logger.debug(data);
                     }
                 })
                 .catch((err) => {
-                    if (err.code == 127) {
+                    // ENOENT: the command is not found. 127: the same, from a shell
+                    if (err.code === "ENOENT" || err.code == 127) {
                         throw error.RequireInstallError({
                             cmd: "ebook-convert",
                             install: "Install it from Calibre: https://calibre-ebook.com"

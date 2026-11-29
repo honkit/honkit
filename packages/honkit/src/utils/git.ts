@@ -47,14 +47,18 @@ Git.prototype.clone = function (host, ref) {
                 // Clone repo
                 return (
                     command
-                        .exec(`git clone ${host} ${repoPath}`)
+                        // "--": a host that starts with "-" is not an option of git
+                        .execFile("git", ["clone", "--", host, repoPath])
 
                         // Checkout reference if specified
                         .then(() => {
                             that.cloned[repoId] = true;
 
                             if (!ref) return;
-                            return command.exec(`git checkout ${ref}`, { cwd: repoPath });
+                            if (ref.startsWith("-")) {
+                                throw new Error(`Invalid git reference "${ref}" for "${host}"`);
+                            }
+                            return command.execFile("git", ["checkout", ref], { cwd: repoPath });
                         })
                         .then(() => repoPath)
                 );
