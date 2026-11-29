@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795938599484,
+  "lastUpdate": 1795938856098,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -15095,6 +15095,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.31,
             "range": "±1.96%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ec42e9d510bc119dd8fb959ac60f02b4fea8d8e0",
+          "message": "Release v7.2.0 (#629)\n\n## Highlights\n\n- **`immutable` is updated from 3.8.4 to 5.2.1** (#611, #612, closes\n#231). The build output is the same.\n- **HonKit uses native promises inside** (#613 to #624, closes #330).\nThe Q-compatible promise layer that came from GitBook is removed from\nthe internals. Plugins and tools that use HonKit as a library still get\nthe Q-style methods (`fail`, `fin`, `nodeify`, ...) in v7.\n- **The packages are smaller**. Compiled tests are no longer published:\nthe `honkit` tarball goes from 343 KB to 171 KB (#625).\n\n- **The build warns about Markdown that HonKit 8 will read differently**\n(#627). HonKit 8 follows CommonMark, so `#Title` without a space and\n`[text](path with space.md)` need a change. `npx honkit migrate`\nrewrites these places, and the output of HonKit 7 stays the same. See\n[Prepare your Markdown for HonKit\n8](https://honkit.netlify.app/migrate-markdown.html).\n\nNo breaking changes for books and plugins. Node.js 20.18.1 or later is\nrequired, as in v7.0.\n\n## Notable changes\n\n- **Build output is unchanged from v7.1.0.** `examples/book`,\n`examples/multiple-languages` and generated books of 100 and 400 pages\nwere built with v7.1.0 from npm and with this version. Every file is the\nsame except for timestamps.\n- **`honkit pdf` / `epub` / `mobi` work when the output path has a\nspace** (#628). `ebook-convert` and `git` are now run without a shell,\nwhich also fixes a CodeQL alert about command injection.\n- **Plugin assets are copied with 16 workers** (#609). Since v7.1.0 they\nwere copied one file at a time, which was slow for a folder with many\nsmall files, mainly on Windows.\n- **For tools that use HonKit as a library** (`require(\"honkit\")`): the\npromises of `FS`, `Parser`, `Summary.toText` and `Glossary.toText` keep\nthe Q-style methods (#619). They will be removed in the next major\nversion, so use `then` / `catch` / `finally` in new code.\n- **`@honkit/markdown` is a new implementation** (#620, #623). HonKit 7\ndoes not use this package: pages are still converted by\n`@honkit/markdown-legacy`, so a book is not affected.\n- It is now built on [marked](https://github.com/markedjs/marked) and\nfollows CommonMark and GitHub Flavored Markdown, with\n[marked-cjk-friendly](https://github.com/tats-u/markdown-cjk-friendly)\nfor emphasis in Chinese, Japanese and Korean text. It will be the\ndefault parser of the next major version.\n- A tool that depends on `@honkit/markdown` directly gets different HTML\nand needs Node.js 20.19+ or 22.12+. The README of the package lists the\ndifferences.\n- `@honkit/markup-it` is removed from the repository. It was used only\nby the old `@honkit/markdown`.\n\n## Performance\n\nBuild time of a generated book (`scripts/perf/generate-book.mjs`),\nmedian of 3 builds, v7.1.0 from npm and a packed build of this version\n(before #627 and #628) built alternately on the same machine (Linux,\nNode.js 22):\n\n| Pages | v7.1.0 | v7.2.0 | |\n| ---: | ---: | ---: | ---: |\n| 100 | 2.88 s | 2.83 s | -2% |\n| 400 | 14.86 s | 14.23 s | -4% |\n\nThe difference is within the noise of the machine: this release keeps\nthe speed of v7.1.0. The new Markdown check (#627) adds about 1% to the\nbuild of the 88-page benchmark book in CI.\n\nInstall size of `npm install honkit` in an empty project:\n\n| | v7.1.0 | v7.2.0 |\n| --- | ---: | ---: |\n| Packages | 179 | 177 |\n| `node_modules` | 57 MB | 57 MB |\n| Files in the `honkit` package | 974 | 692 |\n\n## For contributors\n\n- Tests that lock how HonKit handles promises with plugins (#613), and\nthe Markdown output of the current parser as a shared spec of 152 cases\n(#622).\n- `e2e/markdown-compat/compare.mjs` counts how the HTML of a Markdown\nparser differs from the current one, on real books and on the CommonMark\nspec examples (#615).\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## What's Changed\n### Security Fixes\n* fix(honkit): run ebook-convert and git without a shell by @azu in\nhttps://github.com/honkit/honkit/pull/628\n### Features\n* feat(markdown): implement @honkit/markdown with marked and remove\n@honkit/markup-it by @azu in https://github.com/honkit/honkit/pull/620\n* feat(markdown): run the shared spec and use marked-cjk-friendly for\nemphasis by @azu in https://github.com/honkit/honkit/pull/623\n* feat(honkit): warn about Markdown that HonKit 8 reads differently and\nadd `honkit migrate` by @azu in\nhttps://github.com/honkit/honkit/pull/627\n### Bug Fixes\n* fix(honkit): keep Q-style promise methods on the model methods for\nlibrary users by @azu in https://github.com/honkit/honkit/pull/619\n### Refactoring\n* refactor(honkit): keep Q-style promise methods only at the plugin and\nlibrary boundary by @azu in https://github.com/honkit/honkit/pull/614\n* refactor(honkit): add native async helpers to replace the Q shim\nhelpers by @azu in https://github.com/honkit/honkit/pull/616\n* refactor(honkit): replace Q-style promise methods with native methods\nby @azu in https://github.com/honkit/honkit/pull/617\n* refactor(honkit): use native promises in parse, models, plugins, utils\nand cli by @azu in https://github.com/honkit/honkit/pull/618\n* refactor(honkit): use native promises in output and templating by @azu\nin https://github.com/honkit/honkit/pull/621\n* refactor(honkit): remove the Q shim (utils/promise.ts) by @azu in\nhttps://github.com/honkit/honkit/pull/624\n### Testing\n* test: lock how HonKit handles promises with plugins by @azu in\nhttps://github.com/honkit/honkit/pull/613\n* test: add a tool that counts Markdown output differences between\nkramed and marked by @azu in https://github.com/honkit/honkit/pull/615\n* test(markdown-legacy): lock the current Markdown output with a shared\nparser spec by @azu in https://github.com/honkit/honkit/pull/622\n### Maintenance\n* chore: do not publish compiled tests and declare the Node.js range of\n@honkit/markdown by @azu in https://github.com/honkit/honkit/pull/625\n### Dependency Updates\n* feat(deps): update immutable to v4 by @azu in\nhttps://github.com/honkit/honkit/pull/611\n* feat(deps): update immutable to v5 by @azu in\nhttps://github.com/honkit/honkit/pull/612\n### Other Changes\n* perf(honkit): copy plugin assets with bounded concurrency by @azu in\nhttps://github.com/honkit/honkit/pull/609\n\n\n**Full Changelog**:\nhttps://github.com/honkit/honkit/compare/v7.1.0...v7.2.0\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\nCo-authored-by: azu <19714+azu@users.noreply.github.com>",
+          "timestamp": "2026-11-29T07:52:35Z",
+          "tree_id": "12e2eed286a73af6af7da5719532db7a9ed140ee",
+          "url": "https://github.com/honkit/honkit/commit/ec42e9d510bc119dd8fb959ac60f02b4fea8d8e0"
+        },
+        "date": 1795938855198,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.23,
+            "range": "±0.72%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
