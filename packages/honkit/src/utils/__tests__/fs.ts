@@ -60,6 +60,36 @@ describe("fs", () => {
         expect(nodeFsSync.existsSync(path.join(dest, "dangling.txt"))).toBe(false);
     });
 
+    test("copyDir copies many files without running out of file descriptors", async () => {
+        const dir = await fs.tmpDir();
+        createdPaths.push(dir);
+        const src = path.join(dir, "src");
+        await nodeFs.mkdir(src);
+        const names = Array.from({ length: 2000 }, (_, i) => `file-${i}.txt`);
+        for (const name of names) {
+            await nodeFs.writeFile(path.join(src, name), name);
+        }
+        let open = 0;
+        let maxOpen = 0;
+        const createReadStream = nodeFsSync.createReadStream;
+        const spy = jest.spyOn(nodeFsSync, "createReadStream").mockImplementation(((...args: Parameters<typeof createReadStream>) => {
+            const stream = createReadStream(...args);
+            open++;
+            maxOpen = Math.max(maxOpen, open);
+            stream.on("close", () => open--);
+            return stream;
+        }) as typeof createReadStream);
+
+        try {
+            await fs.copyDir(src, path.join(dir, "dest"));
+        } finally {
+            spy.mockRestore();
+        }
+
+        expect((await nodeFs.readdir(path.join(dir, "dest"))).length).toBe(names.length);
+        expect(maxOpen).toBe(1);
+    });
+
     test("copy overwrites an existing file and keeps its mode", async () => {
         const dir = await fs.tmpDir();
         createdPaths.push(dir);

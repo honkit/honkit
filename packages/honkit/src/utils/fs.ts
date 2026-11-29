@@ -164,27 +164,27 @@ function copyFile(src: string, dest: string) {
 async function copyDirRecursive(src: string, dest: string): globalThis.Promise<void> {
     await fs.promises.mkdir(dest, { recursive: true });
     const entries = await fs.promises.readdir(src);
-    await globalThis.Promise.all(
-        entries.map(async (entry) => {
-            const from = path.join(src, entry);
-            const to = path.join(dest, entry);
-            let stat: fs.Stats;
-            try {
-                stat = await fs.promises.stat(from);
-            } catch (error) {
-                if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-                    // dangling symbolic link
-                    return;
-                }
-                throw error;
+    // Copy one entry at a time: copying every file at once can run out of file descriptors (EMFILE)
+    // for plugins with many assets. The previous "cpr" avoided it with graceful-fs.
+    for (const entry of entries) {
+        const from = path.join(src, entry);
+        const to = path.join(dest, entry);
+        let stat: fs.Stats;
+        try {
+            stat = await fs.promises.stat(from);
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+                // dangling symbolic link
+                continue;
             }
-            if (stat.isDirectory()) {
-                await copyDirRecursive(from, to);
-            } else if (stat.isFile()) {
-                await streamCopy(from, to, stat.mode);
-            }
-        })
-    );
+            throw error;
+        }
+        if (stat.isDirectory()) {
+            await copyDirRecursive(from, to);
+        } else if (stat.isFile()) {
+            await streamCopy(from, to, stat.mode);
+        }
+    }
 }
 
 // The third argument is accepted for compatibility with the "cpr" options and ignored.
