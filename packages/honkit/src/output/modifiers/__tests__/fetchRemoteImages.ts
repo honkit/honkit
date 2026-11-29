@@ -1,18 +1,45 @@
-import { loadHtml } from '@honkit/html';
+import { loadHtml } from "@honkit/html";
 import path from "path";
+import http from "http";
+import type { AddressInfo } from "net";
 import { createTmpDirWithRealPath } from "../../../fs/tmpdir";
 import fetchRemoteImages from "../fetchRemoteImages";
 import fs from "fs/promises";
 import assert from "assert";
-import * as constants from "constants";
 
-const URL =
-    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/280px-PNG_transparency_demonstration_1.png";
+// 1x1 transparent PNG
+const PNG = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+    "base64"
+);
 
-// download image from remote server is flaky
-jest.retryTimes(3);
 describe("fetchRemoteImages", () => {
     let dir: string;
+    let server: http.Server;
+    let baseUrl: string;
+    beforeAll(async () => {
+        server = http.createServer((req, res) => {
+            if (req.url === "/image.png") {
+                res.writeHead(200, { "Content-Type": "image/png" });
+                res.end(PNG);
+            } else if (req.url === "/redirect.png") {
+                // relative Location header
+                res.writeHead(302, { Location: "/image.png" });
+                res.end();
+            } else if (req.url === "/loop.png") {
+                res.writeHead(302, { Location: "/loop.png" });
+                res.end();
+            } else {
+                res.writeHead(404, { "Content-Type": "text/html" });
+                res.end("<h1>Not Found</h1>");
+            }
+        });
+        await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+        baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    });
+    afterAll(async () => {
+        await new Promise((resolve) => server.close(resolve));
+    });
     beforeEach(() => {
         dir = createTmpDirWithRealPath("honkit-fetch-remote-images-test-");
         return fs.rm(dir, { recursive: true, force: true });
@@ -23,28 +50,51 @@ describe("fetchRemoteImages", () => {
     });
 
     it("should download image file", async () => {
-        const $ = loadHtml(`<img src="${URL}" />`);
+        const $ = loadHtml(`<img src="${baseUrl}/image.png" />`);
 
         await fetchRemoteImages(dir, "index.html", $);
-        const $img = $("img");
-        const src = $img.attr("src");
+        const src = $("img").attr("src");
 
-        const expected = path.join(dir, src);
-        await assert.doesNotReject(() => {
-            return fs.access(expected, constants.F_OK);
-        });
-    }, 15 * 1000);
+        assert.ok(!src.startsWith("http"), src);
+        assert.deepStrictEqual(await fs.readFile(path.join(dir, src)), PNG);
+    });
 
     it("should download image file and replace with relative path", async () => {
-        const $ = loadHtml(`<img src="${URL}" />`);
+        const $ = loadHtml(`<img src="${baseUrl}/image.png" />`);
 
         await fetchRemoteImages(dir, "test/index.html", $);
-        const $img = $("img");
-        const src = $img.attr("src");
+        const src = $("img").attr("src");
 
-        const expected = path.join(dir, "test/" + src);
-        await assert.doesNotReject(() => {
-            return fs.access(expected, constants.F_OK);
-        });
-    }, 15 * 1000);
+        assert.ok(src.startsWith("../"), src);
+        assert.deepStrictEqual(await fs.readFile(path.join(dir, "test", src)), PNG);
+    });
+
+    it("should follow redirects", async () => {
+        const $ = loadHtml(`<img src="${baseUrl}/redirect.png" />`);
+
+        await fetchRemoteImages(dir, "index.html", $);
+        const src = $("img").attr("src");
+
+        assert.deepStrictEqual(await fs.readFile(path.join(dir, src)), PNG);
+    });
+
+    it("should keep the remote URL and not write the error page when the response is not 2xx", async () => {
+        const url = `${baseUrl}/not-found.png`;
+        const $ = loadHtml(`<img src="${url}" />`);
+
+        await fetchRemoteImages(dir, "index.html", $);
+
+        assert.strictEqual($("img").attr("src"), url);
+        const files = await fs.readdir(dir).catch(() => []);
+        assert.strictEqual(files.length, 0, files.join(","));
+    });
+
+    it("should stop on redirect loops", async () => {
+        const url = `${baseUrl}/loop.png`;
+        const $ = loadHtml(`<img src="${url}" />`);
+
+        await fetchRemoteImages(dir, "index.html", $);
+
+        assert.strictEqual($("img").attr("src"), url);
+    });
 });

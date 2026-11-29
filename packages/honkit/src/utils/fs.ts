@@ -101,29 +101,40 @@ function genTmpDir() {
     return Promise(fs.promises.mkdtemp(path.join(getTmpDir(), "honkit-")));
 }
 
+const MAX_REDIRECTS = 5;
+const isRedirect = (statusCode: number) => [301, 302, 303, 307, 308].includes(statusCode);
+
 // https://stackoverflow.com/questions/11944932/how-to-download-a-file-with-node-js-without-using-third-party-libraries
-const downloadStream = (url: string, dest: string, cb: (error: Error | null) => void) => {
-    const file = fs.createWriteStream(dest);
+const downloadStream = (url: string, dest: string, cb: (error: Error | null) => void, redirectCount = 0) => {
     const protocol = url.startsWith("https") ? https : http;
-    const request = protocol.get(url, (response) => {
-        // check if response is success
-        // TODO: this condition is always false, so non-2xx responses are written to dest.
-        // Fixing it changes download behavior, so it is handled in a separate PR.
-        // oxlint-disable-next-line oxc/const-comparisons
-        if (response.statusCode < 200 && response.statusCode > 300) {
-            return cb(new Error("Response status was " + response.statusCode));
+    // Some image hosts reject requests without User-Agent
+    const request = protocol.get(url, { headers: { "User-Agent": "HonKit" } }, (response) => {
+        const statusCode = response.statusCode ?? 0;
+        if (isRedirect(statusCode) && response.headers.location) {
+            // discard the redirect body
+            response.resume();
+            if (redirectCount >= MAX_REDIRECTS) {
+                return cb(new Error(`Too many redirects: ${url}`));
+            }
+            // Location can be relative to the current URL
+            const nextUrl = new URL(response.headers.location, url).toString();
+            return downloadStream(nextUrl, dest, cb, redirectCount + 1);
         }
+        // Do not write error pages (404, 403, ...) as the downloaded file
+        if (statusCode < 200 || statusCode >= 300) {
+            response.resume();
+            return cb(new Error(`Response status was ${statusCode}: ${url}`));
+        }
+        const file = fs.createWriteStream(dest);
+        // close() is async, call cb after close completes
+        file.on("finish", () => file.close(() => cb(null)));
+        file.on("error", (err) => {
+            fs.unlink(dest, () => cb(err)); // delete the (partial) file and then return the error
+        });
         response.pipe(file);
     });
-    // close() is async, call cb after close completes
-    file.on("finish", () => file.close(() => cb(null)));
-    // check for request error too
     request.on("error", (err) => {
-        fs.unlink(dest, () => cb(err)); // delete the (partial) file and then return the error
-    });
-    file.on("error", (err) => {
-        // Handle errors
-        fs.unlink(dest, () => cb(err)); // delete the (partial) file and then return the error
+        fs.unlink(dest, () => cb(err)); // delete the (partial) file if any and then return the error
     });
 };
 
