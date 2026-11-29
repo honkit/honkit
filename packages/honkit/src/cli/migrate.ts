@@ -9,10 +9,13 @@ import {
     findMarkdownMigrationIssues,
     formatMarkdownMigrationIssue
 } from "../utils/markdownMigration";
-import { getDisplayPath, MIGRATION_GUIDE_URL, setMarkdownMigrationReport } from "../parse/reportMarkdownMigration";
+import { MIGRATION_GUIDE_URL, setMarkdownMigrationReport } from "../parse/reportMarkdownMigration";
+import LocationUtils from "../utils/location";
+import parsers from "../parsers";
 
 /**
- * The Markdown files of a book: SUMMARY, GLOSSARY, LANGS and the pages of the summary (the readme is a page)
+ * The Markdown files of a book: SUMMARY, GLOSSARY, LANGS and the pages of the summary (the readme is a page).
+ * The files that these files include are added when they are read.
  */
 async function listMarkdownFiles(book) {
     const files = [book.getSummary().getFile(), book.getGlossary().getFile(), book.getLanguages().getFile()];
@@ -34,24 +37,56 @@ function isInside(filePath: string, rootPath: string): boolean {
     return relative !== "" && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
+// "{% include "./part.md" %}": the file is read with the page that includes it, and is not a page of the summary
+const INCLUDE_TAG = /\{%-?\s*(?:include|extends|import|from)\s+(["'])([^"'\r\n]+)\1/g;
+
+/**
+ * The Markdown files that a file includes, as paths in the book. A file from git or a file that does not exist is left out.
+ */
+function listIncludedFiles(contentRoot: string, filePath: string, source: string): string[] {
+    return [...source.matchAll(INCLUDE_TAG)]
+        .map((match) => LocationUtils.toAbsolute(match[2], path.dirname(filePath), ""))
+        .filter((includedPath) => {
+            const parser = parsers.getForFile(includedPath);
+            const absolutePath = path.resolve(contentRoot, includedPath);
+            return (
+                Boolean(parser) &&
+                parser.getName() === "markdown" &&
+                isInside(absolutePath, contentRoot) &&
+                fs.existsSync(absolutePath) &&
+                fs.statSync(absolutePath).isFile()
+            );
+        });
+}
+
 async function migrateBook(book): Promise<number> {
     const logger = book.getLogger();
-    const contentFS = book.getContentFS();
+    const contentRoot = book.getContentFS().getRoot();
     let count = 0;
-    for (const file of await listMarkdownFiles(book)) {
-        const absolutePath = contentFS.resolve(file.getPath());
+    // The files of the book, and then the files that they include
+    const filePaths: string[] = (await listMarkdownFiles(book)).map((file) => file.getPath());
+    const known = new Set(filePaths);
+    for (let index = 0; index < filePaths.length; index++) {
+        const filePath = filePaths[index];
+        const absolutePath = path.resolve(contentRoot, filePath);
+        const displayPath = path.relative(process.cwd(), absolutePath) || filePath;
         // A link in the book folder can point to a file outside of the book. The command changes only files of the book.
-        if (!isInside(fs.realpathSync(absolutePath), fs.realpathSync(contentFS.getRoot()))) {
-            logger.warn.ln(`${getDisplayPath(book, file)} is skipped: the file is outside of the book`);
+        if (!isInside(fs.realpathSync(absolutePath), fs.realpathSync(contentRoot))) {
+            logger.warn.ln(`${displayPath} is skipped: the file is outside of the book`);
             continue;
         }
         const source = fs.readFileSync(absolutePath, "utf8");
+        for (const includedPath of listIncludedFiles(contentRoot, filePath, source)) {
+            if (!known.has(includedPath)) {
+                known.add(includedPath);
+                filePaths.push(includedPath);
+            }
+        }
         const issues = findMarkdownMigrationIssues(source);
         if (issues.length === 0) {
             continue;
         }
         count += issues.length;
-        const displayPath = getDisplayPath(book, file);
         for (const issue of issues) {
             logger.info.ln(formatMarkdownMigrationIssue(displayPath, issue));
         }
