@@ -1,5 +1,6 @@
 import Promise from "../utils/promise";
 import location from "../utils/location";
+import File from "../models/file";
 
 type ArticleInput = {
     ref?: string;
@@ -25,6 +26,14 @@ function decodePathname(pathname: string): string {
 }
 
 /**
+ * The decoded ref is stored in the summary, and the summary reads it again as a link:
+ * "#" and "?" would start an anchor or a query, ":" would look like a URL scheme,
+ * and "(", ")", "<", ">" would end the link when the summary is written back by `honkit init`.
+ * A ref whose decoded pathname has one of them is kept as written.
+ */
+const UNSAFE_DECODED_CHARACTERS = /[#?:()<>]/;
+
+/**
  * Return the ref with the decoded pathname when the ref points to a page by its encoded name.
  * Pages are keyed by their real file name, so "my%20page.md" is read as "my page.md".
  * The ref is kept as written when the file as written exists,
@@ -39,19 +48,25 @@ function decodeRef(book, ref: string | undefined): Promise<string | undefined> {
     const pathname = hashIndex === -1 ? ref : ref.slice(0, hashIndex);
     const hash = hashIndex === -1 ? "" : ref.slice(hashIndex);
     const decoded = decodePathname(pathname);
-    if (!pathname || decoded === pathname) {
+    if (!pathname || decoded === pathname || UNSAFE_DECODED_CHARACTERS.test(decoded)) {
         return Promise(ref);
     }
 
     const fs = book.getContentFS();
+    const filePath = location.flatten(decoded);
     return fs.exists(location.flatten(pathname)).then((existsAsWritten) => {
         if (existsAsWritten) {
             return ref;
         }
-        return fs.statFile(location.flatten(decoded)).then(
-            (file) => (file.getParser() ? decoded + hash : ref),
-            () => ref
-        );
+        // A folder named like a page ("notes.md/") is not a page
+        const stat = fs.get("fsStatFile");
+        return Promise()
+            .then(() => stat(fs.resolve(filePath)))
+            .then(
+                (stats) =>
+                    !stats.isDirectory() && File.createWithFilepath(filePath).getParser() ? decoded + hash : ref,
+                () => ref
+            );
     });
 }
 
