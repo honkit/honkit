@@ -9,7 +9,28 @@ import fileToURL from "./fileToURL";
  * @return {string}
  */
 
+// Results per Output instance. An Output is immutable, and the result depends only on
+// the output and the path, so it can be reused. The theme resolves every summary entry
+// on every page, so without this the same paths are resolved pages × articles times.
+// https://github.com/honkit/honkit/issues/245
+const cache = new WeakMap<object, Map<string, string>>();
+
 function resolveFileToURL(output, filePath) {
+    let cached = cache.get(output);
+    if (!cached) {
+        cached = new Map();
+        cache.set(output, cached);
+    }
+    const hit = cached.get(filePath);
+    if (hit !== undefined) {
+        return hit;
+    }
+    const result = resolveFileToURLUncached(output, filePath);
+    cached.set(filePath, result);
+    return result;
+}
+
+function resolveFileToURLUncached(output, filePath) {
     // Convert /test.png -> test.png
     filePath = LocationUtils.toAbsolute(filePath, "", "");
 

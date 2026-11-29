@@ -1,5 +1,6 @@
 import Summary from "../summary";
 import File from "../file";
+import LocationUtils from "../../utils/location";
 describe("Summary", () => {
     const summary = Summary.createFromParts(new File(), [
         {
@@ -114,6 +115,91 @@ describe("Summary", () => {
             const article = summary.getByPath("NOT_EXISTING.md");
 
             expect(article).toBeFalsy();
+        });
+    });
+
+    describe("lookup index", () => {
+        // Reference implementations: the linear scans used before the index was added (#245)
+        const allArticles = (target: Summary) => target.getArticlesAsList().toArray();
+        const referenceByPath = (target: Summary, filePath: string) =>
+            allArticles(target).find((article) => {
+                const articlePath = article.getPath();
+                return articlePath && LocationUtils.areIdenticalPaths(articlePath, filePath);
+            }) ?? null;
+        const referenceNext = (target: Summary, level: string) => {
+            const articles = allArticles(target);
+            const position = articles.findIndex((article) => article.getLevel() === level);
+            if (position === -1) return null;
+            return articles.slice(position + 1).find((article) => !article.hasAnchor()) ?? null;
+        };
+        const referencePrev = (target: Summary, level: string) => {
+            let prev;
+            for (const article of allArticles(target)) {
+                if (article.getLevel() == level) break;
+                if (!article.hasAnchor()) prev = article;
+            }
+            return prev;
+        };
+
+        const nested = Summary.createFromParts(new File(), [
+            {
+                articles: [
+                    { title: "Intro", ref: "README.md" },
+                    {
+                        title: "Chapter",
+                        ref: "chapter/README.md",
+                        articles: [
+                            { title: "Section", ref: "chapter/section.md" },
+                            { title: "Section anchor", ref: "chapter/section.md#part" },
+                            { title: "Duplicate", ref: "./chapter/section.md" },
+                            { title: "Group only" }
+                        ]
+                    },
+                    { title: "External", ref: "https://example.com" }
+                ]
+            },
+            {
+                title: "Part 2",
+                articles: [{ title: "Last", ref: "last.md" }]
+            }
+        ]);
+        const levels = allArticles(nested).map((article) => article.getLevel());
+
+        test("getByPath matches the linear scan for every path, including non-normalized ones", () => {
+            const paths = [
+                "README.md",
+                "chapter/README.md",
+                "chapter/section.md",
+                "./chapter/section.md",
+                "chapter//section.md",
+                "last.md",
+                "missing.md"
+            ];
+            for (const filePath of paths) {
+                expect(nested.getByPath(filePath)).toBe(referenceByPath(nested, filePath));
+            }
+        });
+
+        test("getByPath returns the first article when several share a path", () => {
+            expect(nested.getByPath("chapter/section.md").getTitle()).toBe("Section");
+        });
+
+        test("getNextArticle and getPrevArticle match the linear scan for every level", () => {
+            for (const level of [...levels, "9.9"]) {
+                expect(nested.getNextArticle(level)).toBe(referenceNext(nested, level));
+                expect(nested.getPrevArticle(level)).toBe(referencePrev(nested, level));
+            }
+        });
+
+        test("getPrevArticle returns the last article without an anchor for an unknown level", () => {
+            expect(nested.getPrevArticle("9.9").getTitle()).toBe("Last");
+        });
+
+        test("a modified summary gets its own index", () => {
+            expect(nested.getByPath("last.md")).toBeTruthy();
+            const modified = Summary.createFromParts(new File(), [{ articles: [{ title: "Other", ref: "other.md" }] }]);
+            expect(modified.getByPath("last.md")).toBeFalsy();
+            expect(modified.getByPath("other.md").getTitle()).toBe("Other");
         });
     });
 

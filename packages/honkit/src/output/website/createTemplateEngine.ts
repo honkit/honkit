@@ -35,6 +35,12 @@ function templateFolder(dir) {
  * @return {TemplateEngine}
  */
 
+// Encoded pages per Output instance, keyed by file path.
+// The theme calls getPageByPath() for every summary entry on every page, and the result
+// depends only on the output and the path, so one encoding per page is enough.
+// https://github.com/honkit/honkit/issues/245
+const encodedPageCache = new WeakMap<Output, Map<string, ReturnType<typeof JSONUtils.encodePage> | undefined>>();
+
 function createTemplateEngine(output: Output, currentFile: string): TemplateEngine {
     const book = output.getBook();
     const state = output.getState();
@@ -121,10 +127,19 @@ function createTemplateEngine(output: Output, currentFile: string): TemplateEngi
      * @return {Object|undefined}
      */
     function getPageByPath(filePath) {
-        const page = output.getPage(filePath);
-        if (!page) return undefined;
+        let cached = encodedPageCache.get(output);
+        if (!cached) {
+            cached = new Map();
+            encodedPageCache.set(output, cached);
+        }
+        if (cached.has(filePath)) {
+            return cached.get(filePath);
+        }
 
-        return JSONUtils.encodePage(page, summary);
+        const page = output.getPage(filePath);
+        const encoded = page ? JSONUtils.encodePage(page, summary) : undefined;
+        cached.set(filePath, encoded);
+        return encoded;
     }
 
     return TemplateEngine.create({
@@ -134,7 +149,7 @@ function createTemplateEngine(output: Output, currentFile: string): TemplateEngi
 
         globals: {
             getArticleByPath: profileFunction("helper", "getArticleByPath", memoizeOne(getArticleByPath)),
-            getPageByPath: profileFunction("helper", "getPageByPath", memoizeOne(getPageByPath)),
+            getPageByPath: profileFunction("helper", "getPageByPath", getPageByPath),
             fileExists: fileExists,
             isCopiedFile: isCopiedFile
         },
