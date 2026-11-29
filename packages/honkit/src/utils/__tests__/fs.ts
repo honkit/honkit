@@ -47,6 +47,7 @@ describe("fs", () => {
         await nodeFs.writeFile(path.join(src, "a.txt"), "a");
         await nodeFs.writeFile(path.join(src, "sub", "b.txt"), "b");
         await nodeFs.symlink(path.join(src, "a.txt"), path.join(src, "link.txt"));
+        await nodeFs.symlink(path.join(src, "missing.txt"), path.join(src, "dangling.txt"));
         await nodeFs.mkdir(dest, { recursive: true });
         await nodeFs.writeFile(path.join(dest, "a.txt"), "old");
 
@@ -56,6 +57,25 @@ describe("fs", () => {
         expect(await nodeFs.readFile(path.join(dest, "sub", "b.txt"), "utf8")).toBe("b");
         expect((await nodeFs.lstat(path.join(dest, "link.txt"))).isSymbolicLink()).toBe(false);
         expect(await nodeFs.readFile(path.join(dest, "link.txt"), "utf8")).toBe("a");
+        expect(nodeFsSync.existsSync(path.join(dest, "dangling.txt"))).toBe(false);
+    });
+
+    test("copy overwrites an existing file and keeps its mode", async () => {
+        const dir = await fs.tmpDir();
+        createdPaths.push(dir);
+        const src = path.join(dir, "src.txt");
+        const dest = path.join(dir, "dest.txt");
+        await nodeFs.writeFile(src, "new");
+        await nodeFs.chmod(src, 0o600);
+        await nodeFs.writeFile(dest, "old content");
+        await nodeFs.chmod(dest, 0o664);
+
+        await fs.copy(src, dest);
+
+        expect(await nodeFs.readFile(dest, "utf8")).toBe("new");
+        if (process.platform !== "win32") {
+            expect((await nodeFs.stat(dest)).mode & 0o777).toBe(0o664);
+        }
     });
 
     test("copyDir can copy into the same folder in parallel", async () => {

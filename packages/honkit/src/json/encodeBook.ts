@@ -34,7 +34,8 @@ function encodeBookToJson(book) {
         },
         book: {
             language: language ? language : undefined,
-            ...variables.toJS()
+            // Skip undefined values (e.g. `language: process.env.X` in book.js), as the previous "extend" did
+            ...Object.fromEntries(Object.entries(variables.toJS()).filter(([, value]) => value !== undefined))
         }
     };
 }
