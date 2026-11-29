@@ -1,0 +1,20 @@
+- search:
+  - textbox "Type to search"
+- navigation:
+  - list:
+    - listitem:
+      - link "Introduction":
+        - /url: ./
+    - listitem
+    - listitem:
+      - link "Published with HonKit":
+        - /url: https://github.com/honkit/honkit
+- navigation:
+  - link "":
+    - /url: "#"
+  - heading "Introduction" [level=1]:
+    - link "Introduction":
+      - /url: .
+- main:
+  - heading "Without Font Settings" [level=1]
+  - paragraph: This book disables the fontsettings plugin.
