@@ -147,4 +147,46 @@ describe("@honkit/honkit-plugin-lunr", () => {
         assert.strictEqual(plugin.hooks.finish.call(context), undefined);
         assert.deepStrictEqual(context.written, {});
     });
+
+    // The plugin adds documents without lunr's own Index#add, which is quadratic. The index must stay the same.
+    for (const ignoreSpecialCharacters of [false, true]) {
+        it(`writes the same index as lunr's Index#add (ignoreSpecialCharacters: ${ignoreSpecialCharacters})`, async () => {
+            const lunr = require("lunr");
+            const words = ["the", "running", "runs", "C++", "node.js", "café", "日本語", "a", "and", "Search", "index", "zebra", "__proto__", "constructor"];
+            const pages = Array.from({ length: 30 }, (_, i) => {
+                const text = Array.from({ length: 40 + i * 7 }, (_, j) => words[(i * 3 + j * j) % words.length]).join(" ");
+                return createPage(`page-${i}.md`, `<p>${text}</p>`, {
+                    title: `${words[i % words.length]} title ${i}`,
+                    search: i % 4 === 0 ? { keywords: [words[(i + 5) % words.length], "keyword"] } : undefined
+                });
+            });
+            pages.push(createPage("empty.md", ""));
+            pages.push(createPage("page-0.md", "<p>the same url twice</p>"));
+
+            const context = createContext({
+                root: "/book",
+                config: { "pluginsConfig.lunr.ignoreSpecialCharacters": ignoreSpecialCharacters }
+            });
+            const searchIndex = await build(plugin, context, pages);
+
+            const expected = lunr(function () {
+                this.ref("url");
+                this.field("title", { boost: 10 });
+                this.field("keywords", { boost: 15 });
+                this.field("body");
+                if (!ignoreSpecialCharacters) {
+                    this.pipeline.remove(lunr.trimmer);
+                }
+            });
+            for (const page of pages) {
+                expected.add({
+                    url: context.output.toURL(page.path),
+                    title: page.title,
+                    keywords: ((page.search && page.search.keywords) || []).join(" "),
+                    body: page.content.replace(/<[^>]+>/g, "")
+                });
+            }
+            assert.strictEqual(JSON.stringify(searchIndex.index), JSON.stringify(JSON.parse(JSON.stringify(expected))));
+        });
+    }
 });

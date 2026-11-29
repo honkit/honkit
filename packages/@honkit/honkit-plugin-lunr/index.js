@@ -34,9 +34,96 @@ function createSearchIndex(ignoreSpecialCharacters) {
     });
 }
 
+// Same as `index.add(doc)` of lunr 0.5.12, and gives the same index, without its quadratic steps:
+// lunr counts each token of a field by filtering the whole field, and inserts tokens one by one
+// into sorted arrays (the tokens of the document and the tokens of the whole corpus).
+// The result of the pipeline (trimmer, stop words and stemmer) is cached per word, as those functions
+// depend only on the word. The test checks that the index is the same as the one of `index.add(doc)`.
+function addDocument(state, doc) {
+    var index = state.searchIndex;
+    var docTokens = {};
+    var tokenCounts = {};
+    var allTokens = [];
+
+    index._fields.forEach(function (field) {
+        var fieldTokens = runPipeline(state, lunr.tokenizer(doc[field.name]));
+        var counts = new Map();
+        fieldTokens.forEach(function (token) {
+            counts.set(token, (counts.get(token) || 0) + 1);
+        });
+        docTokens[field.name] = fieldTokens;
+        tokenCounts[field.name] = counts;
+        allTokens = allTokens.concat(fieldTokens);
+    });
+
+    var allDocumentTokens = lunr.SortedSet.load(sortedUnique(allTokens));
+    var docRef = doc[index._ref];
+
+    index.documentStore.set(docRef, allDocumentTokens);
+    // index.corpusTokens is sorted once, before the index is written (see getIndex)
+    allDocumentTokens.elements.forEach(function (token) {
+        state.corpusTokens.add(token);
+    });
+
+    for (var i = 0; i < allDocumentTokens.length; i++) {
+        var token = allDocumentTokens.elements[i];
+        var tf = index._fields.reduce(function (memo, field) {
+            var fieldLength = docTokens[field.name].length;
+
+            if (!fieldLength) return memo;
+
+            var tokenCount = tokenCounts[field.name].get(token) || 0;
+
+            return memo + (tokenCount / fieldLength) * field.boost;
+        }, 0);
+
+        index.tokenStore.add(token, { ref: docRef, tf: tf });
+    }
+
+    index.eventEmitter.emit("add", doc, index);
+}
+
+function runPipeline(state, tokens) {
+    var stack = state.searchIndex.pipeline._stack;
+    var cache = state.pipelineCache;
+    var out = [];
+    for (var i = 0; i < tokens.length; i++) {
+        var token = tokens[i];
+        var result;
+        if (cache.has(token)) {
+            result = cache.get(token);
+        } else {
+            result = token;
+            for (var j = 0; j < stack.length; j++) {
+                result = stack[j](result, i, tokens);
+                if (result === void 0) break;
+            }
+            cache.set(token, result);
+        }
+        if (result !== void 0) out.push(result);
+    }
+    return out;
+}
+
+// lunr.SortedSet compares elements with < and >, as the default sort of arrays does for strings
+function sortedUnique(tokens) {
+    return Array.from(new Set(tokens)).sort();
+}
+
+// Return the index with its corpus tokens
+function getIndex(state) {
+    var index = state.searchIndex;
+    index.corpusTokens = lunr.SortedSet.load(sortedUnique(Array.from(state.corpusTokens)));
+    return index;
+}
+
 function createState(context) {
     return {
         searchIndex: createSearchIndex(getOption(context, "ignoreSpecialCharacters")),
+        // Result of the pipeline for each word
+        pipelineCache: new Map(),
+        // Tokens of all the documents
+        corpusTokens: new Set(),
         // Map of Lunr ref to document
         documentsStore: {},
         searchIndexEnabled: true,
@@ -106,7 +193,7 @@ module.exports = {
             };
 
             state.documentsStore[doc.url] = doc;
-            state.searchIndex.add(doc);
+            addDocument(state, doc);
 
             return page;
         },
@@ -120,7 +207,7 @@ module.exports = {
             return this.output.writeFile(
                 "search_index.json",
                 JSON.stringify({
-                    index: state.searchIndex,
+                    index: getIndex(state),
                     store: state.documentsStore
                 })
             );
