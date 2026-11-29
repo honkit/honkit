@@ -19,6 +19,18 @@ If you want to refresh force, please use `--reload` flag.
 $ honkit build --reload
 ```
 
+#### Why is my build slow?
+
+Use the `--profile` flag to see where the build spends time.
+
+```
+$ honkit build --reload --profile
+```
+
+It prints the time of each build phase, rendering step, theme helper, plugin hook, and the slowest pages.
+`--profile-output profile.json` also writes the result as JSON, which you can attach to an issue.
+With `--profile`, HonKit generates pages one by one to measure each page, so the total time can differ a little from a normal build.
+
 #### Does HonKit supports RTL/bi-directional text ?
 
 The HonKit format supports right to left, and bi-directional writing. To enable it, you either need to specify a language (ex: `ar`), or force HonKit to use RTL in your `book.json`:

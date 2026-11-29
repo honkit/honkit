@@ -30,9 +30,23 @@ const reloadOption = {
     defaults: false
 };
 
+const profileOption = {
+    name: "profile",
+    description: "Print where the build spends time: phases, plugin hooks, theme helpers and pages",
+    defaults: false
+};
+
+const profileOutputOption = {
+    name: "profile-output",
+    valueName: "file",
+    description: "Write the --profile result as JSON to the file (implies --profile)"
+};
+
 export default {
     log: logOptions,
     format: formatOption,
     timing: timingOption,
-    reload: reloadOption
+    reload: reloadOption,
+    profile: profileOption,
+    profileOutput: profileOutputOption
 };

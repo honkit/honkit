@@ -1,6 +1,7 @@
 import Promise from "../utils/promise";
 import timing from "../utils/timing";
 import Api from "../api";
+import { profileAsync } from "../utils/profile";
 
 function defaultGetArgument() {
     return undefined;
@@ -47,7 +48,7 @@ function callHook(name, getArgument, handleResult, output) {
                             return prev;
                         }
 
-                        return hook.call(context, prev);
+                        return profileAsync("hook", `${plugin.getName()} ${name}`, () => hook.call(context, prev));
                     },
                     arg
                 );

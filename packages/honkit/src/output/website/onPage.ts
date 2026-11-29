@@ -9,6 +9,7 @@ import writeFile from "../helper/writeFile";
 import getModifiers from "../getModifiers";
 import createTemplateEngine from "./createTemplateEngine";
 import fileToOutput from "../helper/fileToOutput";
+import { profilePageStep } from "../../utils/profile";
 
 /**
  * Write a page as a json file
@@ -36,9 +37,13 @@ function onPage(output, page) {
     const outputDirName = path.dirname(filePath);
     const basePath = LocationUtils.normalize(path.relative(outputDirName, "./"));
 
-    return Modifiers.modifyHTML(page, getModifiers(output, page)).then((resultPage) => {
+    return profilePageStep(file.getPath(), "modifyHTML", () =>
+        Modifiers.modifyHTML(page, getModifiers(output, page))
+    ).then((resultPage) => {
         // Generate the context
-        const context = JSONUtils.encodeOutputWithPage(output, resultPage);
+        const context = profilePageStep(file.getPath(), "context", () =>
+            JSONUtils.encodeOutputWithPage(output, resultPage)
+        );
         // @ts-expect-error ts-migrate(2339) FIXME: Property 'plugins' does not exist on type '{ summa... Remove this comment to see the full error message
         context.plugins = {
             resources: Plugins.listResources(plugins, resources).toJS()
@@ -68,11 +73,14 @@ function onPage(output, page) {
 
         // Render the theme
         return (
-            Templating.renderFile(engine, `${prefix}/page.html`, context)
-
+            profilePageStep(file.getPath(), "layout", () =>
+                Templating.renderFile(engine, `${prefix}/page.html`, context)
+            )
                 // Write it to the disk
                 .then((tplOut) => {
-                    return writeFile(output, filePath, tplOut.getContent());
+                    return profilePageStep(file.getPath(), "write", () =>
+                        writeFile(output, filePath, tplOut.getContent())
+                    );
                 })
         );
     });
