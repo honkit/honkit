@@ -36,7 +36,7 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:contract": "vitest run --project unit --coverage.enabled --coverage.include=src/utils/promise.ts src/utils/__tests__/promise.contract.test.ts src/utils/__tests__/objectPath.contract.test.ts",
+    "test:contract": "vitest run --project unit src/utils/__tests__/objectPath.contract.test.ts",
     "updateSnapshot": "vitest run -u"
   },
   "dependencies": {

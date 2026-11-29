@@ -1,5 +1,4 @@
 import Immutable from "immutable";
-import Promise from "../../utils/promise";
 import Plugin from "../../models/plugin";
 import validatePlugin from "../validatePlugin";
 
@@ -12,7 +11,7 @@ describe("validatePlugin", () => {
                 throw new Error("Should not be validate");
             },
             (err) => {
-                return Promise();
+                return Promise.resolve();
             }
         );
     });

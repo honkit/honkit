@@ -1,5 +1,4 @@
 import { loadHtml } from '@honkit/html';
-import Promise from "../../../utils/promise";
 import highlightCode from "../highlightCode";
 
 describe("highlightCode", () => {
@@ -10,7 +9,7 @@ describe("highlightCode", () => {
     }
 
     function doHighlightAsync(lang, code) {
-        return Promise().then(() => {
+        return Promise.resolve().then(() => {
             return doHighlight(lang, code);
         });
     }
