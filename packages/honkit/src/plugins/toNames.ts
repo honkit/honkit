@@ -6,6 +6,7 @@
  */
 function toNames(plugins) {
     return plugins
+        .valueSeq()
         .map((plugin) => {
             return plugin.getName();
         })

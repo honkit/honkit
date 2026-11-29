@@ -473,8 +473,8 @@ exports[`exports of honkit when the model File is exported, its fields and metho
 exports[`exports of honkit when the model Glossary is exported, its fields and methods match the snapshot 1`] = `
 {
   "fields": [
-    "entries",
     "file",
+    "glossaryEntries",
   ],
   "methods": [
     "getEntries",

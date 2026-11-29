@@ -32,7 +32,7 @@ class Book extends Immutable.Record({
     language: String(),
 
     // List of children, if multilingual (String -> Book)
-    books: Immutable.OrderedMap()
+    books: Immutable.OrderedMap() as Immutable.OrderedMap<string, any>
 }) {
     getLogger() {
         return this.get("logger");

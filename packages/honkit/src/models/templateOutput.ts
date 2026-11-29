@@ -1,5 +1,4 @@
 import Immutable from "immutable";
-import TemplateBlock from "./templateBlock";
 
 class TemplateOutput extends Immutable.Record(
     {
@@ -7,7 +6,7 @@ class TemplateOutput extends Immutable.Record(
         content: String(),
 
         // Map of blocks to replace / post process
-        blocks: Immutable.Map()
+        blocks: Immutable.Map<string, any>()
     },
     "TemplateOutput"
 ) {
@@ -15,7 +14,7 @@ class TemplateOutput extends Immutable.Record(
         return this.get("content");
     }
 
-    getBlocks(): TemplateBlock {
+    getBlocks(): Immutable.Map<string, any> {
         return this.get("blocks");
     }
 
