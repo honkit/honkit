@@ -44,6 +44,8 @@ Changed HTML is reported but does not fail the command, because a baseline on an
 
 - The book is fetched at the pinned commit with `git fetch --depth 1`.
 - Dependencies are installed with `--ignore-scripts`, because they are third-party code.
+  The build still runs the books' plugins with your permissions, and books without a lock file resolve the latest matching versions,
+  so run it in a disposable environment such as a CI job or a container.
 - The workspace HonKit is run with `NODE_PATH=<book>/node_modules`, so that it finds the plugins installed in the book.
 - Before comparing, the HTML is normalized: the generator version, build times and file times are removed.
 - `relaxEngines` widens `engines.gitbook` of the listed plugins. HonKit 4+ refuses plugins that declare a range such as `3.*`,

@@ -55,20 +55,20 @@
         "name": "misp-book-real-world",
         "private": true,
         "dependencies": {
-          "honkit": "^7.0.0",
-          "gitbook-plugin-advanced-emoji": "*",
-          "gitbook-plugin-anchors": "*",
-          "gitbook-plugin-atoc": "*",
-          "gitbook-plugin-codesnippet": "*",
-          "gitbook-plugin-github": "*",
-          "gitbook-plugin-image-class": "*",
-          "gitbook-plugin-last-modified": "*",
-          "gitbook-plugin-sitemap": "*"
+          "honkit": "7.0.4",
+          "gitbook-plugin-advanced-emoji": "0.2.2",
+          "gitbook-plugin-anchors": "0.7.1",
+          "gitbook-plugin-atoc": "1.0.3",
+          "gitbook-plugin-codesnippet": "1.2.0",
+          "gitbook-plugin-github": "3.0.0",
+          "gitbook-plugin-image-class": "1.0.5",
+          "gitbook-plugin-last-modified": "1.0.0",
+          "gitbook-plugin-sitemap": "1.2.0"
         }
       },
       "install": ["npm", "install"],
       "pages": ["index.html", "quick-start/index.html"],
-      "note": "Last commit before the book moved from HonKit to Quarto (MISP/misp-book#301). The repository has no package.json, so the plugins of its old CI are listed here."
+      "note": "Last commit before the book moved from HonKit to Quarto (MISP/misp-book#301). The repository has no package.json, so the plugins of its old CI are listed here with exact versions."
     },
     {
       "name": "javascript-plugin-architecture",

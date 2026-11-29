@@ -46,7 +46,17 @@ if (!existsSync(path.join(repoDir, "packages/honkit/lib"))) {
 }
 
 const run = (command, args, cwd) => {
-    const result = spawnSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    // npm is a .cmd script on Windows, which can be started only through a shell.
+    // The arguments come from books.json and this script, not from user input.
+    const result = spawnSync(command, args, {
+        cwd,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        shell: process.platform === "win32"
+    });
+    if (result.error) {
+        throw result.error;
+    }
     if (result.status !== 0) {
         throw new Error(`${command} ${args.join(" ")} failed in ${cwd}\n${result.stdout}\n${result.stderr}`);
     }
@@ -104,6 +114,8 @@ const parseLog = (log) => {
 const build = (honkitBin, bookDir, outputDir, env) =>
     new Promise((resolve) => {
         rmSync(outputDir, { recursive: true, force: true });
+        // The log is written next to the output, even when HonKit fails before it creates the output directory
+        mkdirSync(path.dirname(outputDir), { recursive: true });
         const startedAt = performance.now();
         const child = spawn(process.execPath, [honkitBin, "build", ".", outputDir], {
             cwd: bookDir,
@@ -178,6 +190,9 @@ const startServer = (rootDir, port) =>
         });
         server.stdout.once("data", () => resolve(server));
         server.once("error", reject);
+        server.once("exit", (code, signal) => {
+            reject(new Error(`Static server on port ${port} exited before it was ready (${signal ?? code})`));
+        });
     });
 
 // Open the sample pages and collect what a reader would notice: uncaught errors,
@@ -370,8 +385,14 @@ const main = async () => {
     // that the baseline output does not have.
     const failed = report.books.filter((result) => {
         if (result.error || result.candidate?.exitCode !== 0) return true;
-        const known = new Set((result.browser?.baseline ?? []).flatMap((check) => check.problems));
-        return (result.browser?.candidate ?? []).some((check) => check.problems.some((problem) => !known.has(problem)));
+        // Compare page by page, so that an error that starts on another page is not hidden by the baseline
+        const knownByPage = new Map(
+            (result.browser?.baseline ?? []).map((check) => [check.page, new Set(check.problems)])
+        );
+        return (result.browser?.candidate ?? []).some((check) => {
+            const known = knownByPage.get(check.page);
+            return check.problems.some((problem) => !known?.has(problem));
+        });
     });
     if (failed.length) {
         console.error(`Failed: ${failed.map((result) => result.name).join(", ")}`);
