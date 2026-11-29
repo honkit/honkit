@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795924617731,
+  "lastUpdate": 1795925282993,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -14320,6 +14320,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.31,
             "range": "±1.01%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0d2dd830b940504a84a07c2a05cf6b5c062db407",
+          "message": "test: migrate jest and mocha to vitest (#592)\n\n<!-- claude-projects-attribution: {\"github_login\":\"azu\"} -->\n_Requested by **azu** · [project\nthread](https://claude.ai/code/project/chan_01FvVoMEtg1FrLMj68qGru4t?thread=cmsg_01FvVoMEtg1FrLMj68qGru4tWYqQQrL41rvZNbkEL68Dek)_\n\n## What\n\nReplace Jest and Mocha with [Vitest](https://vitest.dev/) 4 in every\npackage that has tests (step T11 of the optimization plan).\n\n| Package | Before | After |\n| --- | --- | --- |\n| honkit | Jest + ts-jest | Vitest (projects: `unit` / `integration`) |\n| @honkit/markdown, asciidoc, markup-it, markdown-legacy | Jest +\nts-jest | Vitest |\n| @honkit/html | Mocha + ts-node | Vitest |\n| examples/benchmark | Jest + ts-jest | Vitest |\n\nJest, ts-jest, Mocha, ts-node, jest-diff, jest-mock-process,\n@relmify/jest-serializer-strip-ansi and @types/jest are removed from the\nlockfile.\n\n## How\n\n- `globals: true` keeps `describe` / `it` / `expect` as globals, so most\ntest files are unchanged. `vitest/globals` types are referenced from\n`src/types/vitest.d.ts`.\n- honkit keeps the unit/integration split of #587 as Vitest projects.\n`test:unit` and `test:integration` run `vitest run --project\nunit|integration`. Integration tests are `*.integration.test.ts` only\n(the old `snapshot-*.ts` / `serve-integration.test.ts` are gone, and\n`cli/__tests__/build-integration.test.ts` is being renamed in a\nfollow-up T4 PR).\n- Tests added on master while this PR was open (#582, #586, #588, #589,\n#591, #594) are ported too (`jest.spyOn` → `vi.spyOn`, `jest.setTimeout`\n→ `vi.setConfig`).\n- Integration helper (`__helpers__/integration.ts`): the update mode is\nread from the public `snapshotState.snapshotUpdateState` instead of\nJest's private `_updateSnapshot`, and the diff comes from\n`@vitest/utils/diff` instead of `jest-diff`. Checked by hand: a missing\nsnapshot directory fails with `CI=true` and is written without it, a\nchanged file fails, and `vitest run -u` restores it.\n- `e2e.test.ts`: `jest-mock-process` → `vi.spyOn(process.stdout,\n\"write\")`, the strip-ansi serializer → `util.stripVTControlCharacters`.\n- `jest.setTimeout()` → `vi.setConfig({ testTimeout })`, mocha `before`\n→ `beforeAll`.\n- oxlint env `jest` → `vitest`.\n\n### Tests that depended on Jest behavior\n\n- `models/__tests__/config.ts`: `getPluginDependencies` had its `expect`\ndirectly in a `describe` (no `it`). Vitest fails an empty suite, so it\nis now an `it`. This is the +1 in the test count.\n- `markdown-legacy/__tests__/summary.js`: assigned to an undeclared\n`PART`. Vitest runs files in strict mode, so it is declared now.\n\n### Why Vitest 4, not 5\n\nVitest 5 requires Node.js `^22.12.0 || ^24 || >=26`. HonKit supports\nNode.js 20.18.1+ and CI tests Node.js 20, so Vitest 4.1.12 (`node:\n^20.0.0 || ^22.0.0 || >=24.0.0`) is used. Upgrading to 5 can happen when\nNode.js 20 is dropped.\n\nVite is pinned to `^6.4.6` with `pnpm.overrides`. Vitest 4 would\notherwise install Vite 8, whose Rolldown bindings need Node.js `^20.19.0\n|| >=22.12.0`, so tests would not start on `.node-version` (v22.7.0) or\non the 20.18.1 floor.\n\n## Snapshots\n\n- `__snapshots__/<fixture>/` of the integration tests: no change.\n- `.snap` files: only the header and the key format change (Vitest joins\nnames with ` > `, Jest with a space or `: `). I compared every value of\nthe old and the new files with a script: all values are byte-identical\n(honkit 3 files, markdown-legacy 1 file).\n- Inline snapshots: no change.\n- `examples/benchmark` (separate commit): the jsprimer snapshot was\nwritten by an old Jest (`Object {` format) and before theme/plugin\nchanges, so it already did not match with Jest. It is regenerated. This\ntest is not run in CI.\n\n## Results (local, Node.js 22, on top of master 75f16ae)\n\n- `pnpm run test:unit`: honkit 413 passed / 3 skipped, markup-it 123,\nmarkdown 27, asciidoc 20, markdown-legacy 32, html 19 (same counts as\nJest/Mocha, +1 in honkit for the `config.ts` fix)\n- `pnpm run test:integration`: 13 files, 61 passed / 3 todo\n- Compared with master, no file under the integration\n`__snapshots__/<fixture>/` directories changes\n- `pnpm run build` (tsc type-checks the test files), `pnpm run lint` and\n`pnpm run format:check` pass\n- Build performance CI: no change (test-only PR)\n\n## Merge order\n\n#587 is merged and its split is kept. Open test PRs that use `jest.*`\nAPIs need `vi.*` after this lands.\n\nA follow-up (held for v8) upgrades to Vitest 5 and drops Node.js 20.\n\nhttps://claude.ai/code/session_01TSdrAHCBXsiBSs2xb1YC3y\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T04:07:11Z",
+          "tree_id": "7324514322dcd29f6ad9214d503506a2b01f6634",
+          "url": "https://github.com/honkit/honkit/commit/0d2dd830b940504a84a07c2a05cf6b5c062db407"
+        },
+        "date": 1795925281964,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.37,
+            "range": "±2.51%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
