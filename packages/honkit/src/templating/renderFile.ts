@@ -31,7 +31,7 @@ function renderTemplateFile(engine, filePath, context) {
                 });
             }
 
-            return render(engine, result.path, result.src, context);
+            return render(engine, result.path, result.src, context, true);
         });
 }
 
