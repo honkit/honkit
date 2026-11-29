@@ -1,0 +1,9 @@
+{
+    "title": "Basic Fixture",
+    "description": "A small book for integration tests",
+    "author": "HonKit",
+    "language": "en",
+    "variables": {
+        "product": "HonKit"
+    }
+}
