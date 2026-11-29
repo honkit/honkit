@@ -4,7 +4,7 @@ import { run } from "../../bin";
 import { createTmpDirWithRealPath } from "../../fs/tmpdir";
 import { disableProfile, type ProfileReport } from "../../utils/profile";
 
-jest.setTimeout(60000);
+vi.setConfig({ testTimeout: 60000 });
 
 /**
  * Integration tests for `honkit build --profile`
@@ -31,7 +31,7 @@ describe("build --profile", () => {
 
     afterEach(() => {
         disableProfile();
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
         fs.rmSync(tempDir, { recursive: true, force: true });
     });
 
@@ -46,7 +46,7 @@ describe("build --profile", () => {
     it("when --profile-output is given, writes a JSON report with phases, pages and helpers", async () => {
         const outputDir = path.join(tempDir, "_book");
         const profileFile = path.join(tempDir, "profile", "result.json");
-        const write = jest.spyOn(process.stdout, "write").mockImplementation(() => true);
+        const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
         await run([
             process.argv[0],
             "honkit",
@@ -85,7 +85,7 @@ describe("build --profile", () => {
     it("when --profile is given, the output files are the same as a normal build", async () => {
         const normalDir = path.join(tempDir, "_normal");
         const profiledDir = path.join(tempDir, "_profiled");
-        jest.spyOn(process.stdout, "write").mockImplementation(() => true);
+        vi.spyOn(process.stdout, "write").mockImplementation(() => true);
         await run([process.argv[0], "honkit", "build", tempDir, normalDir, "--reload", "--log", "error"]);
         disableProfile();
         await run([process.argv[0], "honkit", "build", tempDir, profiledDir, "--reload", "--log", "error", "--profile"]);
@@ -101,7 +101,7 @@ describe("build --profile", () => {
         }
         fs.writeFileSync(path.join(bookDir, "LANGS.md"), "# Languages\n\n* [English](en/)\n* [日本語](ja/)\n");
         const profileFile = path.join(tempDir, "multilingual-profile.json");
-        jest.spyOn(process.stdout, "write").mockImplementation(() => true);
+        vi.spyOn(process.stdout, "write").mockImplementation(() => true);
         await run([
             process.argv[0],
             "honkit",
