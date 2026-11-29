@@ -34,6 +34,7 @@ const LIST_ITEM = /^(\s*(?:[-*+]|\d{1,9}[.)]))(?:([ \t]+)\S|[ \t]*$)/;
 // a heading is a block of one line
 const HEADING = /^ {0,3}#/;
 const INDENTED = /^(?: {4}|\t)/;
+const RAW_HTML_BLOCK = /^ {0,3}<(pre|script|style|textarea)(?=[\s>]|$)/i;
 // "#Title", "##Title##". "#" followed by a space (also a full-width space) is a heading in CommonMark too.
 const HEADING_WITHOUT_SPACE = /^( {0,3}#{1,6})(?=[^#\s])/;
 // "[text](address with spaces)" or the same for an image.
@@ -45,7 +46,7 @@ const CODE_TAG_WITH_BACKTICK = /<code>(`+)<\/code>/g;
 // "[name]: address" or "[name]: address "title"", as both parsers read it. "[^name]:" is a footnote.
 // A line with other text after the address is a paragraph, not a definition.
 const LINK_DEFINITION =
-    /^ {0,3}\[(?!\^)((?:\\.|[^\]\\])+)\]:[ \t]*((?:<[^<>\s]+>|[^\s<>]+)(?:[ \t]+(?:"[^"]*"|\([^()]*\)))?)[ \t]*$/;
+    /^ {0,3}\[(?!\^)((?:\\.|[^\]\\])+)\]:[ \t]*((?:<[^<>\s]+>|[^\s<>]+)(?:[ \t]+(?:"(?:\\.|[^"\\])*"|\([^()]*\)))?)[ \t]*$/;
 // Inline code and template tags are not read as Markdown. They are hidden before the search.
 // A template tag can be anywhere in the source and can go over several lines.
 // Inline code on one line is matched in the same pass, so that "{{" in inline code does not open a template tag.
@@ -125,6 +126,7 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
     let fence: string | null = null;
     let inFrontMatter = /^---\r?$/.test(lines[0] ?? "");
     let inComment = false;
+    let rawHtmlEnd: string | null = null;
     let inList = false;
     // column where the text of the last list item starts
     let listContentIndent = 0;
@@ -154,6 +156,21 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
         }
         if (fenceMatch) {
             fence = fenceMatch[1];
+            previousIsBlank = false;
+            return endBlock();
+        }
+
+        // "<pre>", "<script>" and "<style>": the lines up to the closing tag are not read as Markdown
+        if (rawHtmlEnd) {
+            if (line.toLowerCase().includes(rawHtmlEnd)) {
+                rawHtmlEnd = null;
+            }
+            return endBlock();
+        }
+        const rawHtml = RAW_HTML_BLOCK.exec(line);
+        if (rawHtml) {
+            const end = `</${rawHtml[1].toLowerCase()}>`;
+            rawHtmlEnd = line.toLowerCase().includes(end) ? null : end;
             previousIsBlank = false;
             return endBlock();
         }
@@ -211,7 +228,7 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
             definitions.push({
                 // CommonMark compares the names without case and with one space for each run of spaces
                 name: definition[1].trim().replace(/\s+/g, " ").toLowerCase(),
-                target: line.slice(line.length - definition[2].length).trim(),
+                target: line.trimEnd().slice(-definition[2].length),
                 index,
                 lineStart,
                 line

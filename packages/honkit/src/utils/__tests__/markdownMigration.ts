@@ -194,6 +194,13 @@ describe("applyMarkdownMigration", () => {
             );
         });
 
+        it("does not report a tag in a pre block", () => {
+            expect(find("<pre><code>`</code> and `x`</pre>\n")).toEqual([]);
+            expect(find("<pre>\n<code>`</code> and `x`\n[a](b c.md)\n</pre>\n\n[a](b c.md)\n")).toEqual([
+                { kind: "link", line: 6, text: "[a](b c.md)", replacement: "[a](<b c.md>)" }
+            ]);
+        });
+
         it("does not report a tag that is the text of inline code", () => {
             expect(find("Use ``<code>`</code>`` and `x`.\n")).toEqual([]);
         });
@@ -221,6 +228,14 @@ describe("applyMarkdownMigration", () => {
         it("does not read a line with text after the address as a definition", () => {
             expect(find("[a][]\n\n[a]: The old page is gone.\n\n[a]: two.md\n")).toEqual([]);
             expect(find("[a][]\n\n[a]: two.md\n\n[a]: The old page is gone.\n")).toEqual([]);
+        });
+
+        it("compares the whole address when the lines end with spaces", () => {
+            expect(fix("[a][]\n\n[a]: v1/guide.md  \n[a]: v2/guide.md  \n")).toBe("[a][]\n\n[a]: v2/guide.md  \n");
+        });
+
+        it("reads a title with an escaped quote", () => {
+            expect(fix('[a][]\n\n[a]: old.md "The \\"old\\" guide"\n[a]: new.md\n')).toBe("[a][]\n\n[a]: new.md\n");
         });
 
         it("reads a definition with a title or angle brackets", () => {
