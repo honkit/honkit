@@ -1,4 +1,5 @@
-import { Marked, Renderer } from "marked";
+import { Marked } from "marked";
+import markedCjkFriendly from "marked-cjk-friendly";
 
 const escapeReplacements: Record<string, string> = {
     "&": "&amp;",
@@ -25,49 +26,6 @@ const FOOTNOTE_REFERENCE = /^\[\^([^\]\s]+)\]/;
 // A definition is one line, as in kramed. The next line starts a new block.
 const FOOTNOTE_DEFINITION = /^ {0,3}\[\^([^\]\s]+)\]: *([^\n]*)(?:\n|$)/;
 
-// A character reference that is already written in the source is not escaped again.
-function escapeAttribute(text: string) {
-    return text
-        .replace(/&(?!(?:#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/g, "&amp;")
-        .replace(/[<>"']/g, (character) => escapeReplacements[character]);
-}
-
-// "[text](path with space.md)": kramed reads a link whose address has spaces, and SUMMARY.md files rely on it.
-// The text can hold one level of brackets, and a title in double quotes can follow the address.
-// An address without a space, or with a quote or a parenthesis, is left to marked.
-const LINK_WITH_SPACES =
-    /^(!?)\[((?:\\.|[^[\]\\\n]|\[[^[\]\n]*\])*)\]\([ \t]*([^\s()<>"'][^()<>"'\n]*?[ \t][^()<>"'\n]*?[^\s()<>"'])(?:[ \t]+"([^"\n]*)")?[ \t]*\)/;
-
-// The default renderer of marked writes this address, and the address of the source replaces it.
-const ADDRESS_PLACEHOLDER = "honkit-address-placeholder";
-
-// "**text**" with no "*" inside.
-const STRONG = /^\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*(?!\*)/;
-const PUNCTUATION = /[\p{P}\p{S}]/u;
-const WHITESPACE = /\s/;
-
-function lastCharacter(text: string) {
-    return Array.from(text).pop() ?? "";
-}
-
-function firstCharacter(text: string) {
-    return Array.from(text)[0] ?? "";
-}
-
-/**
- * CommonMark does not read "**強調。**テキスト" as a strong emphasis, because a punctuation character next to "**"
- * needs a space or a punctuation character on its other side. Text without spaces between words, such as Japanese,
- * breaks this rule often, and kramed reads it as a strong emphasis.
- * Returns true if CommonMark rejects the delimiters for this reason.
- */
-function isRejectedByPunctuationRule(before: string, content: string, after: string) {
-    const isOutside = (character: string) =>
-        character === "" || WHITESPACE.test(character) || PUNCTUATION.test(character);
-    const opens = !PUNCTUATION.test(firstCharacter(content)) || isOutside(before);
-    const closes = !PUNCTUATION.test(lastCharacter(content)) || isOutside(after);
-    return !opens || !closes;
-}
-
 export type TemplateToken = {
     type: "template";
     raw: string;
@@ -78,6 +36,13 @@ export function createMarked() {
         // GitHub Flavored Markdown: tables, strikethrough, task lists and autolinks
         gfm: true
     });
+
+    // The only addition to CommonMark and GFM that changes how Markdown is read.
+    // "**強調。**テキスト" is a strong emphasis, as in kramed. CommonMark does not read it,
+    // because a punctuation character next to "**" needs a space or a punctuation character on its other side.
+    // Text without spaces between words, such as Japanese, Chinese and Korean, hits this rule often.
+    // https://github.com/tats-u/markdown-cjk-friendly
+    marked.use(markedCjkFriendly());
 
     marked.use({
         extensions: [
@@ -98,38 +63,6 @@ export function createMarked() {
                     // A template tag is written as it is. HonKit renders templates before it converts Markdown,
                     // so a tag that is still here belongs to the output.
                     return token.raw;
-                }
-            },
-            {
-                name: "linkWithSpaces",
-                level: "inline",
-                start(src: string) {
-                    return src.match(/!?\[/)?.index;
-                },
-                tokenizer(src: string) {
-                    const match = LINK_WITH_SPACES.exec(src);
-                    if (!match) {
-                        return undefined;
-                    }
-                    const [raw, image, text, href, title = null] = match;
-                    // The text is read as marked reads the text of a link:
-                    // a bare URL in it is not a link, and a link in it replaces this link.
-                    const state = this.lexer.state as { inLink: boolean; linkEmitted: boolean };
-                    const { inLink, linkEmitted } = state;
-                    state.inLink = true;
-                    state.linkEmitted = false;
-                    const tokens = this.lexer.inlineTokens(text);
-                    const hasLink = state.linkEmitted;
-                    state.inLink = inLink;
-                    state.linkEmitted = linkEmitted;
-                    if (image) {
-                        return { type: "image", raw, href, title, text, tokens };
-                    }
-                    if (hasLink) {
-                        return undefined;
-                    }
-                    state.linkEmitted = true;
-                    return { type: "link", raw, href, title, text, tokens };
                 }
             },
             {
@@ -185,32 +118,6 @@ export function createMarked() {
             }
         ],
         tokenizer: {
-            // "~text~" stays as text. marked reads "~~text~~".
-            del(src: string) {
-                if (src.startsWith("~") && !src.startsWith("~~")) {
-                    return undefined;
-                }
-                return false;
-            },
-            // maskedSrc is the whole inline text, in which marked has hidden code, links and escaped characters,
-            // so that "**" inside them does not close the emphasis.
-            emStrong(src: string, maskedSrc: string, prevChar = "") {
-                if (!src.startsWith("**") || prevChar === "*") {
-                    return false;
-                }
-                const match = STRONG.exec(maskedSrc.slice(maskedSrc.length - src.length));
-                if (!match) {
-                    return false;
-                }
-                const raw = src.slice(0, match[0].length);
-                const text = raw.slice(2, -2);
-                const after = firstCharacter(src.slice(raw.length));
-                if (!isRejectedByPunctuationRule(prevChar, text, after)) {
-                    // marked reads the strong emphasis.
-                    return false;
-                }
-                return { type: "strong", raw, text, tokens: this.lexer.inlineTokens(text) };
-            },
             // The id is taken from the source of the heading, before its text is read as Markdown.
             // Otherwise an id such as "_intro_" would be read as an emphasis.
             heading(src: string) {
@@ -259,21 +166,6 @@ export function createMarked() {
                     return `<h${depth}>${text}</h${depth}>\n`;
                 }
                 return `<h${depth} id="${match[1]}">${text.slice(0, match.index)}</h${depth}>\n`;
-            },
-            // The address of a link or an image is written as it is in the source, as kramed does.
-            // HonKit resolves the address to a page or a file later, and "日本語.md" has to stay "日本語.md" for that.
-            // Everything else is written by the default renderer of marked.
-            link(token) {
-                const html = Renderer.prototype.link.call(this, { ...token, href: ADDRESS_PLACEHOLDER });
-                // The address of "<https://example.com/?a&amp;b>" is literal text. In other links,
-                // a character reference in the address stays a character reference.
-                const isAutolink = (token as { autolink?: boolean }).autolink;
-                const href = isAutolink ? escapeHTML(token.href) : escapeAttribute(token.href);
-                return html.replace(ADDRESS_PLACEHOLDER, () => href);
-            },
-            image(token) {
-                const html = Renderer.prototype.image.call(this, { ...token, href: ADDRESS_PLACEHOLDER });
-                return html.replace(ADDRESS_PLACEHOLDER, () => escapeAttribute(token.href));
             },
             // Alignment of a table cell is written as a style, as kramed does.
             tablecell({ tokens, header, align }) {

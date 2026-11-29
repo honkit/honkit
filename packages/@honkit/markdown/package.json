@@ -40,7 +40,8 @@
     "dependencies": {
         "@honkit/html": "workspace:*",
         "markdown-escape": "^1.1.0",
-        "marked": "18.3.0"
+        "marked": "18.3.0",
+        "marked-cjk-friendly": "0.1.3"
     },
     "devDependencies": {
         "@honkit/markdown-legacy": "workspace:*",

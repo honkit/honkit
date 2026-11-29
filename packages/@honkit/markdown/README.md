@@ -28,11 +28,11 @@ The HTML is the same for the following points, because themes and plugins depend
 - Footnotes are written in the same HTML
 - Code blocks and inline code are wrapped in `{% raw %}` before templates are rendered, in the same range:
   code blocks at the top level, and inline code directly in a paragraph or a heading at the top level
-- The address of a link or an image is written as it is in the source. `[a](日本語.md)` writes `href="日本語.md"`
-- A link whose address has spaces is read: `[a](path with space.md)`
-- A strong emphasis with punctuation inside and a letter outside is read: `**強調。**テキスト`.
-  CommonMark does not read it, and text without spaces between words (such as Japanese) hits this often
-- Only `~~text~~` is a strikethrough. `~text~` stays as text
+
+Text is read by the rules of CommonMark and GitHub Flavored Markdown. Behavior of the legacy parser that breaks these rules is not kept.
+The one addition is [marked-cjk-friendly](https://github.com/tats-u/markdown-cjk-friendly):
+an emphasis with punctuation inside and a letter of Chinese, Japanese or Korean outside is read (`**強調。**テキスト`),
+as the legacy parser reads it. CommonMark alone does not read it.
 
 The known differences are the following. They follow CommonMark and GitHub Flavored Markdown.
 
@@ -45,6 +45,10 @@ Inline
 - `***both***` is written as `<em><strong>`, not `<strong><em>`.
 - Inline code keeps its spaces except one on each side. The legacy parser removes them all.
 - A parenthesis in the address of a link is read: `[a](https://example.com/a_(b))`.
+- An address with spaces needs angle brackets or `%20`: `[a](<path with space.md>)`.
+  `[a](path with space.md)` is not a link. This applies to `SUMMARY.md` too.
+- The address of a link or an image is percent-encoded: `[a](日本語.md)` writes `href="%E6%97%A5%E6%9C%AC%E8%AA%9E.md"`.
+- `~text~` is a strikethrough, like `~~text~~`.
 - Numeric character references are written as the character: `&#169;` becomes `©`.
 - A backslash at the end of a line is a line break.
 - `*` and `_` in math (`$$x * y * z$$`) are read as Markdown in fewer cases.

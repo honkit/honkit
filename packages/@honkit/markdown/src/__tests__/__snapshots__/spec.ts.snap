@@ -722,7 +722,7 @@ exports[`page: block Markdown to HTML > emphasis > space after the opening ** 1`
 
 exports[`page: block Markdown to HTML > emphasis > strikethrough 1`] = `
 {
-  "html": "<p><del>del</del> and ~one tilde~</p>
+  "html": "<p><del>del</del> and <del>one tilde</del></p>
 ",
   "source": "~~del~~ and ~one tilde~
 ",
@@ -1107,7 +1107,7 @@ exports[`page: block Markdown to HTML > link > parenthesis in the URL 1`] = `
 
 exports[`page: block Markdown to HTML > link > percent-encoded and non-ASCII URL 1`] = `
 {
-  "html": "<p><a href="a%20b.md">a</a> <a href="日本語.md">b</a></p>
+  "html": "<p><a href="a%20b.md">a</a> <a href="%E6%97%A5%E6%9C%AC%E8%AA%9E.md">b</a></p>
 ",
   "source": "[a](a%20b.md) [b](日本語.md)
 ",
@@ -1136,7 +1136,7 @@ exports[`page: block Markdown to HTML > link > relative .md link 1`] = `
 
 exports[`page: block Markdown to HTML > link > space in the URL with <> 1`] = `
 {
-  "html": "<p><a href="path with space.md">a</a></p>
+  "html": "<p><a href="path%20with%20space.md">a</a></p>
 ",
   "source": "[a](<path with space.md>)
 ",
@@ -2017,12 +2017,11 @@ exports[`summary: parsed structure > space in the path 1`] = `
         "articles": [
           {
             "articles": [],
-            "ref": "path with space.md",
-            "title": "Raw space",
+            "title": "[Raw space](path with space.md)",
           },
           {
             "articles": [],
-            "ref": "path with space.md",
+            "ref": "path%20with%20space.md",
             "title": "Brackets",
           },
           {
