@@ -48,6 +48,10 @@ const VERSION_OBJECT_KEYS = new Set(["gitbook", "honkit"]);
  * - `mtime` of every file (SUMMARY.md, README.md, the page)
  * - `version` and `time` of `gitbook` and `honkit`
  * The other values, such as the `version` of the json format itself, are kept.
+ *
+ * The keys of every object are sorted. The order of arrays is kept.
+ * The pages are rendered in parallel, so the key order of `search_index.json` changes between builds.
+ * The key order of a JSON object has no meaning, so it is not a part of the snapshot.
  */
 function normalizeJsonValue(value: unknown, parentKey?: string): unknown {
     if (Array.isArray(value)) {
@@ -57,7 +61,8 @@ function normalizeJsonValue(value: unknown, parentKey?: string): unknown {
         return value;
     }
     const result: Record<string, unknown> = {};
-    for (const [key, child] of Object.entries(value)) {
+    for (const key of Object.keys(value).sort()) {
+        const child = (value as Record<string, unknown>)[key];
         if (key === "mtime" && typeof child === "string") {
             result[key] = "<MTIME>";
         } else if (parentKey !== undefined && VERSION_OBJECT_KEYS.has(parentKey) && key === "version") {
@@ -72,7 +77,7 @@ function normalizeJsonValue(value: unknown, parentKey?: string): unknown {
 }
 
 /**
- * Print as indented JSON to make the diff readable
+ * Print as indented JSON with sorted keys to make the diff readable
  */
 export function normalizeJson(content: string): string {
     return `${JSON.stringify(normalizeJsonValue(JSON.parse(content)), null, 2)}\n`;
