@@ -41,6 +41,9 @@ importers:
       commonmark-spec:
         specifier: 0.31.2
         version: 0.31.2
+      front-matter:
+        specifier: ^2.3.0
+        version: 2.3.0
       honkit:
         specifier: workspace:*
         version: link:../packages/honkit

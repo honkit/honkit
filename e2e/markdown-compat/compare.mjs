@@ -22,6 +22,7 @@ import { Marked } from "marked";
 
 const require = createRequire(import.meta.url);
 const { tests: specExamples } = require("commonmark-spec");
+const frontMatter = require("front-matter");
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const e2eDir = path.resolve(scriptDir, "..");
@@ -48,9 +49,8 @@ const candidates = {
     marked: (source) => marked.parse(source)
 };
 
-// Front matter can be empty and can end with "---" or "...", as the front-matter package of HonKit accepts.
-const stripFrontMatter = (source) =>
-    source.replace(/^\uFEFF?---[ \t]*\r?\n(?:[\s\S]*?\r?\n)?(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/, "");
+// HonKit removes front matter with the front-matter package before it converts Markdown.
+const stripFrontMatter = (source) => frontMatter(source).body;
 
 // Apply a change only outside <pre>, because spaces and line breaks inside <pre> are shown to the reader.
 const outsidePre = (html, change) =>
@@ -170,7 +170,11 @@ const kinds = [
     {
         name: "code-block-blank-line",
         description: "Lines of code blocks that hold only spaces: kramed empties them, marked keeps the spaces",
-        apply: (html) => insidePre(html, (part) => part.replace(/^[ \t]+$/gm, ""))
+        apply: (html) =>
+            insidePre(html, (part) =>
+                // The first line of the code follows the opening tags directly.
+                part.replace(/^(<pre\b[^>]*>(?:<code\b[^>]*>)?)[ \t]+$/m, "$1").replace(/^[ \t]+$/gm, "")
+            )
     },
     {
         name: "code-span-space",
