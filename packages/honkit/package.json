@@ -25,6 +25,7 @@
   },
   "files": [
     "bin",
+    "builtin-plugins",
     "lib",
     "!__tests__"
   ],
@@ -32,11 +33,11 @@
     "prepublishOnly": "npm run clean && npm run build",
     "build": "tsc -p .",
     "clean": "rimraf lib/",
-    "test": "jest src",
-    "test:unit": "jest --selectProjects unit src",
-    "test:integration": "jest --selectProjects integration src",
-    "test:contract": "jest --config jest.contract.config.js --coverage src/utils/__tests__/promise.contract.test.ts src/utils/__tests__/objectPath.contract.test.ts",
-    "updateSnapshot": "jest src -u"
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:contract": "vitest run --project unit --coverage.enabled --coverage.include=src/utils/promise.ts src/utils/__tests__/promise.contract.test.ts src/utils/__tests__/objectPath.contract.test.ts",
+    "updateSnapshot": "vitest run -u"
   },
   "dependencies": {
     "@honkit/asciidoc": "workspace:*",
@@ -62,7 +63,6 @@
     "extend": "^3.0.2",
     "flat-cache": "^4.0.1",
     "front-matter": "^2.3.0",
-    "gitbook-plugin-livereload": "^0.0.1",
     "gitbook-plugin-search": "^2.2.1",
     "github-slugid": "^1.0.1",
     "i18n-t": "^1.0.1",
@@ -81,23 +81,20 @@
     "open": "^7.4.2",
     "resolve": "^1.22.8",
     "semver": "^7.6.3",
-    "send": "^0.19.2",
-    "tiny-lr": "^1.1.1"
+    "send": "^0.19.2"
   },
   "devDependencies": {
     "@honkit/internal-test-utils": "workspace:*",
-    "@relmify/jest-serializer-strip-ansi": "^1.0.2",
-    "@types/jest": "^29.5.13",
     "@types/node": "^22.7.4",
     "@types/nunjucks": "^3.2.6",
     "@types/ws": "^8.5.12",
+    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/utils": "^4.1.12",
     "honkit-plugin-recorder": "link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder",
-    "jest": "^29.7.0",
-    "jest-diff": "^29.7.0",
-    "jest-mock-process": "^2.0.0",
     "object-path": "^0.11.8",
     "rimraf": "^6.0.1",
     "typescript": "^5.6.2",
+    "vitest": "^4.1.12",
     "ws": "^8.18.0"
   }
 }

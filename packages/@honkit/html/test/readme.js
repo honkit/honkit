@@ -5,7 +5,7 @@ import html from "../";
 describe("Readme parsing", () => {
     let LEXED;
     
-    before(() => {
+    beforeAll(() => {
         const CONTENT = fs.readFileSync(path.join(__dirname, "./fixtures/README.html"), "utf8");
         LEXED = html.readme(CONTENT);
     });

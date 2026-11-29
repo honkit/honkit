@@ -15,7 +15,7 @@ import { createTmpDirWithRealPath } from "../../fs/tmpdir";
  * This is a black-box test that only checks input (book files) and output (generated files).
  */
 
-jest.setTimeout(60000);
+vi.setConfig({ testTimeout: 60000 });
 
 describe("build integration", () => {
     let tempDir: string;

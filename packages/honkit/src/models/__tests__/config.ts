@@ -87,7 +87,7 @@ describe("Config", () => {
         });
     });
 
-    describe("getPluginDependencies", () => {
+    it("getPluginDependencies returns the dependencies of the plugins", () => {
         const config = Config.createWithValues({
             plugins: [
                 "example",

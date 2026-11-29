@@ -1,4 +1,3 @@
-import tinylr from "tiny-lr";
 import open from "open";
 import Immutable from "immutable";
 import Parse from "../parse";
@@ -14,16 +13,14 @@ import watch from "./watch";
 import { shouldFullRebuild } from "./shouldFullRebuild";
 import { clearCache } from "../output/page-cache";
 import fs from "fs";
+import { LIVERELOAD_DEFAULT_PORT, LivereloadServer } from "./livereload";
 
-let server, lrServer, lrPath;
+let server, lrPath;
+let lrServer: LivereloadServer | undefined;
 
 function triggerLiveReload() {
     if (lrPath) {
-        lrServer.changed({
-            body: {
-                files: [lrPath]
-            }
-        });
+        lrServer.changed([lrPath]);
     }
 }
 
@@ -40,6 +37,8 @@ function waitForCtrlC() {
 function startServer(args, kwargs) {
     const outputFolder = getOutputFolder(args);
     const port = kwargs.port;
+    // The port that the server listens on: `--lrport 0` lets the OS choose a free port
+    const lrport = lrServer ? lrServer.port : Number(kwargs.lrport);
     const browser = kwargs["browser"];
     const book = getBook(args, kwargs);
     const hasWatch = kwargs["watch"];
@@ -57,6 +56,7 @@ function startServer(args, kwargs) {
             book,
             outputFolder,
             hasLiveReloading,
+            lrport,
             Generator,
             reload
         }).then((output) => {
@@ -129,6 +129,7 @@ function startServer(args, kwargs) {
                         book,
                         outputFolder,
                         hasLiveReloading,
+                        lrport,
                         Generator,
                         reload
                     })
@@ -153,7 +154,22 @@ function startServer(args, kwargs) {
         });
 }
 
-function generateBook({ book, outputFolder, hasLiveReloading, Generator, reload }) {
+/**
+ * Tell the script of the livereload plugin the port of the livereload server.
+ *
+ * The script connects to the default port when the option is not set.
+ * The option is not added for the default port, so that the output is the same as before,
+ * but a port that the book sets itself is replaced: the page must connect to the server of this process.
+ */
+function setLivereloadPort(config, lrport: number) {
+    const key = "pluginsConfig.livereload.port";
+    if (lrport === LIVERELOAD_DEFAULT_PORT && config.getValue(key) === undefined) {
+        return config;
+    }
+    return config.setValue(key, lrport);
+}
+
+function generateBook({ book, outputFolder, hasLiveReloading, lrport, Generator, reload }) {
     // Stop server if running
     if (reload) {
         book.getLogger().info.ok(`Clear cache`);
@@ -166,7 +182,14 @@ function generateBook({ book, outputFolder, hasLiveReloading, Generator, reload 
             let config = resultBook.getConfig();
             // @ts-expect-error ts-migrate(2554) FIXME: Expected 3 arguments, but got 2.
             config = Modifiers.Config.addPlugin(config, "livereload");
-            resultBook = resultBook.set("config", config);
+            resultBook = resultBook.set("config", setLivereloadPort(config, lrport));
+            // A book of a language is built with its own config and the plugins of the parent book
+            if (resultBook.isMultilingual()) {
+                const languageBooks = resultBook.getBooks().map((languageBook) => {
+                    return languageBook.set("config", setLivereloadPort(languageBook.getConfig(), lrport));
+                });
+                resultBook = resultBook.set("books", languageBooks);
+            }
         }
 
         return Output.generate(Generator, resultBook, {
@@ -228,10 +251,10 @@ export default {
                     return;
                 }
 
-                lrServer = tinylr({});
+                lrServer = new LivereloadServer();
 
-                return Promise.nfcall(lrServer.listen.bind(lrServer), kwargs.lrport).then(() => {
-                    console.log("Live reload server started on port:", kwargs.lrport);
+                return Promise(lrServer.listen(Number(kwargs.lrport))).then(() => {
+                    console.log("Live reload server started on port:", lrServer.port);
                     console.log("Press CTRL+C to quit ...");
                     console.log("");
                 });

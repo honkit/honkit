@@ -13,7 +13,7 @@ function normalizePath(filepath: string): string {
 
 describe("watch", () => {
     // Increase timeout for file system operations (Windows may need more time)
-    jest.setTimeout(30000);
+    vi.setConfig({ testTimeout: 30000 });
 
     let tempDir: string;
     let watchers: FSWatcher[] = [];
