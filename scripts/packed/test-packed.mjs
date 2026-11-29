@@ -3,7 +3,7 @@
 // In this workspace, a package can load a devDependency and a file that is not in `files`,
 // so the tests pass even if the published package would not work.
 // This script packs every public package, installs the tarballs into an empty project,
-// and builds a book with the installed `honkit` command.
+// builds a book with the installed `honkit` command, and starts `honkit serve`.
 //
 // The project is installed with pnpm without hoisting, so each package can load
 // only the dependencies that its own package.json declares.
@@ -12,8 +12,9 @@
 //
 // Usage: pnpm run build && node scripts/packed/test-packed.mjs
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,6 +46,16 @@ const listFiles = (baseDir) => {
     walk(baseDir);
     return results.sort();
 };
+
+const getFreePort = () =>
+    new Promise((resolve, reject) => {
+        const server = net.createServer();
+        server.on("error", reject);
+        server.listen(0, () => {
+            const { port } = server.address();
+            server.close(() => resolve(port));
+        });
+    });
 
 const tmpDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "honkit-packed-")));
 const tarballDir = path.join(tmpDir, "tarballs");
@@ -106,7 +117,40 @@ try {
     const html = fs.readFileSync(path.join(outputDir, "index.html"), "utf-8");
     assert.match(html, /<h1 id="introduction">Introduction<\/h1>/, "index.html should have the rendered page");
 
+    // 5. `honkit serve` loads the built-in livereload plugin, which is a folder of the honkit package
+    // and not a dependency. `honkit build` does not load it.
+    const [port, lrport] = [await getFreePort(), await getFreePort()];
+    console.log(`$ honkit serve --port=${port} --lrport=${lrport}`);
+    const serve = spawn(
+        process.execPath,
+        [honkitBin, "serve", bookDir, path.join(tmpDir, "_serve"), `--port=${port}`, `--lrport=${lrport}`],
+        { cwd: projectDir, stdio: ["ignore", "pipe", "pipe"] }
+    );
+    const exited = new Promise((resolve) => serve.once("exit", resolve));
+    try {
+        await new Promise((resolve, reject) => {
+            let logs = "";
+            const onData = (chunk) => {
+                logs += chunk.toString();
+                if (logs.includes("Serving book on")) {
+                    resolve();
+                }
+            };
+            serve.stdout.on("data", onData);
+            serve.stderr.on("data", onData);
+            exited.then(() => reject(new Error(`honkit serve exited before it served the book.\n${logs}`)));
+        });
+        const pluginScript = await fetch(`http://127.0.0.1:${port}/gitbook/gitbook-plugin-livereload/plugin.js`);
+        assert.equal(pluginScript.status, 200, "the page of honkit serve should have the livereload script");
+        const livereloadScript = await fetch(`http://127.0.0.1:${lrport}/livereload.js`);
+        assert.equal(livereloadScript.status, 200, "the livereload server should return its script");
+    } finally {
+        serve.kill();
+        await exited;
+    }
+
     console.log(`\nOK: honkit ${version} works when it is installed from the packed tarballs`);
 } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    // Windows may keep a file locked for a moment after `honkit serve` exited
+    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 }
