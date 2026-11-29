@@ -1,4 +1,5 @@
 import fs from "fs";
+import path from "path";
 import Immutable from "immutable";
 import options from "./options";
 import getBook from "./getBook";
@@ -28,12 +29,22 @@ async function listMarkdownFiles(book) {
         .toArray();
 }
 
+function isInside(filePath: string, rootPath: string): boolean {
+    const relative = path.relative(rootPath, filePath);
+    return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative);
+}
+
 async function migrateBook(book): Promise<number> {
     const logger = book.getLogger();
     const contentFS = book.getContentFS();
     let count = 0;
     for (const file of await listMarkdownFiles(book)) {
         const absolutePath = contentFS.resolve(file.getPath());
+        // A link in the book folder can point to a file outside of the book. The command changes only files of the book.
+        if (!isInside(fs.realpathSync(absolutePath), fs.realpathSync(contentFS.getRoot()))) {
+            logger.warn.ln(`${getDisplayPath(book, file)} is skipped: the file is outside of the book`);
+            continue;
+        }
         const source = fs.readFileSync(absolutePath, "utf8");
         const issues = findMarkdownMigrationIssues(source);
         if (issues.length === 0) {

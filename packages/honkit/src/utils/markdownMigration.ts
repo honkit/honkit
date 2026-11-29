@@ -25,7 +25,7 @@ export type MarkdownMigrationIssue = {
 };
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-const LIST_ITEM = /^\s*(?:[-*+]|\d{1,9}[.)])(?:\s|$)/;
+const LIST_ITEM = /^(\s*(?:[-*+]|\d{1,9}[.)]))(?:\s|$)/;
 const INDENTED = /^(?: {4}|\t)/;
 // "#Title", "##Title##". "#" followed by a space (also a full-width space) is a heading in CommonMark too.
 const HEADING_WITHOUT_SPACE = /^( {0,3}#{1,6})(?=[^#\s])/;
@@ -33,23 +33,34 @@ const HEADING_WITHOUT_SPACE = /^( {0,3}#{1,6})(?=[^#\s])/;
 // An address with a quote, a parenthesis or an angle bracket is skipped: it may have a title, or it is already fine.
 const LINK_WITH_SPACES =
     /(!?\[(?:\\.|[^[\]\\]|\[[^[\]]*\])*\]\([ \t]*)([^\s()<>"'][^()<>"']*?[ \t][^()<>"']*?[^\s()<>"'])([ \t]*\))/g;
-// Inline code and template tags are not read as Markdown. They are hidden before the link is searched.
-const INLINE_CODE = /(`+)(?:(?!\1)[^])*?\1/g;
+// Inline code and template tags are not read as Markdown. They are hidden in the whole source before the search,
+// because both can go over several lines. Inline code ends at an empty line at the latest.
+const INLINE_CODE = /(`+)(?:(?!\1)(?!\n[ \t]*\r?\n)[^])*?\1/g;
 const TEMPLATE_TAG = /\{%[^]*?%\}|\{\{[^]*?\}\}/g;
 
-function hide(line: string, pattern: RegExp): string {
-    return line.replace(pattern, (match) => "x".repeat(match.length));
+/**
+ * Replace the matches with "x". Line breaks stay, so that the positions and the line numbers are the same.
+ */
+function hide(source: string, pattern: RegExp): string {
+    return source.replace(pattern, (match) => match.replace(/[^\r\n]/g, "x"));
+}
+
+function getIndentWidth(line: string): number {
+    return /^[ \t]*/.exec(line)[0].replace(/\t/g, "    ").length;
 }
 
 export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIssue[] {
     const issues: MarkdownMigrationIssue[] = [];
     const lines = source.split("\n");
+    const searchableLines = hide(hide(source, TEMPLATE_TAG), INLINE_CODE).split("\n");
 
     let offset = 0;
     let fence: string | null = null;
     let inFrontMatter = /^---\r?$/.test(lines[0] ?? "");
     let inComment = false;
     let inList = false;
+    // column where the text of the last list item starts
+    let listContentIndent = 0;
     let inIndentedCode = false;
     let previousIsBlank = true;
 
@@ -95,78 +106,78 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
             return;
         }
 
-        // An indented line after an empty line is code, unless it continues a list.
+        // An indented line after an empty line is code.
+        // In a list it continues the item, unless it has 4 more spaces than the text of the item.
         const isIndented = INDENTED.test(line);
-        if (isIndented && !inList && (previousIsBlank || inIndentedCode)) {
+        const isCodeIndented = inList ? getIndentWidth(line) >= listContentIndent + 4 : isIndented;
+        if (isCodeIndented && (previousIsBlank || inIndentedCode)) {
             inIndentedCode = true;
             previousIsBlank = false;
             return;
         }
         inIndentedCode = false;
-        if (LIST_ITEM.test(line)) {
+        const listItem = LIST_ITEM.exec(line);
+        if (listItem) {
             inList = true;
+            listContentIndent = getIndentWidth(line) + listItem[1].trimStart().length + 1;
         } else if (!isIndented && previousIsBlank) {
             inList = false;
         }
         previousIsBlank = false;
 
-        const heading = HEADING_WITHOUT_SPACE.exec(line);
-        if (heading) {
-            issues.push({
-                kind: "heading",
-                line: index + 1,
-                text: line.trim(),
-                // "##Title##": the closing "#" needs a space too, or CommonMark reads them as text.
-                replacement: `${heading[1]} ${line.slice(heading[1].length)}`
-                    .trim()
-                    .replace(/([^\s#\\])(#+)$/, "$1 $2"),
-                start: lineStart + line.length - line.trimStart().length,
-                end: lineStart + line.trimEnd().length
-            });
-        }
+        const searchable = (searchableLines[index] ?? "").replace(/\r$/, "");
 
-        const searchable = hide(hide(line, INLINE_CODE), TEMPLATE_TAG);
+        // links of the line, with the position in the line
+        const links: { start: number; end: number; replacement: string }[] = [];
         LINK_WITH_SPACES.lastIndex = 0;
         let link: RegExpExecArray | null;
         while ((link = LINK_WITH_SPACES.exec(searchable))) {
             const [whole, before, address, after] = link;
             const start = link.index;
-            const end = start + whole.length;
             const addressStart = start + before.length;
             const originalAddress = line.slice(addressStart, addressStart + address.length);
+            links.push({
+                start,
+                end: start + whole.length,
+                replacement: `${line.slice(start, addressStart)}<${originalAddress}>${after}`
+            });
+        }
+
+        // The hidden line is tested: "#" in a template tag over several lines is not a heading.
+        const heading = HEADING_WITHOUT_SPACE.exec(searchable);
+        if (heading) {
+            // The heading issue covers the whole line, so the changes of its links are applied in its replacement.
+            let changedLine = line;
+            for (const { start, end, replacement } of [...links].reverse()) {
+                changedLine = changedLine.slice(0, start) + replacement + changedLine.slice(end);
+            }
+            issues.push({
+                kind: "heading",
+                line: index + 1,
+                text: line.trim(),
+                // "##Title##": the closing "#" needs a space too, or CommonMark reads them as text.
+                replacement: `${heading[1]} ${changedLine.slice(heading[1].length)}`
+                    .trim()
+                    .replace(/([^\s#\\])(#+)$/, "$1 $2"),
+                start: lineStart + line.length - line.trimStart().length,
+                end: lineStart + line.trimEnd().length
+            });
+            return;
+        }
+
+        for (const { start, end, replacement } of links) {
             issues.push({
                 kind: "link",
                 line: index + 1,
                 text: line.slice(start, end),
-                replacement: `${line.slice(start, addressStart)}<${originalAddress}>${after}`,
+                replacement,
                 start: lineStart + start,
                 end: lineStart + end
             });
         }
     });
 
-    // A heading issue and a link issue can be on the same line: the heading issue covers the whole line.
-    return removeCovered(issues);
-}
-
-function removeCovered(issues: MarkdownMigrationIssue[]): MarkdownMigrationIssue[] {
-    const headingLines = new Map<number, MarkdownMigrationIssue>();
-    for (const issue of issues) {
-        if (issue.kind === "heading") {
-            headingLines.set(issue.line, issue);
-        }
-    }
-    const result: MarkdownMigrationIssue[] = [];
-    for (const issue of issues) {
-        const heading = headingLines.get(issue.line);
-        if (issue.kind === "link" && heading) {
-            // apply the change of the link inside the replacement of the heading
-            heading.replacement = heading.replacement.replace(issue.text, () => issue.replacement);
-            continue;
-        }
-        result.push(issue);
-    }
-    return result;
+    return issues;
 }
 
 /**

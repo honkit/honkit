@@ -112,4 +112,39 @@ describe("applyMarkdownMigration", () => {
         const source = "# Title\n\nText\n";
         expect(fix(source)).toBe(source);
     });
+
+    describe("text that is not read as Markdown", () => {
+        it("changes the link of a heading and not the same text in inline code", () => {
+            expect(fix("#Usage: `[a](my page.md)` or [a](my page.md)\n")).toBe(
+                "# Usage: `[a](my page.md)` or [a](<my page.md>)\n"
+            );
+        });
+
+        it("does not report indented code in a list item", () => {
+            expect(find("- Example\n\n      [a](my page.md)\n")).toEqual([]);
+            expect(find("1. Example\n\n       #Title\n")).toEqual([]);
+        });
+
+        it("reports a paragraph that continues a list item", () => {
+            expect(fix("- Example\n\n  [a](my page.md)\n")).toBe("- Example\n\n  [a](<my page.md>)\n");
+            expect(fix("* [A](a.md)\n\n    * [B](part one/b.md)\n")).toBe(
+                "* [A](a.md)\n\n    * [B](<part one/b.md>)\n"
+            );
+        });
+
+        it("does not report inline code over several lines", () => {
+            expect(find("`Example:\n[a](my page.md)`\n")).toEqual([]);
+        });
+
+        it("ends inline code at an empty line", () => {
+            expect(find("a ` b\n\n[a](my page.md) ` c\n")).toEqual([
+                { kind: "link", line: 3, text: "[a](my page.md)", replacement: "[a](<my page.md>)" }
+            ]);
+        });
+
+        it("does not report a template tag over several lines", () => {
+            expect(find('{% set x = [\n"[a](my page.md)",\n"#Title"\n] %}\n')).toEqual([]);
+            expect(find('{{ "\n#Title [a](b c.md)" }}\n')).toEqual([]);
+        });
+    });
 });
