@@ -25,6 +25,9 @@ function fsReadDir(folder) {
 }
 
 function fsLoadObject(filename) {
+    // `honkit serve` loads book.json and book.js again when they are changed.
+    // Without this, require() returns the values of the first load from its cache.
+    delete require.cache[require.resolve(filename)];
     return require(filename);
 }
 

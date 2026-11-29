@@ -173,9 +173,20 @@ describe("honkit serve: rebuild on changes", () => {
         });
     });
 
-    // book.json is loaded with require(), and the cache of require() keeps the first values.
-    // The pages are built again with the old values until `honkit serve` is restarted.
-    it.todo("when book.json is changed, the new values are used for the pages");
+    it("when book.json is changed, the new values are used for the pages", async () => {
+        serve = await startServe(FIXTURE);
+        expect(readOutputFile("chapter.html")).toContain("<title>Chapter · Serve fixture</title>");
+
+        await serve.rebuildAfter(() => {
+            writeBookFile("book.json", JSON.stringify({ title: "Changed title" }));
+        }, bookFile("book.json"));
+
+        await eventually(() => {
+            ALL_PAGES.forEach((page) => {
+                expect(readOutputFile(page)).toContain("· Changed title</title>");
+            });
+        });
+    });
 
     it("when a Markdown file is added, it is copied to the output", async () => {
         serve = await startServe(FIXTURE);
@@ -293,45 +304,60 @@ describe("honkit serve: livereload", () => {
 describe("honkit serve: options", () => {
     afterEach(stopAll);
 
-    // --watch and --live take a value, and only an empty value turns them off.
-    // "--watch=false" and "--live=false" are read as the string "false", which is true as a condition.
-    it.todo("when --no-live or --live=false is given, there is no livereload");
-    it.todo("when --no-watch or --watch=false is given, a change is not rebuilt");
+    // An empty value was the only way to turn off --live and --watch before "--no-<name>" was added
+    it.each([["--no-live"], ["--live=false"], ["--live="]])(
+        "when %s is given, a change is rebuilt but there is no livereload",
+        async (option) => {
+            serve = await startServe(FIXTURE, { args: [option] });
 
-    it("when --live has an empty value, a change is rebuilt but there is no livereload", async () => {
-        serve = await startServe(FIXTURE, { args: ["--live="] });
+            expect(await isPortClosed(serve.lrport)).toBe(true);
+            ALL_PAGES.forEach((page) => {
+                expect(readOutputFile(page)).not.toContain(LIVERELOAD_SCRIPT);
+            });
 
-        expect(await isPortClosed(serve.lrport)).toBe(true);
-        ALL_PAGES.forEach((page) => {
-            expect(readOutputFile(page)).not.toContain(LIVERELOAD_SCRIPT);
-        });
+            await serve.rebuildAfter(() => {
+                writeBookFile("chapter.md", "# Chapter\n\nThe changed text of the chapter.\n");
+            }, bookFile("chapter.md"));
+            await eventually(() => {
+                const html = readOutputFile("chapter.html");
+                expect(html).toContain("The changed text of the chapter.");
+                expect(html).not.toContain(LIVERELOAD_SCRIPT);
+            });
+        }
+    );
 
+    it.each([["--no-watch"], ["--watch=false"], ["--watch="]])(
+        "when %s is given, a change is not rebuilt and there is no livereload",
+        async (option) => {
+            serve = await startServe(FIXTURE, { args: [option], watch: false });
+
+            expect(await isPortClosed(serve.lrport)).toBe(true);
+            ALL_PAGES.forEach((page) => {
+                expect(readOutputFile(page)).not.toContain(LIVERELOAD_SCRIPT);
+            });
+            const response = await fetch(serve.url("/chapter.html"));
+            expect(response.status).toBe(200);
+
+            const from = serve.logs().length;
+            writeBookFile("chapter.md", "# Chapter\n\nThe changed text of the chapter.\n");
+            writeBookFile("added.md", "# Added\n");
+            // There is no event to wait for when nothing should happen, so this is the only fixed wait.
+            // It can not make the test fail by being too short.
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+
+            expect(getRebuildLogs(serve.logs().slice(from))).toEqual([]);
+            expect(readOutputFile("chapter.html")).toContain("The original text of the chapter.");
+            expect(fs.existsSync(outputFile("added.md"))).toBe(false);
+        }
+    );
+
+    it("when --watch=true and --live=true are given, a change is rebuilt with livereload", async () => {
+        serve = await startServe(FIXTURE, { args: ["--watch=true", "--live=true"] });
+
+        expect(await isPortClosed(serve.lrport)).toBe(false);
+        expect(readOutputFile("chapter.html")).toContain(LIVERELOAD_SCRIPT);
         await serve.rebuildAfter(() => {
             writeBookFile("chapter.md", "# Chapter\n\nThe changed text of the chapter.\n");
         }, bookFile("chapter.md"));
-        await eventually(() => {
-            const html = readOutputFile("chapter.html");
-            expect(html).toContain("The changed text of the chapter.");
-            expect(html).not.toContain(LIVERELOAD_SCRIPT);
-        });
-    });
-
-    it("when --watch has an empty value, a change is not rebuilt and the livereload server does not start", async () => {
-        serve = await startServe(FIXTURE, { args: ["--watch="], watch: false });
-
-        expect(await isPortClosed(serve.lrport)).toBe(true);
-        const response = await fetch(serve.url("/chapter.html"));
-        expect(response.status).toBe(200);
-
-        const from = serve.logs().length;
-        writeBookFile("chapter.md", "# Chapter\n\nThe changed text of the chapter.\n");
-        writeBookFile("added.md", "# Added\n");
-        // There is no event to wait for when nothing should happen, so this is the only fixed wait.
-        // It can not make the test fail by being too short.
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        expect(getRebuildLogs(serve.logs().slice(from))).toEqual([]);
-        expect(readOutputFile("chapter.html")).toContain("The original text of the chapter.");
-        expect(fs.existsSync(outputFile("added.md"))).toBe(false);
     });
 });

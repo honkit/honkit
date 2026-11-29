@@ -3,6 +3,14 @@ import { Command } from "commander";
 import Honkit from "./index";
 const pkg = require("../package.json");
 
+/**
+ * Read the value of an option that is on by default.
+ * An empty value was the only way to turn off such an option, so it stays false.
+ */
+const parseBooleanOption = (value: string): boolean => {
+    return !["", "false", "0", "no", "off"].includes(value.toLowerCase());
+};
+
 export const run = (argv = process.argv): Promise<void> => {
     const program = new Command();
     return new Promise<void>((resolve, reject) => {
@@ -23,6 +31,12 @@ export const run = (argv = process.argv): Promise<void> => {
                         },
                         spec.defaults
                     );
+                } else if (spec.defaults === true) {
+                    // An option that is on by default.
+                    // It is turned off by "--no-<name>", "--<name>=false", or an empty value "--<name>=".
+                    subcommand = subcommand
+                        .option(`--${spec.name} [boolean]`, spec.description, parseBooleanOption, true)
+                        .option(`--no-${spec.name}`, `Turn off --${spec.name}`);
                 } else {
                     subcommand = subcommand.option(
                         spec.valueName

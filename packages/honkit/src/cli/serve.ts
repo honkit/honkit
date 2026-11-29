@@ -44,7 +44,8 @@ function startServer(args, kwargs) {
     const book = getBook(args, kwargs);
     const hasWatch = kwargs["watch"];
     const hasOpen = kwargs["open"];
-    const hasLiveReloading = kwargs["live"];
+    // The livereload server starts only with the file watcher, so the pages need the script only then
+    const hasLiveReloading = hasWatch && kwargs["live"];
     const reload = kwargs["reload"];
     const Generator = Output.getGenerator(kwargs.format);
     const logger = book.getLogger();
