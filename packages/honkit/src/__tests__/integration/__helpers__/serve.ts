@@ -43,6 +43,10 @@ export type ServeOptions = {
      */
     args?: string[];
     /**
+     * Change the copy of the fixture book before `honkit serve` starts
+     */
+    prepare?: (bookDir: string) => void;
+    /**
      * Command line arguments that are placed before the path of the book
      */
     argsBeforeBook?: string[];
@@ -114,6 +118,7 @@ export async function startServe(fixtureName: string, options: ServeOptions = {}
     const tmpDir = createTmpDirWithRealPath("honkit-serve-");
     const bookDir = path.join(tmpDir, "book");
     fs.cpSync(getFixtureDir(fixtureName), bookDir, { recursive: true });
+    options.prepare?.(bookDir);
     const outputDir = path.join(bookDir, options.output ?? "_book");
     const port = await getFreePort();
     const lrport = await getFreePort();
