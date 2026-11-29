@@ -1,4 +1,3 @@
-import is from "is";
 import removeArticle from "./removeArticle";
 import insertArticle from "./insertArticle";
 
@@ -14,8 +13,8 @@ import insertArticle from "./insertArticle";
  */
 function moveArticleAfter(summary, origin, afterTarget) {
     // Coerce to level
-    const originLevel = is.string(origin) ? origin : origin.getLevel();
-    const afterTargetLevel = is.string(afterTarget) ? afterTarget : afterTarget.getLevel();
+    const originLevel = typeof origin === "string" ? origin : origin.getLevel();
+    const afterTargetLevel = typeof afterTarget === "string" ? afterTarget : afterTarget.getLevel();
     const article = summary.getByLevel(originLevel);
 
     const targetLevel = increment(afterTargetLevel);

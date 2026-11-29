@@ -1,4 +1,3 @@
-import is from "is";
 import path from "path";
 import crc from "crc";
 import pathUtil from "./path";
@@ -74,7 +73,7 @@ Git.prototype.resolve = function (giturl) {
 
         return Promise(null);
     }
-    if (is.string(giturl)) giturl = Git.parseUrl(giturl);
+    if (typeof giturl === "string") giturl = Git.parseUrl(giturl);
 
     if (!giturl) return Promise(null);
 

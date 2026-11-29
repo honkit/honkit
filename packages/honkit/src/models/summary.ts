@@ -1,4 +1,3 @@
-import is from "is";
 import Immutable from "immutable";
 import error from "../utils/error";
 import LocationUtils from "../utils/location";
@@ -130,7 +129,7 @@ class Summary extends Immutable.Record(
      @return {Article}
      */
     getPrevArticle(current) {
-        const level = is.string(current) ? current : current.getLevel();
+        const level = typeof current === "string" ? current : current.getLevel();
         const { articles, positionByLevel } = getSummaryIndex(this);
         // When the level is not in the summary, the last article without an anchor is returned,
         // as the previous implementation did.
@@ -151,7 +150,7 @@ class Summary extends Immutable.Record(
      */
     getParent(level) {
         // Coerce to level
-        level = is.string(level) ? level : level.getLevel();
+        level = typeof level === "string" ? level : level.getLevel();
 
         // Get parent level
         const parentLevel = getParentLevel(level);

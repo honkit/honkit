@@ -1,0 +1,29 @@
+{
+  "name": "@honkit/honkit-plugin-search",
+  "description": "Search input for your HonKit book",
+  "main": "index.js",
+  "version": "7.0.4",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/honkit/honkit",
+  "engines": {
+    "gitbook": ">=3.0.0-pre.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/honkit/honkit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/honkit/honkit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "index.js",
+    "assets",
+    "_layouts"
+  ],
+  "scripts": {
+    "test": "node --test test/index.test.js"
+  }
+}

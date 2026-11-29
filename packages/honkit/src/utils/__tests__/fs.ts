@@ -37,4 +37,101 @@ describe("fs", () => {
         expect(path.basename(file).startsWith("honkit-")).toBe(true);
         await expect(nodeFs.stat(file)).resolves.toMatchObject({ isFile: expect.any(Function) });
     });
+
+    test("copyDir copies a folder recursively, follows symbolic links and overwrites files", async () => {
+        const dir = await fs.tmpDir();
+        createdPaths.push(dir);
+        const src = path.join(dir, "src");
+        const dest = path.join(dir, "out", "dest");
+        await nodeFs.mkdir(path.join(src, "sub"), { recursive: true });
+        await nodeFs.writeFile(path.join(src, "a.txt"), "a");
+        await nodeFs.writeFile(path.join(src, "sub", "b.txt"), "b");
+        await nodeFs.symlink(path.join(src, "a.txt"), path.join(src, "link.txt"));
+        await nodeFs.symlink(path.join(src, "missing.txt"), path.join(src, "dangling.txt"));
+        await nodeFs.mkdir(dest, { recursive: true });
+        await nodeFs.writeFile(path.join(dest, "a.txt"), "old");
+
+        await fs.copyDir(src, dest, { deleteFirst: false, overwrite: true, confirm: false });
+
+        expect(await nodeFs.readFile(path.join(dest, "a.txt"), "utf8")).toBe("a");
+        expect(await nodeFs.readFile(path.join(dest, "sub", "b.txt"), "utf8")).toBe("b");
+        expect((await nodeFs.lstat(path.join(dest, "link.txt"))).isSymbolicLink()).toBe(false);
+        expect(await nodeFs.readFile(path.join(dest, "link.txt"), "utf8")).toBe("a");
+        expect(nodeFsSync.existsSync(path.join(dest, "dangling.txt"))).toBe(false);
+    });
+
+    test("copyDir copies many files without running out of file descriptors", async () => {
+        const dir = await fs.tmpDir();
+        createdPaths.push(dir);
+        const src = path.join(dir, "src");
+        await nodeFs.mkdir(src);
+        const names = Array.from({ length: 200 }, (_, i) => `file-${i}.txt`);
+        for (const name of names) {
+            await nodeFs.writeFile(path.join(src, name), name);
+        }
+        let open = 0;
+        let maxOpen = 0;
+        const createReadStream = nodeFsSync.createReadStream;
+        const spy = vi.spyOn(nodeFsSync, "createReadStream").mockImplementation(((...args: Parameters<typeof createReadStream>) => {
+            const stream = createReadStream(...args);
+            open++;
+            maxOpen = Math.max(maxOpen, open);
+            stream.on("close", () => open--);
+            return stream;
+        }) as typeof createReadStream);
+
+        try {
+            await fs.copyDir(src, path.join(dir, "dest"));
+        } finally {
+            spy.mockRestore();
+        }
+
+        expect((await nodeFs.readdir(path.join(dir, "dest"))).length).toBe(names.length);
+        expect(maxOpen).toBe(1);
+    });
+
+    test("copy overwrites an existing file and keeps its mode", async () => {
+        const dir = await fs.tmpDir();
+        createdPaths.push(dir);
+        const src = path.join(dir, "src.txt");
+        const dest = path.join(dir, "dest.txt");
+        await nodeFs.writeFile(src, "new");
+        await nodeFs.chmod(src, 0o600);
+        await nodeFs.writeFile(dest, "old content");
+        await nodeFs.chmod(dest, 0o664);
+
+        await fs.copy(src, dest);
+
+        expect(await nodeFs.readFile(dest, "utf8")).toBe("new");
+        if (process.platform !== "win32") {
+            expect((await nodeFs.stat(dest)).mode & 0o777).toBe(0o664);
+        }
+    });
+
+    test("copyDir can copy into the same folder in parallel", async () => {
+        const dir = await fs.tmpDir();
+        createdPaths.push(dir);
+        const sources = ["one", "two", "three"].map((name) => path.join(dir, name));
+        for (const src of sources) {
+            await nodeFs.mkdir(path.join(src, "shared"), { recursive: true });
+            await nodeFs.writeFile(path.join(src, "shared", `${path.basename(src)}.txt`), path.basename(src));
+        }
+        const dest = path.join(dir, "_book", "gitbook");
+
+        await Promise.all(sources.map((src) => fs.copyDir(src, dest)));
+
+        expect((await nodeFs.readdir(path.join(dest, "shared"))).sort()).toEqual(["one.txt", "three.txt", "two.txt"]);
+    });
+
+    test("copy copies a file and mkdirp creates nested folders", async () => {
+        const dir = await fs.tmpDir();
+        createdPaths.push(dir);
+        const nested = path.join(dir, "a", "b", "c");
+
+        await fs.mkdirp(nested);
+        await nodeFs.writeFile(path.join(dir, "file.txt"), "content");
+        await fs.copy(path.join(dir, "file.txt"), path.join(nested, "file.txt"));
+
+        expect(await nodeFs.readFile(path.join(nested, "file.txt"), "utf8")).toBe("content");
+    });
 });

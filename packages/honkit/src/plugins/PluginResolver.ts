@@ -9,6 +9,7 @@ const SPECIAL_PACKAGE_NAME = [
     "fontsettings", // → @honkit/honkit-plugin-fontsettings
     "highlight", // → @honkit/honkit-plugin-highlight
     "lunr", // → @honkit/honkit-plugin-lunr
+    "search", // → @honkit/honkit-plugin-search
     "theme-default" // → @honkit/honkit-plugin-theme-default
 ];
 
@@ -60,14 +61,20 @@ export class PluginResolver {
         const gitbookFullPackageName = util.createFullPackageName("gitbook-plugin-", packageName);
         // special case for backward-compatible
         // e.g.) load theme-default as @honkit/honkit-plugins-theme-default
-        const honkitScopePackageName = `@honkit/${honkitFullPackageName}`;
+        // A full name such as "gitbook-plugin-search" also maps to the @honkit/ package,
+        // because HonKit used to depend on gitbook-plugin-search and a book could name it in book.json.
+        const shortName = util.removePrefixFromPackageName(["honkit-plugin-", "gitbook-plugin-"], packageName);
+        const honkitScopePackageName = `@honkit/honkit-plugin-${shortName}`;
         // In sometimes, HonKit package has not main field - so search package.json
         // The scoped package is tried before the bare name: a bare name such as "lunr" is
         // also a regular library (a dependency of the plugin) and is not a HonKit plugin.
+        // A full name ("gitbook-plugin-search") is a plugin, so the installed package of that name wins.
+        const isFullName = shortName !== packageName;
         const pkgPath =
             PathUtils.tryResolve(path.join(baseDir, honkitFullPackageName, "/package.json")) ||
             PathUtils.tryResolve(path.join(baseDir, gitbookFullPackageName, "/package.json")) ||
-            (SPECIAL_PACKAGE_NAME.includes(packageName) &&
+            (isFullName && PathUtils.tryResolve(path.join(baseDir, packageName, "/package.json"))) ||
+            (SPECIAL_PACKAGE_NAME.includes(shortName) &&
                 PathUtils.tryResolve(path.join(baseDir, honkitScopePackageName, "/package.json"))) ||
             PathUtils.tryResolve(path.join(baseDir, packageName, "/package.json"));
         if (!pkgPath) {

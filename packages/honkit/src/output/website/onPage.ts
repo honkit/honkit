@@ -1,5 +1,4 @@
 import path from "path";
-import omit from "omit-keys";
 import Templating from "../../templating";
 import Plugins from "../../plugins";
 import JSONUtils from "../../json";
@@ -10,6 +9,16 @@ import getModifiers from "../getModifiers";
 import createTemplateEngine from "./createTemplateEngine";
 import fileToOutput from "../helper/fileToOutput";
 import { getProfilePageName, profilePageStep } from "../../utils/profile";
+
+// Shallow copy of the page without "content", for template.getJSContext()
+function omitContent(page: unknown): Record<string, unknown> {
+    if (page === null || typeof page !== "object" || Array.isArray(page)) {
+        return {};
+    }
+    const result = { ...(page as Record<string, unknown>) };
+    delete result.content;
+    return result;
+}
 
 /**
  * Write a page as a json file
@@ -55,7 +64,7 @@ function onPage(output, page) {
                 getJSContext: function () {
                     return {
                         // @ts-expect-error ts-migrate(2339) FIXME: Property 'page' does not exist on type '{ summary:... Remove this comment to see the full error message
-                        page: omit(context.page, "content"),
+                        page: omitContent(context.page),
                         config: context.config,
                         // @ts-expect-error ts-migrate(2339) FIXME: Property 'file' does not exist on type '{ summary:... Remove this comment to see the full error message
                         file: context.file,
