@@ -340,7 +340,9 @@ const toMarkdown = (report) => {
             continue;
         }
         if (result.hiddenPackages?.length) {
-            lines.push(`- Not visible to the workspace HonKit: ${result.hiddenPackages.join(", ")}`);
+            // Only plugins matter to the reader of the report; the other hidden packages are libraries
+            const plugins = result.hiddenPackages.filter((name) => /plugin/.test(name));
+            if (plugins.length) lines.push(`- Plugins not visible to the workspace HonKit: ${plugins.join(", ")}`);
         }
         const messages = [...result.candidate.warnings, ...result.candidate.nodeWarnings, ...result.candidate.errors];
         lines.push(...messages.map((message) => `- \`\` ${message} \`\``));
