@@ -68,6 +68,24 @@ function getIndentWidth(line: string): number {
 type InlineChange = { kind: "link" | "code"; start: number; end: number; replacement: string };
 type LinkDefinition = { name: string; target: string; index: number; lineStart: number; line: string };
 
+/**
+ * "<code>`</code>" in the text of a block, when CommonMark reads its backtick as the start of inline code.
+ */
+function findCodeTags(text: string): RegExpMatchArray[] {
+    // The backtick is a problem only when CommonMark finds a second backtick for it in the block.
+    if (text.match(/`+/g).length < 2) {
+        return [];
+    }
+    // A tag inside of inline code ("``<code>`</code>``") is text of that code and stays.
+    const codeRanges = [...hide(text, CODE_TAG_WITH_BACKTICK).matchAll(INLINE_CODE)].map((match) => [
+        match.index,
+        match.index + match[0].length
+    ]);
+    return [...text.matchAll(CODE_TAG_WITH_BACKTICK)].filter(
+        (match) => !codeRanges.some(([start, end]) => start < match.index && match.index < end)
+    );
+}
+
 export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIssue[] {
     const issues: MarkdownMigrationIssue[] = [];
     const definitions: LinkDefinition[] = [];
@@ -81,44 +99,37 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
             return;
         }
         const text = block.map(({ index }) => searchableLines[index].replace(/\r$/, "")).join("\n");
-        // "<code>`</code>" in the block. The tags are hidden first, so that their backticks are not read as inline code.
-        const withoutCodeTags = hide(text, CODE_TAG_WITH_BACKTICK);
-        // A tag inside of inline code ("``<code>`</code>``") is text of that code and stays.
-        const codeRanges = [...withoutCodeTags.matchAll(INLINE_CODE)].map((match) => [
-            match.index,
-            match.index + match[0].length
-        ]);
-        const codeTags = [...text.matchAll(CODE_TAG_WITH_BACKTICK)].filter(
-            (match) => !codeRanges.some(([start, end]) => start < match.index && match.index < end)
-        );
-        // The backtick is a problem only when CommonMark finds a second backtick for it in the block.
-        const hasCodeTagIssue = codeTags.length > 0 && text.match(/`+/g).length > 1;
+        // Most blocks have no backtick or no code tag: they skip the work for them.
+        const hasBacktick = text.includes("`");
+        const codeTags = hasBacktick && text.includes("<code>`") ? findCodeTags(text) : [];
+        // "<code>`</code>": the tags are hidden first, so that their backticks are not read as inline code.
+        const withoutCodeTags = codeTags.length > 0 ? hide(text, CODE_TAG_WITH_BACKTICK) : text;
         // positions of the tags in each line
         const lineStarts: number[] = [];
-        text.split("\n").reduce((start, line) => {
-            lineStarts.push(start);
-            return start + line.length + 1;
-        }, 0);
-        hide(withoutCodeTags, INLINE_CODE)
-            .split("\n")
-            .forEach((searchable, blockIndex) => {
-                const { index, lineStart, line } = block[blockIndex];
-                const changes: InlineChange[] = [];
-                for (const match of hasCodeTagIssue ? codeTags : []) {
-                    const start = match.index - lineStarts[blockIndex];
-                    if (start < 0 || start >= searchable.length) {
-                        continue;
-                    }
-                    changes.push({
-                        kind: "code",
-                        start,
-                        end: start + match[0].length,
-                        // inline code with one more backtick around it: "`` ` ``"
-                        replacement: `${"`".repeat(match[1].length + 1)} ${match[1]} ${"`".repeat(match[1].length + 1)}`
-                    });
+        if (codeTags.length > 0) {
+            text.split("\n").reduce((start, line) => {
+                lineStarts.push(start);
+                return start + line.length + 1;
+            }, 0);
+        }
+        (hasBacktick ? hide(withoutCodeTags, INLINE_CODE) : text).split("\n").forEach((searchable, blockIndex) => {
+            const { index, lineStart, line } = block[blockIndex];
+            const changes: InlineChange[] = [];
+            for (const match of codeTags) {
+                const start = match.index - lineStarts[blockIndex];
+                if (start < 0 || start >= searchable.length) {
+                    continue;
                 }
-                searchLine(index, lineStart, line, searchable, changes);
-            });
+                changes.push({
+                    kind: "code",
+                    start,
+                    end: start + match[0].length,
+                    // inline code with one more backtick around it: "`` ` ``"
+                    replacement: `${"`".repeat(match[1].length + 1)} ${match[1]} ${"`".repeat(match[1].length + 1)}`
+                });
+            }
+            searchLine(index, lineStart, line, searchable, changes);
+        });
         block = [];
     };
 
