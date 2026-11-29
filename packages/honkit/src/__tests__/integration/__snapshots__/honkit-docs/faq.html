@@ -658,7 +658,8 @@
 In some case, <a href="GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> cannot detect the changes of <a href="GLOSSARY.html#plugins" class="glossary-term" title="Plugins are the best way to extend HonKit functionalities (ebook and website).">plugins</a>.</p>
 <p>If you want to refresh force, please use <code>--reload</code> flag.</p>
 <pre><code>$ honkit build --reload
-</code></pre><h4 id="does-honkit-supports-rtlbi-directional-text-">Does HonKit supports RTL/bi-directional text ?</h4>
+</code></pre>
+<h4 id="does-honkit-supports-rtlbi-directional-text-">Does HonKit supports RTL/bi-directional text ?</h4>
 <p>The <a href="GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> format supports right to left, and bi-directional writing. To enable it, you either need to specify a language (ex: <code>ar</code>), or force <a href="GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> to use RTL in your <code>book.json</code>:</p>
 <pre><code class="lang-json">{
     <span class="hljs-string">"language"</span>: <span class="hljs-string">"ar"</span>,
@@ -791,6 +792,7 @@ In some case, <a href="GLOSSARY.html#honkit" class="glossary-term" title="Honkit
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,

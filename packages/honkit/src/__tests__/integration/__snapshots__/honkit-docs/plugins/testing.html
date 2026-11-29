@@ -653,9 +653,11 @@
 <p>Testing your plugin on your book before publishing it is possible using <a href="https://docs.npmjs.com/cli/link" target="_blank">npm link</a>.</p>
 <p>In the plugin's folder, run:</p>
 <pre><code>$ npm link
-</code></pre><p>Then in your book's folder:</p>
+</code></pre>
+<p>Then in your book's folder:</p>
 <pre><code>$ npm link honkit-plugin-&lt;plugin's name&gt;
-</code></pre><h3 id="unit-testing-on-travis">Unit testing on Travis</h3>
+</code></pre>
+<h3 id="unit-testing-on-travis">Unit testing on Travis</h3>
 <p><a href="https://github.com/todvora/gitbook-tester" target="_blank">gitbook-tester</a> makes it easy to write <strong>Node.js/Mocha</strong> unit tests for your <a href="../GLOSSARY.html#plugins" class="glossary-term" title="Plugins are the best way to extend HonKit functionalities (ebook and website).">plugins</a>. Using <a href="https://travis.org" target="_blank">Travis.org</a>, tests can be run on each commits/tags.</p>
 
                                 
@@ -768,6 +770,7 @@
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,

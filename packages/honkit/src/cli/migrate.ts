@@ -60,37 +60,53 @@ async function migrateBook(book): Promise<number> {
     return count;
 }
 
+/**
+ * Change the Markdown files that the book has now, and return the number of changed places
+ */
+async function migrateOnce(args, kwargs): Promise<number> {
+    const resultBook = await Parse.parseBook(getBook(args, kwargs));
+    let count = await migrateBook(resultBook);
+    if (resultBook.isMultilingual()) {
+        // LANGS.md is in the parent book, and each language is a book
+        for (const languageBook of resultBook.getBooks().valueSeq().toArray()) {
+            count += await migrateBook(languageBook);
+        }
+    }
+    return count;
+}
+
+// LANGS.md, then SUMMARY.md, then the pages, and one more that finds nothing
+const MAX_PASSES = 4;
+
 export default {
     name: "migrate [book]",
-    description: "rewrite Markdown that HonKit 8 reads differently, and list the changes",
+    description: "rewrite Markdown that HonKit 7 read differently from CommonMark, and list the changes",
     options: [options.log],
     exec: async function (args, kwargs) {
-        const book = getBook(args, kwargs);
-        const logger = book.getLogger();
+        const logger = getBook(args, kwargs).getLogger();
 
         setMarkdownMigrationReport(false);
         let count = 0;
         try {
-            const resultBook = await Parse.parseBook(book);
-            if (resultBook.isMultilingual()) {
-                // LANGS.md is in the parent book, and each language is a book
-                count += await migrateBook(resultBook);
-                for (const languageBook of resultBook.getBooks().valueSeq().toArray()) {
-                    count += await migrateBook(languageBook);
+            // A page that SUMMARY.md links with a space in the path is not in the book until the link is changed,
+            // and the same goes for a language in LANGS.md. So the book is read again after each change.
+            for (let pass = 0; pass < MAX_PASSES; pass++) {
+                const changed = await migrateOnce(args, kwargs);
+                count += changed;
+                if (changed === 0) {
+                    break;
                 }
-            } else {
-                count += await migrateBook(resultBook);
             }
         } finally {
             setMarkdownMigrationReport(true);
         }
 
         if (count === 0) {
-            logger.info.ok("No Markdown needs a change for HonKit 8.");
+            logger.info.ok("No Markdown needs a change.");
             return;
         }
         const places = count === 1 ? "1 place" : `${count} places`;
-        logger.info.ok(`${places} changed. The output of this version of HonKit stays the same.`);
+        logger.info.ok(`${places} changed.`);
         logger.info.ln(`See ${MIGRATION_GUIDE_URL}`);
     }
 };

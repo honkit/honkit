@@ -1,6 +1,7 @@
 import validateConfig from "./validateConfig";
 import CONFIG_FILES from "../constants/configFiles";
 import { findMapSeries } from "../utils/async";
+import { useMarkdownParser } from "./useMarkdownParser";
 
 /**
  Parse configuration from "book.json" or "book.js"
@@ -34,19 +35,24 @@ function parseConfig(book) {
                 if (err.code != "MODULE_NOT_FOUND") throw err;
                 else return Promise.resolve(false);
             });
-    }).then((result) => {
-        let values = result ? result.values : {};
+    }).then((found) => {
+        let values = found ? found.values : {};
         values = validateConfig(values);
 
         // Set the file
-        if (result && result.file) {
-            config = config.setFile(result.file);
+        if (found && found.file) {
+            config = config.setFile(found.file);
         }
 
         // Merge with old values
         config = config.mergeValues(values);
 
-        return book.setConfig(config);
+        const result = book.setConfig(config);
+        // The book of a language uses the parser of its parent
+        if (!book.isLanguageBook()) {
+            useMarkdownParser(result);
+        }
+        return result;
     });
 }
 

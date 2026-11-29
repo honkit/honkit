@@ -1219,7 +1219,7 @@
       "url": "guide/advanced/options.html"
     },
     "guide/getting-started.html": {
-      "body": "Getting started\nBack to the introduction.\nInstall\nconst honkit = require(\"honkit\");\n\nUsage\n\n\n\nCommand\nDescription\n\n\n\n\nbuild\nBuild a book\n\n\nserve\nServe a book\n\n\n\nDownload the sample file.\n\n",
+      "body": "Getting started\nBack to the introduction.\nInstall\nconst honkit = require(\"honkit\");\n\nUsage\n\n\n\nCommand\nDescription\n\n\n\nbuild\nBuild a book\n\n\nserve\nServe a book\n\n\nDownload the sample file.\n\n",
       "keywords": "",
       "summary": "How to start using the fixture book",
       "title": "Getting started",

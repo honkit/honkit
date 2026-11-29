@@ -662,7 +662,8 @@
 <pre><code>$ npm install honkit --save-dev
 # or
 $ yarn add honkit --dev
-</code></pre><p>⚠️ Warning:</p>
+</code></pre>
+<p>⚠️ Warning:</p>
 <ul>
 <li>If you have installed <code>honkit</code> globally(<code>--global</code>) you must install each <a href="GLOSSARY.html#plugins" class="glossary-term" title="Plugins are the best way to extend HonKit functionalities (ebook and website).">plugins</a> rule globally(<code>--global</code>) as well</li>
 <li>If you have installed <code>honkit</code> locally you must install each <a href="GLOSSARY.html#plugins" class="glossary-term" title="Plugins are the best way to extend HonKit functionalities (ebook and website).">plugins</a> locally as well</li>
@@ -671,12 +672,15 @@ $ yarn add honkit --dev
 <h5 id="create-a-book">Create a book</h5>
 <p><a href="GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> can setup a boilerplate book:</p>
 <pre><code>$ npx honkit init
-</code></pre><p>If you wish to create the book into a new directory, you can do so by running <code>honkit init ./directory</code></p>
+</code></pre>
+<p>If you wish to create the book into a new directory, you can do so by running <code>honkit init ./directory</code></p>
 <p>Preview and serve your book using:</p>
 <pre><code>$ npx honkit serve
-</code></pre><p>Or build the static website using:</p>
+</code></pre>
+<p>Or build the static website using:</p>
 <pre><code>$ npx honkit build
-</code></pre><p>You can also define <code>build</code> and <code>serve</code> command in <code>package.json</code> as <a href="https://docs.npmjs.com/cli/run-script" target="_blank">npm-run-scripts</a>.</p>
+</code></pre>
+<p>You can also define <code>build</code> and <code>serve</code> command in <code>package.json</code> as <a href="https://docs.npmjs.com/cli/run-script" target="_blank">npm-run-scripts</a>.</p>
 <pre><code class="lang-diff">  "scripts": {
     "build": "honkit build",
     "serve": "honkit serve"
@@ -687,10 +691,12 @@ $ yarn add honkit --dev
 npm run build
 # Start to server
 npm run serve
-</code></pre><h5 id="debugging">Debugging</h5>
+</code></pre>
+<h5 id="debugging">Debugging</h5>
 <p>You can use the options <code>--log=debug</code> and <code>--debug</code> to get better error messages (with stack trace). For example:</p>
 <pre><code>$ honkit build ./ --log=debug --debug
 </code></pre>
+
                                 
 <hr>
 <div class="btn-group btn-group-justified">
@@ -801,6 +807,7 @@ npm run serve
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,

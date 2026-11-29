@@ -104,7 +104,7 @@ HonKit aims to smooth the migration from GitBook (Legacy) to HonKit.
 
 ### Differences with GitBook
 
-- Node.js 20.18.1+ supports
+- Node.js 20.19.0+ supports
 - Improve `build`/`serve` performance
     - `honkit build`: use file cache by default
     - `honkit serve`: 28.2s → 0.9s in [examples/benchmark](examples/benchmark)

@@ -1,0 +1,6 @@
+{
+    "title": "Legacy Markdown Fixture",
+    "markdown": {
+        "parser": "legacy"
+    }
+}

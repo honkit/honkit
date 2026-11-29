@@ -1,17 +1,29 @@
 import path from "path";
 import Immutable from "immutable";
-import markdownParser from "@honkit/markdown-legacy";
+import markdownParser from "@honkit/markdown";
 import asciidocParser from "@honkit/asciidoc";
 import EXTENSIONS_MARKDOWN from "./constants/extsMarkdown";
 import EXTENSIONS_ASCIIDOC from "./constants/extsAsciidoc";
 import Parser from "./models/parser";
 
-// This list is ordered by priority of parsers to use
-const parsers = Immutable.List([
-    Parser.create("markdown", EXTENSIONS_MARKDOWN, markdownParser),
+const createParsers = (markdown) =>
+    // This list is ordered by priority of parsers to use
+    Immutable.List([
+        Parser.create("markdown", EXTENSIONS_MARKDOWN, markdown),
 
-    Parser.create("asciidoc", EXTENSIONS_ASCIIDOC, asciidocParser)
-]);
+        Parser.create("asciidoc", EXTENSIONS_ASCIIDOC, asciidocParser)
+    ]);
+
+let parsers = createParsers(markdownParser);
+
+/**
+ * Change the implementation that converts Markdown files.
+ * Without an argument, the default one (@honkit/markdown) is used again.
+ * A book chooses it with "markdown.parser" in book.json, see parse/useMarkdownParser.
+ */
+function setMarkdownParser(markdown = markdownParser) {
+    parsers = createParsers(markdown);
+}
 
 /**
  * Return a specific parser by its name
@@ -48,7 +60,7 @@ function getParserForFile(filename) {
 }
 
 // List all parsable extensions
-const extensions = parsers
+const extensions = createParsers(markdownParser)
     .map((parser) => {
         return parser.getExtensions();
     })
@@ -57,6 +69,7 @@ const extensions = parsers
 export default {
     extensions: extensions,
     get: getParser,
+    setMarkdownParser: setMarkdownParser,
     getByExt: getParserByExt,
     getForFile: getParserForFile
 };

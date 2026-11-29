@@ -60,6 +60,7 @@ observer producing a sense of wonder.
 A popular web programming language, used by many large websites such
 as Facebook. Rasmus Lerdorf originally created PHP in 1994 to power
 his personal homepage (PHP originally stood for "Personal Home Page"
-but now stands for "PHP: Hypertext Preprocessor"). ```
+but now stands for "PHP: Hypertext Preprocessor").
+```
 
 

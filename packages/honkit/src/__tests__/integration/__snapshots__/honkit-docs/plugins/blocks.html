@@ -669,7 +669,8 @@
 <pre><code>{% tag1 "argument 1", "argument 2", name="Test" %}
 This is the body of the block.
 {% endtag1 %}
-</code></pre><p>And arguments are easily accessible in the <code>process</code> method:</p>
+</code></pre>
+<p>And arguments are easily accessible in the <code>process</code> method:</p>
 <pre><code class="lang-js"><span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = {
     <span class="hljs-attr">blocks</span>: {
         <span class="hljs-attr">tag1</span>: {
@@ -691,6 +692,7 @@ This is the body of the block.
     Body of sub-block 1
 {% endmyTag %}
 </code></pre>
+
                                 
 <hr>
 <div class="btn-group btn-group-justified">
@@ -801,6 +803,7 @@ This is the body of the block.
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,

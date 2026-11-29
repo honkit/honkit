@@ -107,6 +107,18 @@ export default {
             },
             additionalProperties: false
         },
+        markdown: {
+            type: "object",
+            title: "Markdown specific configurations",
+            properties: {
+                parser: {
+                    type: "string",
+                    enum: ["default", "legacy"],
+                    title: 'Parser of Markdown files. "legacy" is the parser of HonKit 7 and needs the "@honkit/markdown-legacy" package in the book'
+                }
+            },
+            additionalProperties: false
+        },
         pdf: {
             type: "object",
             title: "PDF specific configurations",

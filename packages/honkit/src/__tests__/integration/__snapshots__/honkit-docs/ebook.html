@@ -658,12 +658,14 @@ $ honkit epub ./ ./mybook.epub
 
 # Generate a Mobi file
 $ honkit mobi ./ ./mybook.mobi
-</code></pre><h3 id="installing-ebook-convert">Installing ebook-convert</h3>
+</code></pre>
+<h3 id="installing-ebook-convert">Installing ebook-convert</h3>
 <p><code>ebook-convert</code> is required to generate ebooks (epub, mobi, pdf).</p>
 <h5 id="os-x">OS X</h5>
 <p>Download the <a href="https://calibre-ebook.com/download" target="_blank">Calibre application</a>. After moving the <code>calibre.app</code> to your Applications folder create a symbolic link to the ebook-convert tool:</p>
 <pre><code>$ sudo ln -s ~/Applications/calibre.app/Contents/MacOS/ebook-convert /usr/bin
-</code></pre><p>You can replace <code>/usr/bin</code> with any directory that is in your $PATH.</p>
+</code></pre>
+<p>You can replace <code>/usr/bin</code> with any directory that is in your $PATH.</p>
 <h3 id="cover">Cover</h3>
 <p>Covers are used for all the ebook formats.</p>
 <p>To provide a cover, place a <strong><code>cover.jpg</code></strong> file at the root directory of your book. Adding a <strong><code>cover_small.jpg</code></strong> will specify a smaller version of the cover. The cover should be a <strong>JPEG</strong> file.</p>
@@ -810,6 +812,7 @@ $ honkit mobi ./ ./mybook.mobi
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,

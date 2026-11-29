@@ -658,8 +658,7 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>book</code></td>
 <td>Book-wide information + configuration settings from <code>book.json</code>. See below for details.</td>
 </tr>
@@ -699,8 +698,7 @@
 <td><code>config</code></td>
 <td>Dump of the <code>book.json</code></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="book-variables">Book Variables</h3>
 <table>
 <thead>
@@ -709,8 +707,7 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>book.[CONFIGURATION_DATA]</code></td>
 <td>All the <code>variables</code> set via the <code>book.json</code> are available through the book variable.</td>
 </tr>
@@ -718,8 +715,7 @@
 <td><code>book.language</code></td>
 <td>Current language for a multilingual book</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="honkit-variables">HonKit Variables</h3>
 <p>TODO: We use <code>gitbook</code> variable for backward compatible. To support <code>honkit</code> variables.</p>
 <table>
@@ -729,8 +725,7 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>gitbook.time</code></td>
 <td>The current time (when you run the <code>honkit</code> command) .</td>
 </tr>
@@ -738,8 +733,7 @@
 <td><code>gitbook.version</code></td>
 <td>Version of <a href="../GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> used to generate the book</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="file-variables">File Variables</h3>
 <table>
 <thead>
@@ -748,8 +742,7 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>file.path</code></td>
 <td>The path to the raw page</td>
 </tr>
@@ -761,8 +754,7 @@
 <td><code>file.type</code></td>
 <td>The name of the parser used to compile this file (ex: <code>markdown</code>, <code>asciidoc</code>, etc)</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h4 id="page-variables">Page Variables</h4>
 <table>
 <thead>
@@ -771,8 +763,7 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>page.title</code></td>
 <td>Title of the page</td>
 </tr>
@@ -788,8 +779,7 @@
 <td><code>page.dir</code></td>
 <td>Text direction, based on configuration or detected from content (<code>rtl</code> or <code>ltr</code>)</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h4 id="table-of-contents-variables">Table of Contents Variables</h4>
 <table>
 <thead>
@@ -798,13 +788,11 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>summary.parts</code></td>
 <td>List of sections in the Table of Contents</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>The whole table of contents (<code>SUMMARY.md</code>) can be accessed:</p>
 <p><code>summary.parts[0].articles[0].title</code> will return the title of the first article.</p>
 <h4 id="multi-lingual-book-variable">Multi-lingual book Variable</h4>
@@ -815,13 +803,11 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>languages.list</code></td>
 <td>List of languages for this book</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>Languages are defined by <code>{ id: 'en', title: 'English' }</code>.</p>
 <h3 id="output-variables">Output Variables</h3>
 <table>
@@ -831,8 +817,7 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>output.name</code></td>
 <td>Name of the output generator, possible values are <code>website</code>, <code>json</code>, <code>ebook</code></td>
 </tr>
@@ -840,8 +825,7 @@
 <td><code>output.format</code></td>
 <td>When <code>output.name == "ebook"</code>, <code>format</code> defines the ebook format that will be generated, possible values are <code>pdf</code>, <code>epub</code> or <code>mobi</code></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="readme-variables">Readme Variables</h3>
 <table>
 <thead>
@@ -850,13 +834,11 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>readme.path</code></td>
 <td>Path to the Readme in the book</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="glossary-variables">Glossary Variables</h3>
 <table>
 <thead>
@@ -865,13 +847,11 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>glossary.path</code></td>
 <td>Path to the Glossary in the book</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 
                                 
 <hr>
@@ -983,6 +963,7 @@
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,
