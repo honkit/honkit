@@ -31,7 +31,7 @@ exports[`exports of honkit > when DEFAULT_PLUGINS is exported, its value matches
     "enabled": true,
     "name": "search",
     "path": "",
-    "version": "^2.2.1",
+    "version": "*",
   },
   {
     "enabled": true,

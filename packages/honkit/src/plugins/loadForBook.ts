@@ -19,12 +19,25 @@ function loadForBook(book) {
     const requirements = listDepsForBook(book);
 
     const pluginResolver = new PluginResolver();
-    const installedPlugins = requirements.map((dep) => {
-        const name = dep.getName();
-        return dep.merge({
-            path: pluginResolver.resolvePluginPackageName(name)
+    const resolvedPaths = new Set<string>();
+    const installedPlugins = requirements
+        .map((dep) => {
+            const name = dep.getName();
+            return dep.merge({
+                path: pluginResolver.resolvePluginPackageName(name)
+            });
+        })
+        // Two names can resolve to the same package: "gitbook-plugin-search" in book.json and the default "search".
+        // Loading it twice runs its hooks twice and makes a layout extend itself, so keep the first one.
+        .filter((dep) => {
+            const pluginPath = dep.getPath();
+            if (resolvedPaths.has(pluginPath)) {
+                logger.debug.ln(`plugin "${dep.getName()}" is skipped: ${pluginPath} is already loaded`);
+                return false;
+            }
+            resolvedPaths.add(pluginPath);
+            return true;
         });
-    });
 
     // Log state
     logger.info.ln(`${installedPlugins.size} plugins are installed`);

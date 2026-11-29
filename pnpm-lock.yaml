@@ -127,6 +127,8 @@ importers:
         specifier: 0.5.12
         version: 0.5.12
 
+  packages/@honkit/honkit-plugin-search: {}
+
   packages/@honkit/html:
     dependencies:
       cheerio:
@@ -256,6 +258,9 @@ importers:
       '@honkit/honkit-plugin-lunr':
         specifier: workspace:*
         version: link:../@honkit/honkit-plugin-lunr
+      '@honkit/honkit-plugin-search':
+        specifier: workspace:*
+        version: link:../@honkit/honkit-plugin-search
       '@honkit/honkit-plugin-theme-default':
         specifier: workspace:*
         version: link:../@honkit/theme-default
@@ -313,9 +318,6 @@ importers:
       front-matter:
         specifier: ^2.3.0
         version: 2.3.0
-      gitbook-plugin-search:
-        specifier: ^2.2.1
-        version: 2.2.1
       github-slugid:
         specifier: ^1.0.1
         version: 1.0.1
@@ -1920,10 +1922,6 @@ packages:
     resolution: {integrity: sha512-htlxoEWhPkKze4W8xaWJ6KmC95e706dEVH06dKQSmgMEXzfovtxW67PxDwy78f0JB4z1B/3ZkaEoFmbWazAMow==}
     engines: {gitbook: '>=3.1.1'}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
-
-  gitbook-plugin-search@2.2.1:
-    resolution: {integrity: sha512-oP9jhaKFUVPo756G9ywuuI43YdkZClSjfpFzNKe/a/Rcn3oVsrAM/PjdQ+dt65KfZVo3iW1LY4WdiZnNqzRP8g==}
-    engines: {gitbook: '>=3.0.0-pre.0'}
 
   github-slugid@1.0.1:
     resolution: {integrity: sha512-L5uVRzSM8jyWTgHUtaHwmymZW8S234JrIaOGotPK+0emNz9XsO6qqgw1KiI5YfP1SyBjG0ApNYU0vpb01teM9Q==}
@@ -4695,8 +4693,6 @@ snapshots:
       codemirror-console-ui: 2.0.5
 
   gitbook-plugin-page-toc-button@0.1.1: {}
-
-  gitbook-plugin-search@2.2.1: {}
 
   github-slugid@1.0.1: {}
 

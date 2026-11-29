@@ -101,7 +101,7 @@ test.describe("before theme.js runs", () => {
 
 test("the font settings button is added after the toolbar buttons of the plugins", async ({ page, baseURL }) => {
     // A plugin script that adds a toolbar button at "start", like the sharing plugins do
-    await page.route(`${baseURL}book/gitbook/gitbook-plugin-search/search.js`, async (route) => {
+    await page.route(`${baseURL}book/gitbook/@honkit/honkit-plugin-search/search.js`, async (route) => {
         const response = await route.fetch();
         const body =
             (await response.text()) +

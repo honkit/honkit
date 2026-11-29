@@ -53,6 +53,32 @@ describe("PluginResolver", () => {
         expect(resolve("lunr")).toBe(scopedPlugin);
     });
 
+    it("should resolve the default search plugin to @honkit/honkit-plugin-search", () => {
+        const scopedPlugin = installPackage("@honkit/honkit-plugin-search");
+
+        expect(resolve("search")).toBe(scopedPlugin);
+    });
+
+    it("should resolve the full name gitbook-plugin-search to @honkit/honkit-plugin-search when it is not installed", () => {
+        const scopedPlugin = installPackage("@honkit/honkit-plugin-search");
+
+        expect(resolve("gitbook-plugin-search")).toBe(scopedPlugin);
+    });
+
+    it("should resolve the full name gitbook-plugin-search to the installed package first", () => {
+        installPackage("@honkit/honkit-plugin-search");
+        const gitbookPlugin = installPackage("gitbook-plugin-search");
+
+        expect(resolve("gitbook-plugin-search")).toBe(gitbookPlugin);
+    });
+
+    it("should prefer a user-installed gitbook-plugin-search over the @honkit/ package", () => {
+        installPackage("@honkit/honkit-plugin-search");
+        const gitbookPlugin = installPackage("gitbook-plugin-search");
+
+        expect(resolve("search")).toBe(gitbookPlugin);
+    });
+
     it("should prefer a user-installed gitbook-plugin-* over the @honkit/ package", () => {
         installPackage("@honkit/honkit-plugin-lunr");
         const gitbookPlugin = installPackage("gitbook-plugin-lunr");
