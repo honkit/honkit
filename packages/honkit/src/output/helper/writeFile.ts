@@ -19,7 +19,7 @@ function writeFile(output, filePath, content) {
         .then(() => {
             return fs.writeFile(filePath, content);
         })
-        .thenResolve(output);
+        .then(() => output);
 }
 
 export default writeFile;

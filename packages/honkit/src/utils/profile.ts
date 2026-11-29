@@ -1,5 +1,3 @@
-import Promise from "./promise";
-
 /**
  * Build profiler for `honkit build --profile`.
  *
@@ -127,8 +125,7 @@ export function profileAsync<T>(category: ProfileCategory, name: string, fn: () 
         throw error;
     }
     if (result && typeof (result as unknown as PromiseLike<unknown>).then === "function") {
-        // Keep the HonKit promise methods (fail, fin, ...) for callers
-        return Promise(result as unknown as PromiseLike<unknown>).fin(() => {
+        return Promise.resolve(result as unknown as PromiseLike<unknown>).finally(() => {
             recordProfile(category, name, now() - start);
         }) as unknown as T;
     }
@@ -184,7 +181,7 @@ export function profilePageStep<T>(pagePath: string, step: string, fn: () => T):
         throw error;
     }
     if (result && typeof (result as unknown as PromiseLike<unknown>).then === "function") {
-        return Promise(result as unknown as PromiseLike<unknown>).fin(done) as unknown as T;
+        return Promise.resolve(result as unknown as PromiseLike<unknown>).finally(done) as unknown as T;
     }
     done();
     return result;

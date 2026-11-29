@@ -46,7 +46,7 @@ export default {
                 }
                 return output;
             })
-            .fin(() => {
+            .finally(() => {
                 if (kwargs.timing) timing.dump(book.getLogger());
             });
     }

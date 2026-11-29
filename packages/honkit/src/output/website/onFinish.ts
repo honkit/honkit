@@ -1,4 +1,3 @@
-import Promise from "../../utils/promise";
 import JSONUtils from "../../json";
 import Templating from "../../templating";
 import writeFile from "../helper/writeFile";
@@ -16,7 +15,7 @@ function onFinish(output) {
     const prefix = options.get("prefix");
 
     if (!book.isMultilingual()) {
-        return Promise(output);
+        return Promise.resolve(output);
     }
 
     const filePath = "index.html";

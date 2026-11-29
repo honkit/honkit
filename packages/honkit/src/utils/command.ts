@@ -1,61 +1,60 @@
 import childProcess from "child_process";
-import Promise from "./promise";
+
+export type ExecFileOptions = {
+    /** The working directory of the command */
+    cwd?: string;
+    /** Called with each chunk of the output (stdout and stderr) of the command */
+    onData?: (data: string | Buffer) => void;
+};
 
 /**
- Execute a command
+ Run a command without a shell.
 
- @param {string} command
- @param {Object} options
- @return {Promise}
+ The arguments are passed to the command as they are, so a path with a space or a quote stays one argument,
+ and no value is interpreted by a shell.
+ When the command fails, the error has the output of the command as its message.
+ When the command is not installed, the error has `code: "ENOENT"`.
+
+ @param {string} file the command
+ @param {string[]} args the arguments
+ @param {ExecFileOptions} options
+ @return {Promise<void>}
  */
-function exec(command: string, options: { encoding?: "buffer" } & childProcess.ExecOptions) {
-    const d = Promise.defer();
+function execFile(file: string, args: string[], options: ExecFileOptions = {}): Promise<void> {
+    const { onData, ...execOptions } = options;
+    return new Promise<void>((resolve, reject) => {
+        const child = childProcess.execFile(file, args, execOptions, (err, stdout, stderr) => {
+            if (!err) {
+                resolve();
+                return;
+            }
+            // The message of a missing command ("spawn ebook-convert ENOENT") is kept, because the output is empty
+            const output = String(stdout) + String(stderr);
+            if (output) {
+                err.message = output;
+            }
+            reject(err);
+        });
 
-    const child = childProcess.exec(command, options, (err, stdout, stderr) => {
-        if (!err) {
-            return d.resolve();
-        }
+        child.stdout?.on("data", (data) => {
+            onData?.(data);
+        });
 
-        err.message = stdout.toString() + stderr.toString();
-        d.reject(err);
+        child.stderr?.on("data", (data) => {
+            onData?.(data);
+        });
     });
-
-    child.stdout.on("data", (data) => {
-        d.notify(data);
-    });
-
-    child.stderr.on("data", (data) => {
-        d.notify(data);
-    });
-
-    return d.promise;
 }
 
 /**
- Transform an option object to a command line string
-
- @param {String|number} value
- @param {string}
- */
-function escapeShellArg(value: string) {
-    if (typeof value === "number") {
-        return value;
-    }
-
-    value = String(value);
-    value = value.replace(/"/g, '\\"');
-
-    return `"${value}"`;
-}
-
-/**
- Transform a map of options into a command line arguments string
+ Transform a map of options into command line arguments, such as `["--title=My book", "--no-default-epub-cover"]`.
+ An option whose value is `true` has no value, and an option whose value is null, undefined or false is left out.
 
  @param {Object} options
- @return {string}
+ @return {string[]}
  */
-function optionsToShellArgs(options) {
-    const result = [];
+function optionsToArgs(options: Record<string, unknown>): string[] {
+    const result: string[] = [];
 
     for (const key in options) {
         const value = options[key];
@@ -67,14 +66,14 @@ function optionsToShellArgs(options) {
         if (typeof value === "boolean") {
             result.push(key);
         } else {
-            result.push(`${key}=${escapeShellArg(value)}`);
+            result.push(`${key}=${value}`);
         }
     }
 
-    return result.join(" ");
+    return result;
 }
 
 export default {
-    exec: exec,
-    optionsToShellArgs: optionsToShellArgs
+    execFile: execFile,
+    optionsToArgs: optionsToArgs
 };

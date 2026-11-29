@@ -23,6 +23,7 @@
     * [Code](syntax/markdown.md#code)
     * [HTML](syntax/markdown.md#html)
     * [Footnotes](syntax/markdown.md#footnotes)
+* [Prepare your Markdown for HonKit 8](migrate-markdown.md)
 * [AsciiDoc](syntax/asciidoc.md)
 * [eBook and PDF](ebook.md)
 

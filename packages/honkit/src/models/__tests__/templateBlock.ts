@@ -1,6 +1,6 @@
 import nunjucks from "nunjucks";
 import Immutable from "immutable";
-import PromiseUtil from "../../utils/promise";
+import { fromCallback } from "../../utils/async";
 import TemplateBlock from "../templateBlock";
 describe("TemplateBlock", () => {
     describe("create", () => {
@@ -19,7 +19,7 @@ describe("TemplateBlock", () => {
             expect(templateBlock.getExtensionName()).toBe("BlocksayhelloExtension");
 
             // Check result of applying block
-            return PromiseUtil()
+            return Promise.resolve()
                 .then(() => {
                     return templateBlock.applyBlock();
                 })
@@ -81,7 +81,7 @@ describe("TemplateBlock", () => {
 
             // Render a template using the block
             const src = "{% sayhello %}{% endsayhello %}";
-            return PromiseUtil.nfcall(env.renderString.bind(env), src).then((res) => {
+            return fromCallback(env.renderString.bind(env), src).then((res) => {
                 blocks = Immutable.fromJS(blocks);
                 expect(blocks.size).toBe(1);
                 const blockId = blocks.keySeq().get(0);
@@ -110,7 +110,7 @@ describe("TemplateBlock", () => {
 
             // Render a template using the block
             const src = "{% sayhello %}{% endsayhello %}";
-            return PromiseUtil.nfcall(env.renderString.bind(env), src).then((res) => {
+            return fromCallback(env.renderString.bind(env), src).then((res) => {
                 expect(res).toBe("<p>Hello, World!</p>");
             });
         });
@@ -132,14 +132,14 @@ describe("TemplateBlock", () => {
 
             // Render a template using the block
             const src = '{% sayhello name="Samy", tag="p" %}{% endsayhello %}';
-            return PromiseUtil.nfcall(env.renderString.bind(env), src).then((res) => {
+            return fromCallback(env.renderString.bind(env), src).then((res) => {
                 expect(res).toBe("<p>Hello, Samy!</p>");
             });
         });
 
         test("must accept an async function", () => {
             const templateBlock = TemplateBlock.create("sayhello", (block) => {
-                return PromiseUtil().then(() => {
+                return Promise.resolve().then(() => {
                     return {
                         body: `Hello ${block.body}`,
                         parse: true,
@@ -156,7 +156,7 @@ describe("TemplateBlock", () => {
 
             // Render a template using the block
             const src = "{% sayhello %}Samy{% endsayhello %}";
-            return PromiseUtil.nfcall(env.renderString.bind(env), src).then((res) => {
+            return fromCallback(env.renderString.bind(env), src).then((res) => {
                 expect(res).toBe("Hello Samy");
             });
         });
@@ -190,7 +190,7 @@ describe("TemplateBlock", () => {
 
             // Render a template using the block
             const src = "{% yoda %}{% start %}this sentence should be{% end %}inverted{% endyoda %}";
-            return PromiseUtil.nfcall(env.renderString.bind(env), src).then((res) => {
+            return fromCallback(env.renderString.bind(env), src).then((res) => {
                 expect(res).toBe('<p class="yoda">inverted this sentence should be</p>');
             });
         });

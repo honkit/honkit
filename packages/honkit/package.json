@@ -1,6 +1,6 @@
 {
   "name": "honkit",
-  "version": "7.1.0",
+  "version": "7.3.0",
   "description": "HonKit is building beautiful books using Markdown.",
   "keywords": [
     "git",
@@ -27,7 +27,7 @@
     "bin",
     "builtin-plugins",
     "lib",
-    "!__tests__"
+    "!**/__tests__"
   ],
   "scripts": {
     "prepublishOnly": "npm run clean && npm run build",
@@ -36,7 +36,7 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:contract": "vitest run --project unit --coverage.enabled --coverage.include=src/utils/promise.ts src/utils/__tests__/promise.contract.test.ts src/utils/__tests__/objectPath.contract.test.ts",
+    "test:contract": "vitest run --project unit src/utils/__tests__/objectPath.contract.test.ts",
     "updateSnapshot": "vitest run -u"
   },
   "dependencies": {

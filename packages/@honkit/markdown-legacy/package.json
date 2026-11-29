@@ -1,6 +1,6 @@
 {
   "name": "@honkit/markdown-legacy",
-  "version": "7.1.0",
+  "version": "7.3.0",
   "description": "Parse markdown content for HonKit",
   "homepage": "https://github.com/honkit/honkit",
   "bugs": {
@@ -29,7 +29,7 @@
   "main": "lib/index.js",
   "files": [
     "lib",
-    "!__tests__"
+    "!**/__tests__"
   ],
   "scripts": {
     "test": "vitest run",

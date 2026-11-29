@@ -1,6 +1,6 @@
-import Promise from "../utils/promise";
 import validateConfig from "./validateConfig";
 import CONFIG_FILES from "../constants/configFiles";
+import { findMapSeries } from "../utils/async";
 
 /**
  Parse configuration from "book.json" or "book.js"
@@ -13,7 +13,7 @@ function parseConfig(book) {
     const fs = book.getFS();
     let config = book.getConfig();
 
-    return Promise.some(CONFIG_FILES, (filename) => {
+    return findMapSeries(CONFIG_FILES, (filename) => {
         // Is this file ignored?
         if (book.isFileIgnored(filename)) {
             return;
@@ -30,9 +30,9 @@ function parseConfig(book) {
                     };
                 });
             })
-            .fail((err) => {
+            .catch((err) => {
                 if (err.code != "MODULE_NOT_FOUND") throw err;
-                else return Promise(false);
+                else return Promise.resolve(false);
             });
     }).then((result) => {
         let values = result ? result.values : {};

@@ -22,7 +22,7 @@ function onAsset(output, asset) {
                 return fs.writeStream(outputPath, stream);
             });
         })
-        .thenResolve(output);
+        .then(() => output);
 }
 
 export default onAsset;

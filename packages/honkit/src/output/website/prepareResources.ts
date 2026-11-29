@@ -1,6 +1,6 @@
 import Immutable from "immutable";
-import Promise from "../../utils/promise";
 import Api from "../../api";
+import { forEachSeries } from "../../utils/async";
 
 /**
  Prepare plugins resources, add all output corresponding type resources
@@ -18,14 +18,14 @@ function prepareResources(output) {
 
     let result = Immutable.Map();
 
-    return Promise.forEach(plugins, (plugin) => {
+    return forEachSeries(plugins, (plugin) => {
         const pluginResources = plugin.getResources(type);
 
-        return Promise()
+        return Promise.resolve()
             .then(() => {
                 // Apply resources if is a function
                 if (typeof pluginResources === "function") {
-                    return Promise().then(pluginResources.bind(context));
+                    return Promise.resolve().then(pluginResources.bind(context));
                 } else {
                     return pluginResources;
                 }

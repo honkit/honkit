@@ -12,7 +12,7 @@ import error from "../utils/error";
 function parseReadme(book) {
     const logger = book.getLogger();
 
-    return parseStructureFile(book, "readme").spread((file, result) => {
+    return parseStructureFile(book, "readme").then(([file, result]) => {
         if (!file) {
             throw new error.FileNotFoundError({ filename: "README" });
         }

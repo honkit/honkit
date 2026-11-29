@@ -1,5 +1,4 @@
 import Parse from "../parse";
-import Promise from "../utils/promise";
 
 /**
  List and prepare all pages
@@ -13,7 +12,7 @@ function preparePages(output) {
     const logger = book.getLogger();
 
     if (book.isMultilingual()) {
-        return Promise(output);
+        return Promise.resolve(output);
     }
 
     return Parse.parsePagesList(book).then((pages) => {

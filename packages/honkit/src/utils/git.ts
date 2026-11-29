@@ -1,7 +1,6 @@
 import path from "path";
 import crc from "crc";
 import pathUtil from "./path";
-import Promise from "./promise";
 import command from "./command";
 import fs from "./fs";
 
@@ -21,7 +20,7 @@ Git.prototype.repoID = function (host, ref) {
 Git.prototype.allocateDir = function () {
     const that = this;
 
-    if (this.tmpDir) return Promise();
+    if (this.tmpDir) return Promise.resolve();
 
     return fs.tmpDir().then((dir) => {
         that.tmpDir = dir;
@@ -48,18 +47,20 @@ Git.prototype.clone = function (host, ref) {
                 // Clone repo
                 return (
                     command
-
-                        // @ts-expect-error ts-migrate(2554) FIXME: Expected 2 arguments, but got 1.
-                        .exec(`git clone ${host} ${repoPath}`)
+                        // "--": a host that starts with "-" is not an option of git
+                        .execFile("git", ["clone", "--", host, repoPath])
 
                         // Checkout reference if specified
                         .then(() => {
                             that.cloned[repoId] = true;
 
                             if (!ref) return;
-                            return command.exec(`git checkout ${ref}`, { cwd: repoPath });
+                            if (ref.startsWith("-")) {
+                                throw new Error(`Invalid git reference "${ref}" for "${host}"`);
+                            }
+                            return command.execFile("git", ["checkout", ref], { cwd: repoPath });
                         })
-                        .thenResolve(repoPath)
+                        .then(() => repoPath)
                 );
             })
     );
@@ -69,13 +70,13 @@ Git.prototype.clone = function (host, ref) {
 Git.prototype.resolve = function (giturl) {
     // Path to a file in a git repo?
     if (!Git.isUrl(giturl)) {
-        if (this.resolveRoot(giturl)) return Promise(giturl);
+        if (this.resolveRoot(giturl)) return Promise.resolve(giturl);
 
-        return Promise(null);
+        return Promise.resolve(null);
     }
     if (typeof giturl === "string") giturl = Git.parseUrl(giturl);
 
-    if (!giturl) return Promise(null);
+    if (!giturl) return Promise.resolve(null);
 
     // Clone or get from cache
     return this.clone(giturl.host, giturl.ref).then((repo) => {

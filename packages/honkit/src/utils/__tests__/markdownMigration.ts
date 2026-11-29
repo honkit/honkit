@@ -1,0 +1,269 @@
+import { applyMarkdownMigration, findMarkdownMigrationIssues } from "../markdownMigration";
+
+const find = (source: string) =>
+    findMarkdownMigrationIssues(source).map(({ kind, line, text, replacement }) => ({
+        kind,
+        line,
+        text,
+        replacement
+    }));
+const fix = (source: string) => applyMarkdownMigration(source, findMarkdownMigrationIssues(source));
+
+describe("findMarkdownMigrationIssues", () => {
+    describe("heading without a space after #", () => {
+        it("reports each level", () => {
+            expect(find("#One\n\n######Six\n")).toEqual([
+                { kind: "heading", line: 1, text: "#One", replacement: "# One" },
+                { kind: "heading", line: 3, text: "######Six", replacement: "###### Six" }
+            ]);
+        });
+
+        it("adds a space before closing #", () => {
+            expect(fix("##Title##\n")).toBe("## Title ##\n");
+            expect(fix("##Title ##\n")).toBe("## Title ##\n");
+        });
+
+        it("keeps the indentation and the line ending", () => {
+            expect(fix("  #Title\r\ntext\r\n")).toBe("  # Title\r\ntext\r\n");
+        });
+
+        it("does not report a heading that CommonMark reads", () => {
+            expect(find("# Title\n\n##\n\n#\tTab\n\n##　全角空白\n\nText #hashtag\n")).toEqual([]);
+        });
+
+        it("does not report more than six #", () => {
+            expect(find("#######Seven\n")).toEqual([]);
+        });
+
+        it("does not report # in a list item", () => {
+            expect(find("- #1782 is an issue\n")).toEqual([]);
+        });
+    });
+
+    describe("link whose address has spaces", () => {
+        it("reports a link and an image", () => {
+            expect(find("See [a](my page.md) and ![b](my image.png).\n")).toEqual([
+                { kind: "link", line: 1, text: "[a](my page.md)", replacement: "[a](<my page.md>)" },
+                { kind: "link", line: 1, text: "![b](my image.png)", replacement: "![b](<my image.png>)" }
+            ]);
+        });
+
+        it("reports a nested item of SUMMARY.md", () => {
+            expect(fix("* [A](a.md)\n    * [B](part one/b.md)\n")).toBe("* [A](a.md)\n    * [B](<part one/b.md>)\n");
+        });
+
+        it("keeps the spaces around the address", () => {
+            expect(fix("[a]( my page.md )\n")).toBe("[a]( <my page.md> )\n");
+        });
+
+        it("does not report an address that CommonMark reads", () => {
+            expect(
+                find('[a](<my page.md>) [b](my%20page.md) [c](page.md "title") [d](page.md \'title\') [e](page.md  )\n')
+            ).toEqual([]);
+        });
+
+        it("does not report inline code and template tags", () => {
+            expect(find("`[a](my page.md)` and [b](https://example.com/{{ book.version }}/page)\n")).toEqual([]);
+            expect(find('{% include "my file.md" %} [c]({{ "a b" }})\n')).toEqual([]);
+        });
+
+        it("reports a link in a heading without a space once, with both changes", () => {
+            expect(find("#See [a](my page.md)\n")).toEqual([
+                { kind: "heading", line: 1, text: "#See [a](my page.md)", replacement: "# See [a](<my page.md>)" }
+            ]);
+        });
+    });
+
+    describe("places that are not read as Markdown", () => {
+        it("skips fenced code blocks", () => {
+            expect(find("```\n#include\n[a](b c)\n```\n\n~~~js\n#x\n~~~\n")).toEqual([]);
+        });
+
+        it("skips a fenced code block that is closed by a longer fence only", () => {
+            expect(find("````\n```\n#x\n```\n#y\n````\n#Title\n")).toEqual([
+                { kind: "heading", line: 7, text: "#Title", replacement: "# Title" }
+            ]);
+        });
+
+        it("skips indented code blocks, but not the lines of a list", () => {
+            expect(find("Text\n\n    #include\n    [a](b c)\n\nText\n")).toEqual([]);
+            expect(find("- item\n\n    [a](b c.md)\n")).toEqual([
+                { kind: "link", line: 3, text: "[a](b c.md)", replacement: "[a](<b c.md>)" }
+            ]);
+        });
+
+        it("skips the front matter and HTML comments", () => {
+            expect(find("---\ntitle: x\n#comment\n---\n\n<!--\n#Hidden\n-->\n\n#Shown\n")).toEqual([
+                { kind: "heading", line: 10, text: "#Shown", replacement: "# Shown" }
+            ]);
+        });
+    });
+});
+
+describe("applyMarkdownMigration", () => {
+    it("changes every place, and the result has no place left", () => {
+        const source = "#Title\n\n[a](x y.md) and [b](z w.md)\n\n##More##\n";
+        const fixed = fix(source);
+        expect(fixed).toBe("# Title\n\n[a](<x y.md>) and [b](<z w.md>)\n\n## More ##\n");
+        expect(find(fixed)).toEqual([]);
+    });
+
+    it("returns the source as it is when there is no place", () => {
+        const source = "# Title\n\nText\n";
+        expect(fix(source)).toBe(source);
+    });
+
+    describe("text that is not read as Markdown", () => {
+        it("changes the link of a heading and not the same text in inline code", () => {
+            expect(fix("#Usage: `[a](my page.md)` or [a](my page.md)\n")).toBe(
+                "# Usage: `[a](my page.md)` or [a](<my page.md>)\n"
+            );
+        });
+
+        it("does not report indented code in a list item", () => {
+            expect(find("- Example\n\n      [a](my page.md)\n")).toEqual([]);
+            expect(find("1. Example\n\n       #Title\n")).toEqual([]);
+        });
+
+        it("reports a paragraph that continues a list item", () => {
+            expect(fix("- Example\n\n  [a](my page.md)\n")).toBe("- Example\n\n  [a](<my page.md>)\n");
+            expect(fix("* [A](a.md)\n\n    * [B](part one/b.md)\n")).toBe(
+                "* [A](a.md)\n\n    * [B](<part one/b.md>)\n"
+            );
+        });
+
+        it("does not report inline code over several lines", () => {
+            expect(find("`Example:\n[a](my page.md)`\n")).toEqual([]);
+        });
+
+        it("ends inline code at an empty line", () => {
+            expect(find("a ` b\n\n[a](my page.md) ` c\n")).toEqual([
+                { kind: "link", line: 3, text: "[a](my page.md)", replacement: "[a](<my page.md>)" }
+            ]);
+        });
+
+        it("does not pair a backtick of a heading with inline code of the next line", () => {
+            expect(find("# Backtick (`)\n`[a](my page.md)`\n")).toEqual([]);
+        });
+
+        it("reports a link between two fenced code blocks", () => {
+            expect(fix("```\na\n\nb\n```\n[a](my page.md)\n```\nc\n```\n")).toBe(
+                "```\na\n\nb\n```\n[a](<my page.md>)\n```\nc\n```\n"
+            );
+        });
+
+        it("reports a link between template delimiters in inline code", () => {
+            expect(fix("Use `{{` and [a](my page.md) before `}}`.\n")).toBe(
+                "Use `{{` and [a](<my page.md>) before `}}`.\n"
+            );
+        });
+
+        it("reads the text column of a list item with several spaces after the marker", () => {
+            expect(fix("-   Example\n\n      [a](my page.md)\n")).toBe("-   Example\n\n      [a](<my page.md>)\n");
+            expect(find("-   Example\n\n        [a](my page.md)\n")).toEqual([]);
+        });
+
+        it("does not report a template tag over several lines", () => {
+            expect(find('{% set x = [\n"[a](my page.md)",\n"#Title"\n] %}\n')).toEqual([]);
+            expect(find('{{ "\n#Title [a](b c.md)" }}\n')).toEqual([]);
+        });
+    });
+
+    describe("backtick in a code tag", () => {
+        it("reports it when the block has another backtick", () => {
+            expect(find("A <code>`</code> starts it.\nUse `\\n` for a line break.\n")).toEqual([
+                { kind: "code", line: 1, text: "<code>`</code>", replacement: "`` ` ``" }
+            ]);
+            expect(fix("<code>`</code> and <code>``</code>\n")).toBe("`` ` `` and ``` `` ```\n");
+        });
+
+        it("does not report it when it is the only backtick of the block", () => {
+            expect(find("A <code>`</code> starts it.\n\nUse `a` here.\n")).toEqual([]);
+        });
+
+        it("still finds a link after it", () => {
+            expect(fix("<code>`</code> and `x` and [a](my page.md)\n")).toBe(
+                "`` ` `` and `x` and [a](<my page.md>)\n"
+            );
+        });
+
+        it("is changed in the text of a link that is changed too", () => {
+            expect(fix("[Use <code>`</code>](my page.md) and `x`\n")).toBe("[Use `` ` ``](<my page.md>) and `x`\n");
+            expect(fix("#T [Use <code>`</code>](my page.md) and `x`\n")).toBe(
+                "# T [Use `` ` ``](<my page.md>) and `x`\n"
+            );
+        });
+
+        it("keeps inline code that has a tag with three backticks as its text", () => {
+            const source = "Example: `<code>```</code>\n[name]: old.md\n[name]: new.md\n[use][name]\n`. See [a](b c.md)\n";
+            expect(fix(source)).toBe(source.replace("[a](b c.md)", "[a](<b c.md>)"));
+        });
+
+        it("does not read text with code after the colon as a link definition", () => {
+            const tag = "[guide]: old.md\n\n[guide]: <code>`</code>\n\n[Use][guide]\n";
+            expect(find(tag)).toEqual([]);
+            expect(find("[guide]: <code>`</code>\n\n[guide]: old.md\n\n[Use][guide]\n")).toEqual([]);
+            expect(find("[guide]: old.md\n\n[guide]: `code`\n\n[Use][guide]\n")).toEqual([]);
+        });
+
+        it("does not change a link whose destination has a tag", () => {
+            expect(find("[a](<code>`</code> b.md)\n")).toEqual([]);
+        });
+
+        it("does not report a tag in a pre block", () => {
+            expect(find("<pre><code>`</code> and `x`</pre>\n")).toEqual([]);
+            expect(find("<pre>\n<code>`</code> and `x`\n[a](b c.md)\n</pre>\n\n[a](b c.md)\n")).toEqual([
+                { kind: "link", line: 6, text: "[a](b c.md)", replacement: "[a](<b c.md>)" }
+            ]);
+        });
+
+        it("does not report a tag that is the text of inline code", () => {
+            expect(find("Use ``<code>`</code>`` and `x`.\n")).toEqual([]);
+        });
+
+        it("is changed in a heading without a space", () => {
+            expect(fix("#The <code>`</code> and `x`\n")).toBe("# The `` ` `` and `x`\n");
+        });
+    });
+
+    describe("link definition that is written twice", () => {
+        it("reports the definitions before the last one", () => {
+            const source = "[a][Name]\n\n[name]: one.md\n[other]: other.md\n[NAME]: two.md\n";
+            expect(findMarkdownMigrationIssues(source).map(({ kind, line, text, usedLine }) => ({ kind, line, text, usedLine }))).toEqual([
+                { kind: "definition", line: 3, text: "[name]: one.md", usedLine: 5 }
+            ]);
+            expect(fix(source)).toBe("[a][Name]\n\n[other]: other.md\n[NAME]: two.md\n");
+        });
+
+        it("does not report the same definition, a footnote or a definition in code", () => {
+            expect(find("[a][]\n\n[a]: one.md\n[a]: one.md\n")).toEqual([]);
+            expect(find("[^1]: one\n[^1]: two\n")).toEqual([]);
+            expect(find("[a][]\n\n[a]: one.md\n\n```\n[a]: two.md\n```\n")).toEqual([]);
+        });
+
+        it("does not read a line with text after the address as a definition", () => {
+            expect(find("[a][]\n\n[a]: The old page is gone.\n\n[a]: two.md\n")).toEqual([]);
+            expect(find("[a][]\n\n[a]: two.md\n\n[a]: The old page is gone.\n")).toEqual([]);
+        });
+
+        it("compares the whole address when the lines end with spaces", () => {
+            expect(fix("[a][]\n\n[a]: v1/guide.md  \n[a]: v2/guide.md  \n")).toBe("[a][]\n\n[a]: v2/guide.md  \n");
+        });
+
+        it("reads a title with an escaped quote", () => {
+            expect(fix('[a][]\n\n[a]: old.md "The \\"old\\" guide"\n[a]: new.md\n')).toBe("[a][]\n\n[a]: new.md\n");
+        });
+
+        it("reads a definition with a title or angle brackets", () => {
+            expect(fix('[a][]\n\n[a]: <one.md> "One"\n[a]: two.md (Two)\n')).toBe("[a][]\n\n[a]: two.md (Two)\n");
+        });
+
+        it("does not report a name that no link uses", () => {
+            expect(find("text\n\n[a]: one.md\n[a]: two.md\n")).toEqual([]);
+        });
+
+        it("removes the last line of the file without a line break", () => {
+            expect(fix("[a]: one.md\n\n[a][]\n\n[a]: two.md")).toBe("\n[a][]\n\n[a]: two.md");
+        });
+    });
+});

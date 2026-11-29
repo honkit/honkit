@@ -1,7 +1,7 @@
-import Promise from "../utils/promise";
 import timing from "../utils/timing";
 import Api from "../api";
 import { profileAsync } from "../utils/profile";
+import { reduceSeries } from "../utils/async";
 
 function defaultGetArgument() {
     return undefined;
@@ -37,10 +37,10 @@ function callHook(name, getArgument, handleResult, output) {
 
         // Get the arguments
 
-        Promise(getArgument(output))
+        Promise.resolve(getArgument(output))
             // Call the hooks in serie
             .then((arg) => {
-                return Promise.reduce(
+                return reduceSeries(
                     plugins,
                     (prev, plugin) => {
                         const hook = plugin.getHook(name);

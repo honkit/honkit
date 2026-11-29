@@ -1,6 +1,5 @@
 import Immutable from "immutable";
 import Plugins from "../plugins";
-import Promise from "../utils/promise";
 
 /**
  * Load and setup plugins
@@ -13,7 +12,7 @@ function preparePlugins(output) {
     const book = output.getBook();
 
     return (
-        Promise()
+        Promise.resolve()
             // Only load plugins for main book
             .then(() => {
                 if (book.isLanguageBook()) {

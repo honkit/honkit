@@ -4,7 +4,6 @@ import Parse from "../parse";
 import Output from "../output";
 import Modifiers from "../modifiers";
 
-import Promise from "../utils/promise";
 import options from "./options";
 import getBook from "./getBook";
 import getOutputFolder from "./getOutputFolder";
@@ -14,6 +13,7 @@ import { shouldFullRebuild } from "./shouldFullRebuild";
 import { clearCache } from "../output/page-cache";
 import fs from "fs";
 import { LIVERELOAD_DEFAULT_PORT, LivereloadServer } from "./livereload";
+import { withResolvers } from "../utils/async";
 
 let server, lrPath;
 let lrServer: LivereloadServer | undefined;
@@ -25,7 +25,7 @@ function triggerLiveReload() {
 }
 
 function waitForCtrlC() {
-    const d = Promise.defer();
+    const d = withResolvers();
 
     process.once("SIGINT", () => {
         d.resolve();
@@ -245,7 +245,7 @@ export default {
         const hasWatch = kwargs["watch"];
         const hasLiveReloading = kwargs["live"];
 
-        return Promise()
+        return Promise.resolve()
             .then(() => {
                 if (!hasWatch || !hasLiveReloading) {
                     return;
@@ -253,7 +253,7 @@ export default {
 
                 lrServer = new LivereloadServer();
 
-                return Promise(lrServer.listen(Number(kwargs.lrport))).then(() => {
+                return Promise.resolve(lrServer.listen(Number(kwargs.lrport))).then(() => {
                     console.log("Live reload server started on port:", lrServer.port);
                     console.log("Press CTRL+C to quit ...");
                     console.log("");

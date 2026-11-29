@@ -1,7 +1,7 @@
 import path from "path";
+import { finishMarkdownMigrationReport } from "../parse/reportMarkdownMigration";
 import Immutable from "immutable";
 import Output from "../models/output";
-import Promise from "../utils/promise";
 import fs from "../utils/fs";
 import callHook from "./callHook";
 import preparePlugins from "./preparePlugins";
@@ -62,7 +62,7 @@ const generateMultipleLanguages = (generator: Generator, output: Output) => {
         return processOutput(generator, langOutput);
     });
 
-    return Promise.all(bookList.valueSeq().toArray()).thenResolve(output);
+    return Promise.all(bookList.valueSeq().toArray()).then(() => output);
 };
 
 /**
@@ -74,9 +74,11 @@ const generateMultipleLanguages = (generator: Generator, output: Output) => {
  */
 function processOutput(generator, output) {
     // Wrap a step to measure it with `--profile`
-    const phase = (name: string, step: (output) => unknown) => (output) =>
-        profileAsync("phase", name, () => step(output));
-    return Promise(output)
+    const phase =
+        (name: string, step: (output) => any) =>
+        (output): any =>
+            profileAsync("phase", name, () => step(output));
+    return Promise.resolve(output)
         .then(phase("output.preparePlugins", preparePlugins))
         .then(phase("output.preparePages", preparePages))
         .then(phase("output.prepareAssets", prepareAssets))
@@ -109,7 +111,10 @@ function processOutput(generator, output) {
 
         .then(phase("output.generateAssets", (output) => generateAssets(generator, output)))
         .then(phase("output.generatePages", (output) => generatePages(generator, output)))
-        .tap((output) => generateMultipleLanguages(generator, output))
+        .then(async (output) => {
+            await generateMultipleLanguages(generator, output);
+            return output;
+        })
         .then(
             phase(
                 "hook.finish:before",
@@ -180,7 +185,7 @@ function generateBook(generator, book, options = {}) {
     const start = Date.now();
 
     return (
-        Promise(
+        Promise.resolve(
             new Output({
                 book: book,
                 options: options as Immutable.Map<any, any>,
@@ -194,7 +199,7 @@ function generateBook(generator, book, options = {}) {
                 const rootFolder = output.getRoot();
 
                 logger.debug.ln(`cleanup folder "${rootFolder}"`);
-                return fs.ensureFolder(rootFolder).thenResolve(output);
+                return fs.ensureFolder(rootFolder).then(() => output);
             })
 
             .then(processOutput.bind(null, generator))
@@ -205,6 +210,7 @@ function generateBook(generator, book, options = {}) {
                 const end = Date.now();
                 const duration = (end - start) / 1000;
 
+                finishMarkdownMigrationReport(logger);
                 logger.info.ok(`generation finished with success in ${duration.toFixed(1)}s !`);
 
                 return output;
@@ -228,11 +234,15 @@ function incrementalBuild(generator, output) {
             const logger = output.getLogger();
             const end = Date.now();
             const duration = (end - start) / 1000;
+            finishMarkdownMigrationReport(logger);
             logger.info.ok(`generation finished with success in ${duration.toFixed(1)}s !`);
 
             return output;
         })
-        .tap((output) => generateMultipleLanguages(generator, output));
+        .then(async (output) => {
+            await generateMultipleLanguages(generator, output);
+            return output;
+        });
 }
 
 export { generateBook, incrementalBuild };

@@ -32,7 +32,7 @@ function parseFilePage(book, filePath) {
                 return null;
             }
         )
-        .fail((err) => {
+        .catch((err) => {
             const logger = book.getLogger();
             logger.error.ln(`error while parsing page "${filePath}":`);
             throw err;

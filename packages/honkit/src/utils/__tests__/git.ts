@@ -1,3 +1,6 @@
+import fs from "fs";
+import { execFileSync } from "child_process";
+import { createTmpDirWithRealPath } from "../../fs/tmpdir";
 import path from "path";
 import Git from "../git";
 
@@ -53,5 +56,41 @@ describe("Git", () => {
                 expect(path.extname(filename)).toBe(".md");
             });
         }, 60 * 1000);
+
+        // git runs without a shell: the path of the repository and the reference are passed as they are
+        describe("a local repository in a path with a space", () => {
+            let root: string;
+            let repoUrl: string;
+
+            beforeAll(() => {
+                root = createTmpDirWithRealPath("honkit-git-");
+                const repoDir = path.join(root, "dir with space", "repo.git");
+                fs.mkdirSync(repoDir, { recursive: true });
+                const git = (...args: string[]) => execFileSync("git", args, { cwd: repoDir, stdio: "ignore" });
+                git("init", "-q");
+                git("config", "user.email", "test@example.com");
+                git("config", "user.name", "test");
+                fs.writeFileSync(path.join(repoDir, "README.md"), "v1");
+                git("add", "README.md");
+                git("commit", "-q", "-m", "v1");
+                git("tag", "v1");
+                fs.writeFileSync(path.join(repoDir, "README.md"), "v2");
+                git("commit", "-q", "-am", "v2");
+                repoUrl = `git+${repoDir.split(path.sep).join("/")}/README.md`;
+            });
+
+            afterAll(() => {
+                fs.rmSync(root, { recursive: true, force: true });
+            });
+
+            test("should clone it and checkout the reference", async () => {
+                const filename = await new Git().resolve(`${repoUrl}#v1`);
+                expect(fs.readFileSync(filename, "utf8")).toBe("v1");
+            }, 60 * 1000);
+
+            test("should reject a reference that looks like an option of git", async () => {
+                await expect(new Git().resolve(`${repoUrl}#--orphan=x`)).rejects.toThrow(/Invalid git reference/);
+            }, 60 * 1000);
+        });
     });
 });

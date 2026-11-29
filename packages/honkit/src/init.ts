@@ -1,11 +1,11 @@
 import path from "path";
 import createNodeFS from "./fs/node";
 import fs from "./utils/fs";
-import Promise from "./utils/promise";
 import File from "./models/file";
 import Readme from "./models/readme";
 import Book from "./models/book";
 import Parse from "./parse";
+import { forEachSeries } from "./utils/async";
 
 /**
  Initialize folder structure for a book
@@ -33,7 +33,7 @@ function initBook(rootFolder) {
                     Parse.parseReadme(book)
 
                         // Setup default readme if doesn't found one
-                        .fail(() => {
+                        .catch(() => {
                             const readmeFile = File.createWithFilepath(`README${extension}`);
 
                             // @ts-expect-error ts-migrate(2339) FIXME: Property 'create' does not exist on type 'Class'.
@@ -54,7 +54,7 @@ function initBook(rootFolder) {
 
                 // Write pages
                 return (
-                    Promise.forEach(articles, (article) => {
+                    forEachSeries(articles, (article) => {
                         const articlePath = article.getPath();
                         const filePath = articlePath ? path.join(rootFolder, articlePath) : null;
                         if (!filePath) {
@@ -68,7 +68,6 @@ function initBook(rootFolder) {
                             });
                         });
                     })
-
                         // Write summary
                         .then(() => {
                             const filePath = path.join(rootFolder, summaryFilename);

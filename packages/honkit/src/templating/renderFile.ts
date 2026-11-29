@@ -1,6 +1,6 @@
-import Promise from "../utils/promise";
 import error from "../utils/error";
 import render from "./render";
+import { fromCallback } from "../utils/async";
 
 /**
  * Render a template
@@ -16,15 +16,13 @@ function renderTemplateFile(engine, filePath, context) {
     // Resolve the filePath
     const resolvedFilePath = loader.resolve(null, filePath);
 
-    return Promise()
+    return Promise.resolve()
         .then(() => {
             if (!loader.async) {
                 return loader.getSource(resolvedFilePath);
             }
 
-            const deferred = Promise.defer();
-            loader.getSource(resolvedFilePath, deferred.makeNodeResolver());
-            return deferred.promise;
+            return fromCallback(loader.getSource.bind(loader), resolvedFilePath);
         })
         .then((result) => {
             if (!result) {

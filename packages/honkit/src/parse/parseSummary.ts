@@ -18,13 +18,13 @@ function parseSummary(book) {
     const readmeFile = readme.getFile();
 
     return parseStructureFile(book, "summary")
-        .spread((file, result) => {
+        .then(([file, result]) => {
             if (!file) {
                 return [file, []];
             }
             return decodeSummaryRefs(book, result.parts).then((parts) => [file, parts]);
         })
-        .spread((file, parts) => {
+        .then(([file, parts]) => {
             let summary;
 
             if (!file) {

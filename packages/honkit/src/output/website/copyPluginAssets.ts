@@ -1,9 +1,9 @@
 import path from "path";
 import ASSET_FOLDER from "../../constants/pluginAssetsFolder";
-import Promise from "../../utils/promise";
 import fs from "../../utils/fs";
 import Output from "../../models/output";
 import Plugin from "../../models/plugin";
+import { forEachSeries } from "../../utils/async";
 /**
  Copy all assets from plugins.
  Assets are files stored in "_assets"
@@ -19,7 +19,7 @@ function copyPluginAssets(output) {
     // Don't copy plugins assets for language book
     // It'll be resolved to the parent folder
     if (book.isLanguageBook()) {
-        return Promise(output);
+        return Promise.resolve(output);
     }
 
     const plugins = output
@@ -29,11 +29,11 @@ function copyPluginAssets(output) {
         // so that first plugins can replace assets from other plugins.
         .reverse();
 
-    return Promise.forEach(plugins, (plugin) => {
+    return forEachSeries(plugins, (plugin) => {
         return copyAssets(output, plugin).then(() => {
             return copyResources(output, plugin);
         });
-    }).thenResolve(output);
+    }).then(() => output);
 }
 
 /**
@@ -54,7 +54,7 @@ function copyAssets(output, plugin) {
     const assetFolder = path.join(pluginRoot, ASSET_FOLDER, prefix);
 
     if (!fs.existsSync(assetFolder)) {
-        return Promise();
+        return Promise.resolve();
     }
 
     logger.debug.ln("copy assets from theme", assetFolder);
@@ -85,7 +85,7 @@ function copyResources(output: Output, plugin: Plugin) {
     const assetOutputFolder = path.join(outputRoot, "gitbook", plugin.getNpmID());
 
     if (!assetsFolder) {
-        return Promise();
+        return Promise.resolve();
     }
 
     // Resolve assets folder
@@ -93,7 +93,7 @@ function copyResources(output: Output, plugin: Plugin) {
     if (!fs.existsSync(assetsFolder)) {
         logger.warn.ln(`assets folder for plugin "${plugin.getName()}" doesn't exist`);
 
-        return Promise();
+        return Promise.resolve();
     }
 
     logger.debug.ln("copy resources from plugin", assetsFolder);

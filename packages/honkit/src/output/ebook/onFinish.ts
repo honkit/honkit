@@ -2,7 +2,6 @@ import path from "path";
 import WebsiteGenerator from "../website";
 import JSONUtils from "../../json";
 import Templating from "../../templating";
-import Promise from "../../utils/promise";
 import error from "../../utils/error";
 import command from "../../utils/command";
 import writeFile from "../helper/writeFile";
@@ -48,39 +47,37 @@ function runEbookConvert(output) {
     const outputFolder = output.getRoot();
 
     if (!format) {
-        return Promise(output);
+        return Promise.resolve(output);
     }
 
     return getConvertOptions(output)
         .then((options) => {
-            const cmd = [
-                "ebook-convert",
+            const args = [
                 path.resolve(outputFolder, SUMMARY_FILE),
                 path.resolve(outputFolder, `index.${format}`),
-                command.optionsToShellArgs(options)
-            ].join(" ");
+                ...command.optionsToArgs(options)
+            ];
 
-            return (
-                command
-
-                    // @ts-expect-error ts-migrate(2554) FIXME: Expected 2 arguments, but got 1.
-                    .exec(cmd)
-                    .progress((data) => {
+            return command
+                .execFile("ebook-convert", args, {
+                    // Write the output of ebook-convert to the debug log
+                    onData: (data) => {
                         logger.debug(data);
-                    })
-                    .fail((err) => {
-                        if (err.code == 127) {
-                            throw error.RequireInstallError({
-                                cmd: "ebook-convert",
-                                install: "Install it from Calibre: https://calibre-ebook.com"
-                            });
-                        }
+                    }
+                })
+                .catch((err) => {
+                    // ENOENT: the command is not found. 127: the same, from a shell
+                    if (err.code === "ENOENT" || err.code == 127) {
+                        throw error.RequireInstallError({
+                            cmd: "ebook-convert",
+                            install: "Install it from Calibre: https://calibre-ebook.com"
+                        });
+                    }
 
-                        throw error.EbookError(err);
-                    })
-            );
+                    throw error.EbookError(err);
+                });
         })
-        .thenResolve(output);
+        .then(() => output);
 }
 
 /**
@@ -93,4 +90,5 @@ function onFinish(output) {
     return writeSummary(output).then(runEbookConvert);
 }
 
+export { runEbookConvert };
 export default onFinish;

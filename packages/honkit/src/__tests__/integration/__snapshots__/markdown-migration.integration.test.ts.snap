@@ -1,0 +1,41 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`markdown migration > when \`honkit migrate\` runs, it lists the changes and changes only these places > README.md 1`] = `
+"# Introduction
+
+A link to [the page](<page with space.md>) and an image ![logo](<my logo.png>).
+
+## Closed heading ##
+
+- #1782 in a list is not reported
+
+\`\`\`
+#not a heading
+[not a link](a b.md)
+\`\`\`
+
+Inline code \`[x](a b.md)\` and a template {{ "[y](c d.md)" }} are not reported.
+
+A \`\` \` \`\` starts a template literal, and \`\\n\` is a line break.
+
+See [the guide][guide].
+
+[guide]: fine.md
+"
+`;
+
+exports[`markdown migration > when \`honkit migrate\` runs, it lists the changes and changes only these places > SUMMARY.md 1`] = `
+"# Summary
+
+* [Introduction](README.md)
+* [Page with space](<page with space.md>)
+* [Fine](fine.md)
+"
+`;
+
+exports[`markdown migration > when \`honkit migrate\` runs, it lists the changes and changes only these places > page with space.md 1`] = `
+"# Page with space
+
+### Deep heading
+"
+`;

@@ -1,5 +1,5 @@
-import Promise from "../utils/promise";
 import IGNORE_FILES from "../constants/ignoreFiles";
+import { mapSeries } from "../utils/async";
 
 const DEFAULT_IGNORES = [
     // Skip Git stuff
@@ -35,13 +35,13 @@ function parseIgnore(book) {
 
     ignore = ignore.add(DEFAULT_IGNORES);
 
-    return Promise.serie(IGNORE_FILES, (filename) => {
+    return mapSeries(IGNORE_FILES, (filename) => {
         return fs.readAsString(filename).then(
             (content) => {
                 ignore = ignore.add(content.toString().split(/\r?\n/));
             },
             (err) => {
-                return Promise();
+                return Promise.resolve();
             }
         );
     }).then(() => {

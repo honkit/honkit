@@ -1,4 +1,4 @@
-import Promise from "../utils/promise";
+import { forEachSeries } from "../utils/async";
 
 /**
  Walk over a list of articles
@@ -8,8 +8,8 @@ import Promise from "../utils/promise";
  @return {Promise}
  */
 function walkArticles(articles, fn) {
-    return Promise.forEach(articles, (article) => {
-        return Promise(fn(article)).then(() => {
+    return forEachSeries(articles, (article) => {
+        return Promise.resolve(fn(article)).then(() => {
             return walkArticles(article.getArticles(), fn);
         });
     });
@@ -26,7 +26,7 @@ function walkArticles(articles, fn) {
 function walkSummary(summary, fn) {
     const parts = summary.getParts();
 
-    return Promise.forEach(parts, (part) => {
+    return forEachSeries(parts, (part) => {
         return walkArticles(part.getArticles(), fn);
     });
 }
