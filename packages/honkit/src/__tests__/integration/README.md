@@ -10,7 +10,16 @@ Do not import internal modules in these tests, so that they keep working when th
     - `__files__.txt`: every file of the output directory. The test fails when a file is added or removed
     - `*.html`, `*.json`: the content is compared. The version and the times are replaced with placeholders
     - The files under `gitbook/` (the assets of the theme and the plugins) are only listed in `__files__.txt`
+- `__fixtures__/_plugins/<name>/`: a plugin for the fixtures. HonKit resolves a plugin from its own location, like a package that is installed next to `honkit`, so each plugin is a `link:` devDependency of this package
 - `__helpers__/`: `buildFixture()` and `expectOutputToMatchSnapshot()`
+    - `cli.ts`: `runBuildCommand()` runs `bin/honkit.js` as a child process, to check the exit code and the message of a failed build. It needs `lib/`, so run `pnpm run build` first
+
+## Plugin API
+
+`plugin-api` is the contract of the plugin API.
+The plugin of the fixture (`honkit-plugin-recorder`) records the values that hooks, blocks and filters receive, and writes them to `plugin-api.json` in the output directory.
+
+`exports.integration.test.ts` records the names that `require("honkit").default` exposes.
 
 ## Add a test
 

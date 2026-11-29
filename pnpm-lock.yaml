@@ -395,6 +395,9 @@ importers:
       '@vitest/utils':
         specifier: ^4.1.12
         version: 4.1.12
+      honkit-plugin-recorder:
+        specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder
+        version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder
       object-path:
         specifier: ^0.11.8
         version: 0.11.8

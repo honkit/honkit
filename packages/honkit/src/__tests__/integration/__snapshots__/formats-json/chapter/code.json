@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "file": {
+      "path": "SUMMARY.md",
+      "mtime": "<MTIME>",
+      "type": "markdown"
+    },
+    "parts": [
+      {
+        "title": "",
+        "articles": [
+          {
+            "title": "Introduction",
+            "level": "1.1",
+            "depth": 1,
+            "path": "README.md",
+            "ref": "README.md",
+            "articles": []
+          },
+          {
+            "title": "Images",
+            "level": "1.2",
+            "depth": 1,
+            "path": "chapter/images.md",
+            "ref": "chapter/images.md",
+            "articles": [
+              {
+                "title": "Code",
+                "level": "1.2.1",
+                "depth": 2,
+                "path": "chapter/code.md",
+                "ref": "chapter/code.md",
+                "articles": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "glossary": {
+    "entries": {}
+  },
+  "readme": {
+    "file": {
+      "path": "README.md",
+      "mtime": "<MTIME>",
+      "type": "markdown"
+    }
+  },
+  "gitbook": {
+    "version": "<VERSION>",
+    "time": "<TIME>"
+  },
+  "honkit": {
+    "version": "<VERSION>",
+    "time": "<TIME>"
+  },
+  "book": {},
+  "page": {
+    "title": "Code",
+    "level": "1.2.1",
+    "depth": 2,
+    "previous": {
+      "title": "Images",
+      "level": "1.2",
+      "depth": 1,
+      "path": "chapter/images.md",
+      "ref": "chapter/images.md",
+      "articles": [
+        {
+          "title": "Code",
+          "level": "1.2.1",
+          "depth": 2,
+          "path": "chapter/code.md",
+          "ref": "chapter/code.md",
+          "articles": []
+        }
+      ]
+    },
+    "content": "<h1 id=\"code\">Code</h1>\n<h2 id=\"sample\">Sample</h2>\n<pre><code class=\"lang-js\"><span class=\"hljs-keyword\">const</span> answer = <span class=\"hljs-number\">42</span>;\n</code></pre>\n<p>Back to <a href=\"images.html#svg-file\">the images</a>.</p>\n",
+    "dir": "ltr"
+  },
+  "file": {
+    "path": "chapter/code.md",
+    "mtime": "<MTIME>",
+    "type": "markdown"
+  },
+  "version": "3"
+}
