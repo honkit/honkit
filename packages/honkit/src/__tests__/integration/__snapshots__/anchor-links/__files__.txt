@@ -1,3 +1,4 @@
+assets/manual.txt
 gitbook/@honkit/honkit-plugin-highlight/ebook.css
 gitbook/@honkit/honkit-plugin-highlight/website.css
 gitbook/@honkit/honkit-plugin-lunr/lunr.min.js

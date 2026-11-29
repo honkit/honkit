@@ -17,3 +17,6 @@ The anchors plugin makes the id of a heading written in HTML on several lines fr
 --">Link to a heading in another page</a>
 
 <a href="#space in-id">Link with a space</a>
+
+<a href="assets/
+manual.txt">Link to a file with a line break in the path</a>

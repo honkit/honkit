@@ -77,6 +77,15 @@ describe("resolveLinks", () => {
             });
         });
 
+        test("should keep the newline in the path for browsers to remove it", () => {
+            const $ = loadHtml('<a href="#">x</a>');
+            $("a").attr("href", "assets/\nmanual.pdf#a\nb");
+
+            return resolveLinks("hello.md", resolveFileCustom, $).then(() => {
+                expect($("a").attr("href")).toBe("assets/\nmanual.pdf#a%0Ab");
+            });
+        });
+
         test("should keep other characters in an anchor as written", () => {
             const TEST = '<p><a href="#a b%20c&lt;日本語&gt;"></a></p>';
             const $ = loadHtml(TEST);

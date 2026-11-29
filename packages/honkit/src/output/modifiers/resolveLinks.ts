@@ -53,7 +53,7 @@ function resolveLinks(currentFile, resolveFile, $) {
         }
 
         // Add back anchor
-        href = encodeTabAndNewline(href + hash);
+        href = href + encodeTabAndNewline(hash);
 
         $a.attr("href", href);
     });
@@ -92,13 +92,15 @@ function decodePathname(pathname: string): string {
 }
 
 /**
- * Percent-encode the tab, LF and CR in a link: "#a\nb" -> "#a%0Ab"
+ * Percent-encode the tab, LF and CR in an anchor: "#a\nb" -> "#a%0Ab"
  *
  * Browsers remove these characters from a URL before they parse it (WHATWG URL),
  * so `href="#\nTitle\n"` goes to "#Title" and does not reach the element with id="\nTitle\n".
  * Such ids come from headings written in HTML on several lines, as in the anchors plugin.
  * url.parse() encoded them until HonKit 7.0.3, so this keeps those links working.
- * Other characters are encoded by browsers in the same way, so the link is kept as written.
+ * Other characters are encoded by browsers in the same way, so the anchor is kept as written.
+ * The path is not encoded: a newline there is a line break of the HTML ("assets/\nmanual.pdf"),
+ * and browsers remove it to reach the file.
  */
 function encodeTabAndNewline(href: string): string {
     return href.replace(/[\t\n\r]/g, encodeURIComponent);
