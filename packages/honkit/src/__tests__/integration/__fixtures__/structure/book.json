@@ -1,0 +1,8 @@
+{
+    "title": "Structure Fixture",
+    "language": "en",
+    "structure": {
+        "readme": "INTRO.md",
+        "summary": "TABLE_OF_CONTENTS.md"
+    }
+}
