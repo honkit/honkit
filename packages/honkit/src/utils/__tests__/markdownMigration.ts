@@ -1,4 +1,8 @@
-import { applyMarkdownMigration, findMarkdownMigrationIssues } from "../markdownMigration";
+import {
+    applyMarkdownMigration,
+    findMarkdownMigrationIssues,
+    formatMarkdownMigrationIssue
+} from "../markdownMigration";
 
 const find = (source: string) =>
     findMarkdownMigrationIssues(source).map(({ kind, line, text, replacement }) => ({
@@ -374,6 +378,49 @@ describe("applyMarkdownMigration", () => {
 
         it("removes the last line of the file without a line break", () => {
             expect(fix("[a]: one.md\n\n[a][]\n\n[a]: two.md")).toBe("\n[a][]\n\n[a]: two.md");
+        });
+    });
+
+    describe("a link with the old id of a heading", () => {
+        // the headings are in other files, so the caller gives the new id
+        const resolveHeadingId = (address: string, id: string) =>
+            ({ "page.md#postnew": "post_new", "#パーティ🎉": "パーティ", "my page.md#postnew": "post_new" })[
+                `${address}#${id}`
+            ];
+        const fixAnchors = (source: string) =>
+            applyMarkdownMigration(source, findMarkdownMigrationIssues(source, { resolveHeadingId }));
+
+        it("changes the id in a link, an image, a definition and an HTML link", () => {
+            expect(fixAnchors("[a](page.md#postnew) and [b](<page.md#postnew>)\n")).toBe(
+                "[a](page.md#post_new) and [b](<page.md#post_new>)\n"
+            );
+            expect(fixAnchors('[a](page.md#postnew "title")\n')).toBe('[a](page.md#post_new "title")\n');
+            expect(fixAnchors("[a][b]\n\n[b]: page.md#postnew\n")).toBe("[a][b]\n\n[b]: page.md#post_new\n");
+            expect(fixAnchors('<a href="page.md#postnew">a</a>\n')).toBe('<a href="page.md#post_new">a</a>\n');
+        });
+
+        it("reads a percent-encoded address and id, and writes the id as the link wrote it", () => {
+            expect(fixAnchors("[a](#パーティ🎉) [b](#%E3%83%91%E3%83%BC%E3%83%86%E3%82%A3%F0%9F%8E%89)\n")).toBe(
+                "[a](#パーティ) [b](#%E3%83%91%E3%83%BC%E3%83%86%E3%82%A3)\n"
+            );
+            expect(fixAnchors("[a](my%20page.md#postnew)\n")).toBe("[a](my%20page.md#post_new)\n");
+        });
+
+        it("reports the place with the old id and the new id", () => {
+            const [issue] = findMarkdownMigrationIssues("text\n\n[a](page.md#postnew)\n", { resolveHeadingId });
+            expect(issue).toMatchObject({ kind: "anchor", line: 3, text: "#postnew", replacement: "#post_new" });
+            expect(formatMarkdownMigrationIssue("README.md", issue)).toBe(
+                `README.md:3 "#postnew" was the id of a heading before HonKit 8.0.1. Use the new id of the heading: "#post_new"`
+            );
+        });
+
+        it("leaves a link that the caller does not know, code, and text that is not a link", () => {
+            const source = "[a](other.md#postnew) `[a](page.md#postnew)` page.md#postnew\n\n```\n[a](page.md#postnew)\n```\n";
+            expect(findMarkdownMigrationIssues(source, { resolveHeadingId })).toEqual([]);
+        });
+
+        it("does not search for ids without the caller", () => {
+            expect(findMarkdownMigrationIssues("[a](page.md#postnew)\n")).toEqual([]);
         });
     });
 });

@@ -126,6 +126,33 @@ So `2 * 3 * 4` is not an emphasis, which HonKit 7 read as one. Translated text o
 It keeps what HonKit 7 showed, so `2 * 3 * 4` becomes `2 *3* 4`. When the marks are signs and not an emphasis, undo that change.
 The build does not warn about it, because the marks with spaces are valid text in CommonMark.
 
+### The id of a heading is made as GitHub makes it
+
+Since HonKit 8.0.1, a heading gets the same id as on GitHub. This was planned for HonKit 8.0.0.
+
+| Heading | HonKit 8.0.0 and before | HonKit 8.0.1 and later |
+|---|---|---|
+| `## The post_new view` | `the-postnew-view` | `the-post_new-view` |
+| `## Party 🎉 time` | `party-🎉-time` | `party--time` |
+| `## CSS – make it pretty` | `css-–-make-it-pretty` | `css--make-it-pretty` |
+| the second `## Example` of a page | `example` | `example-1` |
+
+- `_` stays in the id.
+- Characters that are not letters, numbers, `-` or `_` are removed, also an emoji and punctuation outside of ASCII.
+- When a page has several headings with the same text, the second one gets `-1` at the end, the third one `-2`. Before, they had the same id, and a link went to the first one.
+
+Most ids stay the same: the id of a heading with letters, numbers and spaces does not change.
+
+`honkit migrate` changes the links of the book that have an old id: `[text](page.md#the-postnew-view)` becomes `[text](page.md#the-post_new-view)`. It reads links in Markdown, link definitions and `href` of HTML links.
+
+The command can not change a link from outside of the book, such as a link from another site or a bookmark. To keep the old id of a heading for these links, write the id in the heading:
+
+```markdown
+## The post_new view {#the-postnew-view}
+```
+
+A heading with an id in the source keeps that id in every version.
+
 ## Other differences
 
 The other differences are smaller. For example, task lists (`- [ ]`) become checkboxes, a bare e-mail address becomes a link, and `_` inside a word (`snake_case_name`) is not an emphasis any more.

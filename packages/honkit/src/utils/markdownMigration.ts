@@ -11,6 +11,11 @@
  * - "** text **": kramed reads an emphasis. CommonMark reads text,
  *   because the opening mark can not be before a space and the closing mark can not be after a space.
  *
+ * And one change of HonKit 8.0.1, which only `honkit migrate` finds, because it needs the headings of other files:
+ *
+ * - "[text](page.md#id)": the id of a heading is made as GitHub makes it. "_" stays in the id,
+ *   and the second heading with the same text gets "-1" at the end.
+ *
  * The source is read line by line without a Markdown parser:
  * the CommonMark parser of HonKit 8 can not be loaded on every Node.js version that HonKit 7 supports.
  * The changed source has the same output with the current parser.
@@ -18,7 +23,7 @@
  */
 
 export type MarkdownMigrationIssue = {
-    kind: "heading" | "link" | "code" | "definition" | "emphasis";
+    kind: "heading" | "link" | "code" | "definition" | "emphasis" | "anchor";
     /** line number, from 1 */
     line: number;
     /** the text that needs a change */
@@ -51,6 +56,8 @@ const CODE_TAG_WITH_BACKTICK = /<code>(`+)<\/code>/g;
 // A line with other text after the address is a paragraph, not a definition.
 const LINK_DEFINITION =
     /^ {0,3}\[(?!\^)((?:\\.|[^\]\\])+)\]:[ \t]*((?:<[^<>\s]+>|[^\s<>]+)(?:[ \t]+(?:"(?:\\.|[^"\\])*"|\([^()]*\)))?)[ \t]*$/;
+// "#id" at the end of the address of a link: "[text](page.md#id)", "[name]: page.md#id" or href="page.md#id"
+const LINK_ANCHOR = /(?<=\]\([ \t]*<?|\]:[ \t]*<?|\bhref=["'])([^\s()<>"'#]*)(#[^\s()<>"'#]+)/g;
 // A line of "* * *" or "___" is a thematic break
 const THEMATIC_BREAK = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 // "> text": one marker of a block quote
@@ -93,7 +100,7 @@ function getIndentWidth(line: string): number {
     return /^[ \t]*/.exec(line)[0].replace(/\t/g, "    ").length;
 }
 
-type InlineChange = { kind: "link" | "code" | "emphasis"; start: number; end: number; replacement: string };
+type InlineChange = { kind: "link" | "code" | "emphasis" | "anchor"; start: number; end: number; replacement: string };
 type LinkDefinition = { name: string; target: string; index: number; lineStart: number; line: string };
 
 /**
@@ -228,8 +235,18 @@ function findSpacedEmphasis(line: string, searchable: string, offset: number, ch
 
 export function findMarkdownMigrationIssues(
     source: string,
-    // The build reports links only: it does not need the search for an emphasis.
-    { emphasis = true }: { emphasis?: boolean } = {}
+    {
+        // The build reports links only: it does not need the search for an emphasis.
+        emphasis = true,
+        resolveHeadingId
+    }: {
+        emphasis?: boolean;
+        /**
+         * The new id of a heading, for the address of a link and the id that the link has.
+         * Without a result, the link is not changed. `honkit migrate` gives it: the headings are in other files.
+         */
+        resolveHeadingId?: (address: string, id: string) => string | undefined;
+    } = {}
 ): MarkdownMigrationIssue[] {
     const issues: MarkdownMigrationIssue[] = [];
     const definitions: LinkDefinition[] = [];
@@ -396,9 +413,48 @@ export function findMarkdownMigrationIssues(
     });
     endBlock();
 
+    // "[text](page.md#old-id)": the id of a heading that HonKit 8.0.0 and before made in another way
+    function findAnchors(line: string, searchable: string, changes: InlineChange[]) {
+        if (!resolveHeadingId || !searchable.includes("#")) {
+            return;
+        }
+        LINK_ANCHOR.lastIndex = 0;
+        let anchor: RegExpExecArray | null;
+        while ((anchor = LINK_ANCHOR.exec(searchable))) {
+            const start = anchor.index + anchor[1].length;
+            const end = start + anchor[2].length;
+            const address = line.slice(anchor.index, start);
+            const id = line.slice(start + 1, end);
+            const newId = resolveHeadingId(safeDecode(address), safeDecode(id));
+            if (newId === undefined || changes.some((change) => start < change.end && change.start < end)) {
+                // A link with another change is searched again after that change.
+                continue;
+            }
+            // The id is written as the link wrote it: with percent-encoding or without.
+            changes.push({
+                kind: "anchor",
+                start,
+                end,
+                replacement: `#${/%[0-9a-f]{2}/i.test(id) ? encodeURI(newId) : newId}`
+            });
+        }
+    }
+
     function searchLine(index: number, lineStart: number, line: string, searchable: string, changes: InlineChange[]) {
         const definition = LINK_DEFINITION.exec(searchable);
         if (definition) {
+            const anchors: InlineChange[] = [];
+            findAnchors(line, searchable, anchors);
+            for (const { kind, start, end, replacement } of anchors) {
+                issues.push({
+                    kind,
+                    line: index + 1,
+                    text: line.slice(start, end),
+                    replacement,
+                    start: lineStart + start,
+                    end: lineStart + end
+                });
+            }
             definitions.push({
                 // CommonMark compares the names without case and with one space for each run of spaces
                 name: definition[1].trim().replace(/\s+/g, " ").toLowerCase(),
@@ -433,6 +489,8 @@ export function findMarkdownMigrationIssues(
                 replacement: `${linkStart}<${originalAddress}>${after}`
             });
         }
+
+        findAnchors(line, searchable, links);
 
         // An emphasis with a link or a code tag that is changed in it is found after that change, in the next search.
         if (emphasis && /[*_]/.test(searchable) && !THEMATIC_BREAK.test(searchable)) {
@@ -534,9 +592,18 @@ export function formatMarkdownMigrationIssue(filePath: string, issue: MarkdownMi
         heading: 'is not a heading in CommonMark. Add a space after "#"',
         link: "is not a link in CommonMark. Put the address in <...>",
         code: "is not closed in CommonMark, because the backtick starts inline code. Write it as inline code",
-        emphasis: "is not an emphasis in CommonMark, because of the space inside of the marks. Move the space out"
+        emphasis: "is not an emphasis in CommonMark, because of the space inside of the marks. Move the space out",
+        anchor: "was the id of a heading before HonKit 8.0.1. Use the new id of the heading"
     };
     return `${place} ${reasons[issue.kind]}: "${shorten(issue.replacement)}"`;
+}
+
+function safeDecode(text: string): string {
+    try {
+        return decodeURIComponent(text);
+    } catch {
+        return text;
+    }
 }
 
 function shorten(text: string): string {

@@ -1,23 +1,27 @@
-import slug from "github-slugid";
-import editHTMLElement from "./editHTMLElement";
+import { createHeadingSlugger } from "../../utils/headingId";
 
 /**
- Add ID to an heading
-
- @param {HTMLElement} heading
- */
-function addId(heading) {
-    if (heading.attr("id")) return;
-    heading.attr("id", slug(heading.text()));
-}
-
-/**
- Add ID to all headings
+ Add ID to all headings.
+ A heading that has an id keeps it, and no other heading of the page gets the same id.
 
  @param {HTMLDom} $
  */
 function addHeadingId($) {
-    return editHTMLElement($, "h1,h2,h3,h4,h5,h6", addId);
+    const slugger = createHeadingSlugger();
+    const $headings = $("h1,h2,h3,h4,h5,h6");
+    $headings.each((_, heading) => {
+        const id = $(heading).attr("id");
+        if (id) {
+            slugger.reserve(id);
+        }
+    });
+    $headings.each((_, heading) => {
+        const $heading = $(heading);
+        if (!$heading.attr("id")) {
+            $heading.attr("id", slugger.slug($heading.text()));
+        }
+    });
+    return Promise.resolve();
 }
 
 export default addHeadingId;
