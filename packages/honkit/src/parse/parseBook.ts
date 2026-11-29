@@ -1,4 +1,3 @@
-import Promise from "../utils/promise";
 import timing from "../utils/timing";
 import Book from "../models/book";
 import parseIgnore from "./parseIgnore";
@@ -7,6 +6,7 @@ import parseGlossary from "./parseGlossary";
 import parseSummary from "./parseSummary";
 import parseReadme from "./parseReadme";
 import parseLanguages from "./parseLanguages";
+import { reduceSeries } from "../utils/async";
 
 /**
  Parse content of a book
@@ -15,7 +15,7 @@ import parseLanguages from "./parseLanguages";
  @return {Promise<Book>}
  */
 function parseBookContent(book) {
-    return Promise(book).then(parseReadme).then(parseSummary).then(parseGlossary);
+    return Promise.resolve(book).then(parseReadme).then(parseSummary).then(parseGlossary);
 }
 
 /**
@@ -28,7 +28,7 @@ function parseMultilingualBook(book) {
     const languages = book.getLanguages();
     const langList = languages.getList();
 
-    return Promise.reduce(
+    return reduceSeries(
         langList,
         (currentBook, lang) => {
             const langID = lang.getID();
@@ -36,7 +36,7 @@ function parseMultilingualBook(book) {
             const child = Book.createFromParent(currentBook, langID);
             let ignore = currentBook.getIgnore();
 
-            return Promise(child)
+            return Promise.resolve(child)
                 .then(parseConfig)
                 .then(parseBookContent)
                 .then((result) => {
@@ -62,7 +62,7 @@ function parseBook(book) {
     return timing.measure(
         "parse.book",
 
-        Promise(book)
+        Promise.resolve(book)
             .then(parseIgnore)
             .then(parseConfig)
             .then(parseLanguages)

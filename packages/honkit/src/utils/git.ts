@@ -1,7 +1,6 @@
 import path from "path";
 import crc from "crc";
 import pathUtil from "./path";
-import Promise from "./promise";
 import command from "./command";
 import fs from "./fs";
 
@@ -21,7 +20,7 @@ Git.prototype.repoID = function (host, ref) {
 Git.prototype.allocateDir = function () {
     const that = this;
 
-    if (this.tmpDir) return Promise();
+    if (this.tmpDir) return Promise.resolve();
 
     return fs.tmpDir().then((dir) => {
         that.tmpDir = dir;
@@ -67,13 +66,13 @@ Git.prototype.clone = function (host, ref) {
 Git.prototype.resolve = function (giturl) {
     // Path to a file in a git repo?
     if (!Git.isUrl(giturl)) {
-        if (this.resolveRoot(giturl)) return Promise(giturl);
+        if (this.resolveRoot(giturl)) return Promise.resolve(giturl);
 
-        return Promise(null);
+        return Promise.resolve(null);
     }
     if (typeof giturl === "string") giturl = Git.parseUrl(giturl);
 
-    if (!giturl) return Promise(null);
+    if (!giturl) return Promise.resolve(null);
 
     // Clone or get from cache
     return this.clone(giturl.host, giturl.ref).then((repo) => {

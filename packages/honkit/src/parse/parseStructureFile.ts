@@ -1,4 +1,3 @@
-import Promise from "../utils/promise";
 import error from "../utils/error";
 import lookupStructureFile from "./lookupStructureFile";
 import path from "path";

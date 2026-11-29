@@ -1,5 +1,4 @@
 import honkit from "../honkit";
-import Promise from "../utils/promise";
 
 /**
  Validate a plugin
@@ -35,7 +34,7 @@ function validatePlugin(plugin) {
             new Error(`HonKit doesn't satisfy the requirements of this plugin: ${pluginName} require ${honkitVersion}`)
         );
     }
-    return Promise(plugin);
+    return Promise.resolve(plugin);
 }
 
 export default validatePlugin;

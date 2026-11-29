@@ -1,7 +1,7 @@
 import events from "events";
 import http from "http";
 import send from "send";
-import Promise from "../utils/promise";
+import { withResolvers } from "../utils/async";
 
 class Server extends events.EventEmitter {
     private running: http.Server;
@@ -33,9 +33,9 @@ class Server extends events.EventEmitter {
     stop() {
         const that = this;
 
-        if (!this.isRunning()) return Promise();
+        if (!this.isRunning()) return Promise.resolve();
 
-        const d = Promise.defer();
+        const d = withResolvers();
         this.running.close((err) => {
             that.running = null;
             that.emit("state", false);
@@ -59,12 +59,12 @@ class Server extends events.EventEmitter {
     start(dir, port) {
         const that = this;
 
-        let pre = Promise();
+        let pre = Promise.resolve();
         port = port || 8004;
 
         if (that.isRunning()) pre = this.stop();
         return pre.then(() => {
-            const d = Promise.defer();
+            const d = withResolvers();
 
             that.running = http.createServer((req, res) => {
                 // Render error

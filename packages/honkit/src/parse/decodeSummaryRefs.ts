@@ -1,6 +1,6 @@
-import Promise from "../utils/promise";
 import location from "../utils/location";
 import File from "../models/file";
+import { forEachSeries } from "../utils/async";
 
 type ArticleInput = {
     ref?: string;
@@ -41,7 +41,7 @@ const UNSAFE_DECODED_CHARACTERS = /[#?:()<>]/;
  */
 function decodeRef(book, ref: string | undefined): Promise<string | undefined> {
     if (!ref || location.isExternal(ref)) {
-        return Promise(ref);
+        return Promise.resolve(ref);
     }
 
     const hashIndex = ref.indexOf("#");
@@ -49,7 +49,7 @@ function decodeRef(book, ref: string | undefined): Promise<string | undefined> {
     const hash = hashIndex === -1 ? "" : ref.slice(hashIndex);
     const decoded = decodePathname(pathname);
     if (!pathname || decoded === pathname || UNSAFE_DECODED_CHARACTERS.test(decoded)) {
-        return Promise(ref);
+        return Promise.resolve(ref);
     }
 
     const fs = book.getContentFS();
@@ -60,7 +60,7 @@ function decodeRef(book, ref: string | undefined): Promise<string | undefined> {
         }
         // A folder named like a page ("notes.md/") is not a page
         const stat = fs.get("fsStatFile");
-        return Promise()
+        return Promise.resolve()
             .then(() => stat(fs.resolve(filePath)))
             .then(
                 (stats) =>
@@ -71,7 +71,7 @@ function decodeRef(book, ref: string | undefined): Promise<string | undefined> {
 }
 
 function decodeArticles(book, articles: ArticleInput[] | undefined): Promise<void> {
-    return Promise.forEach(articles ?? [], (article: ArticleInput) => {
+    return forEachSeries(articles ?? [], (article: ArticleInput) => {
         return decodeRef(book, article.ref).then((ref) => {
             article.ref = ref;
             return decodeArticles(book, article.articles);
@@ -85,7 +85,7 @@ function decodeArticles(book, articles: ArticleInput[] | undefined): Promise<voi
  * The parts are changed in place.
  */
 function decodeSummaryRefs(book, parts: PartInput[]): Promise<PartInput[]> {
-    return Promise.forEach(parts, (part: PartInput) => decodeArticles(book, part.articles)).then(() => parts);
+    return forEachSeries(parts, (part: PartInput) => decodeArticles(book, part.articles)).then(() => parts);
 }
 
 export default decodeSummaryRefs;

@@ -1,5 +1,4 @@
 import path from "path";
-import Promise from "../utils/promise";
 import fs from "../utils/fs";
 import Parse from "../parse";
 import Output from "../output";
@@ -7,6 +6,7 @@ import options from "./options";
 import getBook from "./getBook";
 import { clearCache } from "../output/page-cache";
 import { createTmpDirWithRealPath } from "../fs/tmpdir";
+import { forEachSeries } from "../utils/async";
 
 export default function (format) {
     return {
@@ -43,7 +43,7 @@ export default function (format) {
                         const languages = book.getLanguages();
 
                         if (book.isMultilingual()) {
-                            return Promise.forEach(languages.getList(), (lang) => {
+                            return forEachSeries(languages.getList(), (lang) => {
                                 const langID = lang.getID();
 
                                 const langOutputFile = path.join(

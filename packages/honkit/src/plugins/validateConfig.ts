@@ -1,9 +1,9 @@
 import Immutable from "immutable";
 import getSchemaDefaults from "../utils/getSchemaDefaults";
 import getSchemaError from "../utils/getSchemaError";
-import Promise from "../utils/promise";
 import error from "../utils/error";
 import mergeDefaults from "../utils/mergeDefaults";
+import { reduceSeries } from "../utils/async";
 
 /**
  Validate one plugin for a book and update book's confiration
@@ -56,7 +56,7 @@ function validatePluginConfig(book, plugin) {
  */
 
 function validateConfig(book, plugins) {
-    return Promise.reduce(
+    return reduceSeries(
         plugins,
         (newBook, plugin) => {
             return validatePluginConfig(newBook, plugin);

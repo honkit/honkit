@@ -1,6 +1,5 @@
 import path from "path";
 import resolve from "resolve";
-import Promise from "../utils/promise";
 import error from "../utils/error";
 import timing from "../utils/timing";
 import validatePlugin from "./validatePlugin";
@@ -29,7 +28,7 @@ function loadPlugin(book, plugin) {
 
     // Try loading plugins from different location
 
-    let p = Promise()
+    let p = Promise.resolve()
         .then(() => {
             let packageContent;
             let packageMain;
