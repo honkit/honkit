@@ -156,14 +156,11 @@ function nfbind(fn: (...args: unknown[]) => unknown) {
 }
 
 function reduce<TAcc, TElem>(
-    arr: Immutable.List<TElem> | unknown[] | Immutable.Collection<TElem, unknown>,
+    arr: Immutable.List<TElem> | unknown[] | Immutable.Iterable<TElem, unknown>,
     iter: (acc: TAcc, elem: TElem, key: unknown) => unknown,
     base?: TAcc
 ): ExtendedPromise<TAcc> {
-    const list = (Immutable.isCollection(arr) ? arr : Immutable.List(arr as unknown[])) as Immutable.Collection<
-        unknown,
-        TElem
-    >;
+    const list = Immutable.Iterable.isIterable(arr) ? arr : Immutable.List(arr as unknown[]);
 
     return list.reduce(
         (prev: ExtendedPromise<TAcc>, elem: TElem, key: unknown) => {
@@ -174,7 +171,7 @@ function reduce<TAcc, TElem>(
 }
 
 function forEach<T>(
-    arr: Immutable.List<T> | unknown[] | Immutable.Collection<T, unknown>,
+    arr: Immutable.List<T> | unknown[] | Immutable.Iterable<T, unknown>,
     iter: (el: T, key: unknown) => unknown
 ) {
     return reduce(
@@ -187,7 +184,7 @@ function forEach<T>(
 }
 
 function serie<T, R>(
-    arr: Immutable.List<T> | unknown[] | Immutable.Collection<T, unknown>,
+    arr: Immutable.List<T> | unknown[] | Immutable.Iterable<T, unknown>,
     iter: (item: T, key: unknown) => unknown
 ) {
     return reduce(
@@ -203,7 +200,7 @@ function serie<T, R>(
 }
 
 function some<T>(
-    arr: Immutable.List<T> | unknown[] | Immutable.Collection<T, unknown>,
+    arr: Immutable.List<T> | unknown[] | Immutable.Iterable<T, unknown>,
     iter: (el: T, i: unknown) => unknown
 ) {
     const list = Immutable.List.isList(arr) ? (arr as Immutable.List<T>) : Immutable.List(arr as T[]);
@@ -222,7 +219,7 @@ function some<T>(
 }
 
 function mapAsList<T, R>(
-    arr: Immutable.List<T> | unknown[] | Immutable.Collection<T, unknown>,
+    arr: Immutable.List<T> | unknown[] | Immutable.Iterable<T, unknown>,
     iter: (entry: T, i: unknown) => unknown
 ) {
     return reduce(
@@ -243,7 +240,7 @@ function map<T, R>(
         | Immutable.OrderedMap<string, T>
         | Immutable.List<T>
         | unknown[]
-        | Immutable.Collection<T, unknown>,
+        | Immutable.Iterable<T, unknown>,
     iter: (el: T, key: unknown) => unknown
 ) {
     if (Immutable.Map.isMap(arr)) {

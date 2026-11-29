@@ -36,7 +36,7 @@ function listResources(plugins: Plugin[], resources) {
         });
 
         return result;
-    }, Immutable.Map<string, Immutable.List<any>>());
+    }, Immutable.Map());
 }
 
 export default listResources;

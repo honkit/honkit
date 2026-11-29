@@ -14,7 +14,7 @@ function encodeGlossary(glossary) {
 
     return {
         file: encodeFile(file),
-        entries: entries.map(encodeGlossaryEntry).toObject()
+        entries: entries.map(encodeGlossaryEntry).toJS()
     };
 }
 

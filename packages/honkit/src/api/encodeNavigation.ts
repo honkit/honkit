@@ -68,7 +68,7 @@ function encodeNavigation(output: Output): EncodedNavigation {
             return Boolean(e);
         });
 
-    return Immutable.Map(navigation as unknown as Iterable<[string, unknown]>).toObject() as EncodedNavigation;
+    return Immutable.Map(navigation).toJS() as EncodedNavigation;
 }
 
 export default encodeNavigation;

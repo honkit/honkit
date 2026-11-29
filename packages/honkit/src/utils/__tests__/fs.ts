@@ -106,7 +106,9 @@ describe("fs", () => {
         expect(await nodeFs.readFile(path.join(dest, "file-199.txt"), "utf8")).toBe("file-199.txt");
         expect(maxRunning).toBeGreaterThan(1);
         expect(maxRunning).toBeLessThanOrEqual(16);
-    });
+        // Writing and copying 200 files took 7 seconds on a Windows runner of GitHub Actions,
+        // which is longer than the default timeout of 5 seconds
+    }, 30_000);
 
     test("copy overwrites an existing file and keeps its mode", async () => {
         const dir = await fs.tmpDir();
