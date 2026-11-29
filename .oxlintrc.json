@@ -1,0 +1,69 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "categories": {
+        "correctness": "error"
+    },
+    "env": {
+        "browser": true,
+        "node": true,
+        "es2022": true,
+        "jest": true,
+        "mocha": true
+    },
+    "globals": {
+        "expect": "readonly",
+        "mock": "readonly"
+    },
+    "rules": {
+        "no-unused-vars": [
+            "error",
+            {
+                "vars": "all",
+                "args": "none"
+            }
+        ],
+        "no-useless-escape": "off",
+        "typescript/no-this-alias": "off",
+        "unicorn/no-thenable": "off",
+        "typescript/no-useless-empty-export": "off",
+        "no-undef": "error",
+        "no-redeclare": [
+            "error",
+            {
+                "builtinGlobals": false
+            }
+        ],
+        "no-case-declarations": "error",
+        "no-empty": "error",
+        "no-fallthrough": "error",
+        "no-prototype-builtins": "error",
+        "no-unsafe-optional-chaining": "error",
+        "no-useless-catch": "error",
+        "no-unused-labels": "error",
+        "no-with": "error",
+        "no-nonoctal-decimal-escape": "error",
+        "no-global-assign": "error",
+        "no-shadow-restricted-names": "error",
+        "no-self-assign": "error",
+        "no-extra-boolean-cast": "error",
+        "no-delete-var": "error",
+        "no-control-regex": "error"
+    },
+    "ignorePatterns": [
+        "docs/**",
+        "_book/**",
+        "**/node_modules/**",
+        "packages/@honkit/**/test",
+        "packages/@honkit/**/__tests__",
+        "examples/**",
+        "**/theme-default/_assets/**",
+        "packages/**/lib/**",
+        "__fixtures__",
+        "__snapshots__",
+        "**/_assets/**",
+        "e2e/dist/**",
+        "**/playwright-report/**",
+        "**/test-results/**",
+        "**/*.min.js"
+    ]
+}

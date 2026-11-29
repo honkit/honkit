@@ -107,6 +107,9 @@ const downloadStream = (url: string, dest: string, cb: (error: Error | null) => 
     const protocol = url.startsWith("https") ? https : http;
     const request = protocol.get(url, (response) => {
         // check if response is success
+        // TODO: this condition is always false, so non-2xx responses are written to dest.
+        // Fixing it changes download behavior, so it is handled in a separate PR.
+        // oxlint-disable-next-line oxc/const-comparisons
         if (response.statusCode < 200 && response.statusCode > 300) {
             return cb(new Error("Response status was " + response.statusCode));
         }

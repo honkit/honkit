@@ -21,8 +21,8 @@
     "azu. <azuciao@gmail.com>"
   ],
   "scripts": {
-    "lint": "eslint .",
-    "lint-all": "pnpm -r --filter \"!@example/*\" run lint",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "build": "pnpm -r --filter \"!@example/*\" run build",
     "clean": "pnpm -r --filter \"!@example/*\" run clean",
     "clean-deps": "rm -rf node_modules && pnpm -r exec rm -rf node_modules",
@@ -32,20 +32,24 @@
     "versionup": "echo 'Error: Please use CI for versioning. Run gh workflow run create-release-pr instead.' && exit 1",
     "honkit:build": "npm run build && honkit build",
     "honkit:serve": "honkit serve",
-    "format": "prettier --write \"**/*.{mjs,js,jsx,ts,tsx,css}\"",
+    "format": "oxfmt \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,css}\"",
+    "format:check": "oxfmt --check \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,css}\"",
     "prepare": "git config --local core.hooksPath .githooks"
   },
   "devDependencies": {
-    "@honkit/cleaning-tools": "workspace:*",
-    "eslint": "^9.39.4",
     "honkit": "workspace:*",
     "lint-staged": "^16.0.0",
-    "prettier": "^3.3.3",
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0",
     "typescript": "^5.6.2"
   },
   "lint-staged": {
-    "*.{mjs,js,jsx,ts,tsx,css}": [
-      "prettier --write"
+    "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": [
+      "oxlint --fix --no-error-on-unmatched-pattern",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "*.css": [
+      "oxfmt --no-error-on-unmatched-pattern"
     ]
   },
   "packageManager": "pnpm@9.12.0+sha512.4abf725084d7bcbafbd728bfc7bee61f2f791f977fd87542b3579dcb23504d170d46337945e4c66485cd12d588a0c0e570ed9c477e7ccdd8507cf05f3f92eaca"

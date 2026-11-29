@@ -30,7 +30,6 @@ function textToUnstyledTokens(state, isInline, text) {
     }
 
     let accu = "",
-        c,
         wasNewLine = false;
     const result = [];
 

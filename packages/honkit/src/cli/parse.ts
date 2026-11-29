@@ -40,7 +40,6 @@ function printMultingualBook(book) {
     const books = book.getBooks();
 
     logger.info.ln(`${languages.size} languages`);
-    const file = languages.getFile();
     const list = languages.getList();
     list.valueSeq().forEach((lang) => {
         logger.info.ln("Language:", lang.getTitle());
