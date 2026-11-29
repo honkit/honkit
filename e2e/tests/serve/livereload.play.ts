@@ -90,3 +90,37 @@ test("when a page is changed while honkit serve is running, the browser reloads 
         rmSync(bookDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
 });
+
+test("when a page on another host loads /livereload.js of the livereload server, it reloads after a change", async ({
+    page,
+    baseURL
+}) => {
+    const bookDir = realpathSync(mkdtempSync(path.join(tmpdir(), "honkit-e2e-serve-")));
+    writeFileSync(path.join(bookDir, "SUMMARY.md"), "# Summary\n\n* [Introduction](README.md)\n");
+    writeFileSync(path.join(bookDir, "README.md"), "# Introduction\n\nThe original text.\n");
+    const port = await getFreePort();
+    const lrport = await getFreePort();
+    const serve = await startServe(bookDir, port, lrport, "watching for changes");
+    try {
+        const livereloadConnected = new Promise<string>((resolve) => {
+            page.on("websocket", (webSocket) => {
+                webSocket.once("framereceived", () => resolve(webSocket.url()));
+            });
+        });
+        // A page of the static server (127.0.0.1) that was built without livereload
+        await page.goto(`${baseURL}book/`);
+        const reloaded = page.waitForEvent("load");
+        await page.addScriptTag({ url: `http://localhost:${lrport}/livereload.js` });
+        // The server is the host of the script (localhost), not the host of the page (127.0.0.1)
+        expect(await livereloadConnected).toBe(`ws://localhost:${lrport}/livereload`);
+
+        writeFileSync(path.join(bookDir, "README.md"), "# Introduction\n\nThe changed text.\n");
+
+        await reloaded;
+    } finally {
+        const exited = new Promise((resolve) => serve.once("exit", resolve));
+        serve.kill();
+        await exited;
+        rmSync(bookDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+});

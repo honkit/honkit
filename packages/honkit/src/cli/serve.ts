@@ -37,7 +37,8 @@ function waitForCtrlC() {
 function startServer(args, kwargs) {
     const outputFolder = getOutputFolder(args);
     const port = kwargs.port;
-    const lrport = Number(kwargs.lrport);
+    // The port that the server listens on: `--lrport 0` lets the OS choose a free port
+    const lrport = lrServer ? lrServer.port : Number(kwargs.lrport);
     const browser = kwargs["browser"];
     const book = getBook(args, kwargs);
     const hasWatch = kwargs["watch"];
@@ -153,6 +154,21 @@ function startServer(args, kwargs) {
         });
 }
 
+/**
+ * Tell the script of the livereload plugin the port of the livereload server.
+ *
+ * The script connects to the default port when the option is not set.
+ * The option is not added for the default port, so that the output is the same as before,
+ * but a port that the book sets itself is replaced: the page must connect to the server of this process.
+ */
+function setLivereloadPort(config, lrport: number) {
+    const key = "pluginsConfig.livereload.port";
+    if (lrport === LIVERELOAD_DEFAULT_PORT && config.getValue(key) === undefined) {
+        return config;
+    }
+    return config.setValue(key, lrport);
+}
+
 function generateBook({ book, outputFolder, hasLiveReloading, lrport, Generator, reload }) {
     // Stop server if running
     if (reload) {
@@ -166,12 +182,14 @@ function generateBook({ book, outputFolder, hasLiveReloading, lrport, Generator,
             let config = resultBook.getConfig();
             // @ts-expect-error ts-migrate(2554) FIXME: Expected 3 arguments, but got 2.
             config = Modifiers.Config.addPlugin(config, "livereload");
-            // The script of the plugin connects to the default port when the option is not set.
-            // The option is not set for the default port, so that the output is the same as before.
-            if (lrport !== LIVERELOAD_DEFAULT_PORT) {
-                config = config.setValue("pluginsConfig.livereload.port", lrport);
+            resultBook = resultBook.set("config", setLivereloadPort(config, lrport));
+            // A book of a language is built with its own config and the plugins of the parent book
+            if (resultBook.isMultilingual()) {
+                const languageBooks = resultBook.getBooks().map((languageBook) => {
+                    return languageBook.set("config", setLivereloadPort(languageBook.getConfig(), lrport));
+                });
+                resultBook = resultBook.set("books", languageBooks);
             }
-            resultBook = resultBook.set("config", config);
         }
 
         return Output.generate(Generator, resultBook, {
@@ -236,7 +254,7 @@ export default {
                 lrServer = new LivereloadServer();
 
                 return Promise(lrServer.listen(Number(kwargs.lrport))).then(() => {
-                    console.log("Live reload server started on port:", kwargs.lrport);
+                    console.log("Live reload server started on port:", lrServer.port);
                     console.log("Press CTRL+C to quit ...");
                     console.log("");
                 });

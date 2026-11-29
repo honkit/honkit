@@ -63,6 +63,11 @@ describe("decodeFrame", () => {
         expect(() => decodeFrame(encodeClientFrame(0x1, Buffer.from("fragment"), { final: false }))).toThrow();
     });
 
+    it("when a ping has a payload of more than 125 bytes, it throws", () => {
+        expect(decodeFrame(encodeClientFrame(0x9, Buffer.alloc(125)))?.opcode).toBe(0x9);
+        expect(() => decodeFrame(encodeClientFrame(0x9, Buffer.alloc(126)))).toThrow();
+    });
+
     it("when the length of the payload is 64 bits, it throws", () => {
         expect(() => decodeFrame(Buffer.from([0x81, 0x80 | 127, 0, 0, 0, 0, 0, 1, 0, 0]))).toThrow();
     });

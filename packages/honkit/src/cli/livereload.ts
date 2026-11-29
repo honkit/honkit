@@ -31,6 +31,7 @@ const OPCODE_PING = 0x9;
 const OPCODE_PONG = 0xa;
 // A message of the protocol is a small JSON. A larger frame is not a livereload client
 const MAX_PAYLOAD_LENGTH = 64 * 1024;
+const MAX_CONTROL_PAYLOAD_LENGTH = 125;
 
 type Frame = { opcode: number; payload: Buffer; length: number };
 
@@ -73,7 +74,9 @@ export function decodeFrame(buffer: Buffer): Frame | undefined {
     } else if (payloadLength === 127) {
         throw new Error("The frame is too large");
     }
-    if (!isFinal || !isMasked || payloadLength > MAX_PAYLOAD_LENGTH) {
+    // 0x8 and above are control frames (close, ping, pong). Their payload is 125 bytes or less (RFC 6455 5.5)
+    const isControl = opcode >= 0x8;
+    if (!isFinal || !isMasked || payloadLength > (isControl ? MAX_CONTROL_PAYLOAD_LENGTH : MAX_PAYLOAD_LENGTH)) {
         // A client must mask its frames (RFC 6455 5.1)
         throw new Error("The frame is not supported");
     }

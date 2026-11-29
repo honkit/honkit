@@ -356,6 +356,40 @@ describe("honkit serve: livereload", () => {
         expect(fs.existsSync(outputFile("added.md"))).toBe(true);
     });
 
+    it("when the book has languages, the pages of each language have the port of --lrport", async () => {
+        serve = await startServe("multilingual");
+
+        // The page to choose a language (index.html) has no scripts
+        expect(readOutputFile("en/index.html")).toContain(livereloadConfig());
+        expect(readOutputFile("ja/index.html")).toContain(livereloadConfig());
+    });
+
+    it("when book.json sets another port for the livereload plugin, the pages have the port of --lrport", async () => {
+        serve = await startServe(FIXTURE, {
+            prepare: (bookDir) => {
+                fs.writeFileSync(
+                    path.join(bookDir, "book.json"),
+                    JSON.stringify({ title: "Serve fixture", pluginsConfig: { livereload: { port: 1 } } })
+                );
+            }
+        });
+
+        ALL_PAGES.forEach((page) => {
+            expect(readOutputFile(page)).toContain(livereloadConfig());
+        });
+    });
+
+    it("when --lrport is 0, a free port is used and the pages have the port", async () => {
+        // The last --lrport is used, so this replaces the port that startServe() chose
+        serve = await startServe(FIXTURE, { args: ["--lrport=0"] });
+
+        const log = serve.logs().find((line) => line.startsWith("Live reload server started on port:"));
+        const lrport = Number(log?.split(":")[1]);
+        expect(lrport).toBeGreaterThan(0);
+        expect(readOutputFile("chapter.html")).toContain(`"livereload":{"port":${lrport}}`);
+        livereload = await connectLivereload(lrport);
+    });
+
     it("when the livereload script is requested from the --lrport port, it is returned", async () => {
         serve = await startServe(FIXTURE);
 

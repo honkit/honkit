@@ -16,18 +16,26 @@
     var script = document.currentScript;
     var connected = false;
 
-    // "//localhost:35729/livereload.js" has the port of the livereload server in its URL
-    function getPortOfScript() {
+    // "//localhost:35729/livereload.js" is a script of the livereload server.
+    // The page can be on another host, so the server is the host of the script, not of the page.
+    function getServerOfScript() {
         if (!script || !script.src) {
             return undefined;
         }
         var url = new URL(script.src, location.href);
-        return url.pathname === "/livereload.js" && url.port ? Number(url.port) : undefined;
+        if (url.pathname !== "/livereload.js" || (url.protocol !== "http:" && url.protocol !== "https:")) {
+            return undefined;
+        }
+        return (url.protocol === "https:" ? "wss://" : "ws://") + url.host;
     }
 
-    function connect(port) {
-        var protocol = location.protocol === "https:" ? "wss://" : "ws://";
-        var socket = new WebSocket(protocol + location.hostname + ":" + port + "/livereload");
+    // "ws://localhost:35729" of the page that `honkit serve` built
+    function getServerOfPage(port) {
+        return (location.protocol === "https:" ? "wss://" : "ws://") + location.hostname + ":" + port;
+    }
+
+    function connect(server) {
+        var socket = new WebSocket(server + "/livereload");
         socket.onopen = function () {
             socket.send(
                 JSON.stringify({
@@ -51,22 +59,22 @@
         // `honkit serve` was stopped. Connect again when it is started again.
         socket.onclose = function () {
             setTimeout(function () {
-                connect(port);
+                connect(server);
             }, RECONNECT_DELAY_MS);
         };
     }
 
-    function start(port) {
+    function start(server) {
         if (connected) {
             return;
         }
         connected = true;
-        connect(port || DEFAULT_PORT);
+        connect(server);
     }
 
-    var portOfScript = getPortOfScript();
-    if (portOfScript) {
-        start(portOfScript);
+    var serverOfScript = getServerOfScript();
+    if (serverOfScript) {
+        start(serverOfScript);
         return;
     }
     // The theme passes "pluginsConfig" of the book with the "start" event.
@@ -74,10 +82,11 @@
     if (typeof window.require === "function") {
         window.require(["gitbook"], function (gitbook) {
             gitbook.events.bind("start", function (e, pluginsConfig) {
-                start(pluginsConfig && pluginsConfig.livereload && pluginsConfig.livereload.port);
+                var port = pluginsConfig && pluginsConfig.livereload && pluginsConfig.livereload.port;
+                start(getServerOfPage(port || DEFAULT_PORT));
             });
         });
     } else {
-        start(DEFAULT_PORT);
+        start(getServerOfPage(DEFAULT_PORT));
     }
 })();
