@@ -50,3 +50,4 @@
 ### Migrations
 
 * [Markdown in HonKit 8](migrate-markdown.md)
+* [Plugins and tools in HonKit 8](migrate-plugins.md)

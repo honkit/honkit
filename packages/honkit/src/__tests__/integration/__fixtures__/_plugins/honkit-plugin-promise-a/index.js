@@ -3,8 +3,8 @@
  *
  * Its hooks wait before they return, and the hooks of honkit-plugin-promise-b do not wait.
  * So the records show that HonKit waits for a hook of one plugin before it calls the hook of the next plugin.
- * It also records the Q-style methods of the promises that HonKit returns to a plugin:
- * plugins that were written for GitBook call them.
+ * It also records the promises that HonKit returns to a plugin: they are native promises,
+ * without the Q-style methods of GitBook (`fail`, `fin`, `spread`, `tap`, `thenResolve`, `progress`, `nodeify`).
  */
 const shared = require("./shared");
 
@@ -31,16 +31,7 @@ function describePromise(promise) {
 const getPagePath = (context) =>
     context.ctx && context.ctx.ctx && context.ctx.ctx.file ? context.ctx.ctx.file.path : "[not in a page: a filter or template.applyBlock()]";
 
-const toText = (value) => (Buffer.isBuffer(value) ? value.toString("utf-8") : value);
 const errorCode = (error) => (error && error.code) || "[no code]";
-
-function nodeify(promise) {
-    return new Promise((resolve) => {
-        const returned = promise.nodeify((error, value) => {
-            resolve({ error: error ? errorCode(error) : null, value: toText(value) ?? null, returned: typeof returned });
-        });
-    });
-}
 
 async function recordPromiseApi(context) {
     const surface = {
@@ -54,35 +45,30 @@ async function recordPromiseApi(context) {
         "output.copyFile": describePromise(context.output.copyFile(context.resolve("README.md"), "promise-copied.md"))
     };
 
-    let finOnSuccess = false;
-    let finOnFailure = false;
+    let finallyOnSuccess = false;
+    let finallyOnFailure = false;
     const behavior = {
-        "readFile(missing).fail()": await context.readFile("missing.md").fail((error) => `failed: ${errorCode(error)}`),
-        "readFileAsString().fin() keeps the value": await context
+        "readFile(missing).catch()": await context.readFile("missing.md").catch((error) => `failed: ${errorCode(error)}`),
+        "readFileAsString().finally() keeps the value": await context
             .readFileAsString("README.md")
-            .fin(() => {
-                finOnSuccess = true;
+            .finally(() => {
+                finallyOnSuccess = true;
             })
             .then((text) => text.split("\n")[0]),
-        "readFile(missing).fin() keeps the error": await context
+        "readFile(missing).finally() keeps the error": await context
             .readFile("missing.md")
-            .fin(() => {
-                finOnFailure = true;
+            .finally(() => {
+                finallyOnFailure = true;
             })
             .then(
                 () => "resolved",
                 (error) => `rejected: ${errorCode(error)}`
             ),
-        "fin() is called": { onSuccess: finOnSuccess, onFailure: finOnFailure },
-        "renderInline().tap() keeps the value": await context.renderInline("markdown", "**tap**").tap(() => "ignored"),
-        "output.hasFile().thenResolve()": await context.output.hasFile("index.html").thenResolve("resolved value"),
-        "renderBlock().then().spread()": await context
-            .renderBlock("markdown", "*spread*")
-            .then((html) => [html.trim(), "second"])
-            .spread((first, second) => `${first} + ${second}`),
-        "renderInline().progress() returns a promise": typeof context.renderInline("markdown", "x").progress(() => {}).then,
-        "renderInline().nodeify(callback)": await nodeify(context.renderInline("markdown", "**nodeify**")),
-        "readFile(missing).nodeify(callback)": await nodeify(context.readFile("missing.md"))
+        "finally() is called": { onSuccess: finallyOnSuccess, onFailure: finallyOnFailure },
+        "renderInline()": await context.renderInline("markdown", "**inline**"),
+        "renderBlock()": (await context.renderBlock("markdown", "*block*")).trim(),
+        "output.hasFile()": await context.output.hasFile("index.html"),
+        "readFile() is a native promise": context.readFile("README.md") instanceof Promise
     };
     return { surface, behavior };
 }
