@@ -56,6 +56,11 @@ If you are new to pnpm workspaces, it seems to add another layer of complexity, 
 
 Note that `pnpm install` also builds a codebase, you can manually build by running `pnpm run build`.
 
+### Checking Performance
+
+If your change affects the build, check its performance with `honkit build --profile`.
+See [Performance check in AGENTS.md](./AGENTS.md#performance-check) for the steps.
+
 ### Creating a Branch for Your Work
 
 Before adding changes to your clone, please create a new branch (typically called _feature branch_). Changes made to feature branch don't affect or corrupt `master` branch so you will feel safe. In Git, creating a branch is easy and fast:

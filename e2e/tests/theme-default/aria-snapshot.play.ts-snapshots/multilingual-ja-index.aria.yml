@@ -1,0 +1,29 @@
+- search:
+  - textbox "検索ワードを入力"
+- navigation:
+  - list:
+    - listitem:
+      - link "日本語のはじめに":
+        - /url: ./
+    - listitem:
+      - link "検索のページ":
+        - /url: search.html
+    - listitem
+    - listitem:
+      - link "HonKitで公開":
+        - /url: https://github.com/honkit/honkit
+- navigation:
+  - link "":
+    - /url: "#"
+  - link "Font Settings":
+    - /url: "#"
+    - text: 
+  - heading "日本語のはじめに" [level=1]:
+    - link "日本語のはじめに":
+      - /url: .
+- main:
+  - heading "日本語のはじめに" [level=1]
+  - paragraph: 日本語の本文です。
+- 'link "Next page: 検索のページ"':
+  - /url: search.html
+  - text: 

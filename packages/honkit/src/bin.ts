@@ -25,7 +25,11 @@ export const run = (argv = process.argv): Promise<void> => {
                     );
                 } else {
                     subcommand = subcommand.option(
-                        spec.defaults ? `--${spec.name} <type>` : `--${spec.name}`,
+                        spec.valueName
+                            ? `--${spec.name} <${spec.valueName}>`
+                            : spec.defaults
+                              ? `--${spec.name} <type>`
+                              : `--${spec.name}`,
                         spec.description,
                         spec.defaults
                     );
