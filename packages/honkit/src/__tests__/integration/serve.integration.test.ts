@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { createTmpDirWithRealPath } from "../../fs/tmpdir";
 import { expectOutputToMatchSnapshot } from "./__helpers__/integration";
 import {
     connectLivereload,
@@ -41,6 +42,8 @@ const getModifiedTimes = (filePaths: string[]) =>
 
 const ALL_PAGES = ["index.html", "chapter.html", "guide/index.html", "guide/setup.html"];
 const LIVERELOAD_SCRIPT = "gitbook/gitbook-plugin-livereload/plugin.js";
+// The config of the livereload plugin in a page, when --lrport is not the default port
+const livereloadConfig = () => `"livereload":{"port":${serve!.lrport}}`;
 
 describe("honkit serve: first build and HTTP server", () => {
     beforeAll(async () => {
@@ -49,7 +52,25 @@ describe("honkit serve: first build and HTTP server", () => {
     afterAll(stopAll);
 
     it("when the book is served, the output matches the snapshot", () => {
-        expectOutputToMatchSnapshot(serve!.outputDir, "serve");
+        // The snapshot is the output with the default --lrport, which has no port in the config of the plugin.
+        // The test uses a free port, so compare a copy of the output without the port.
+        const copyDir = createTmpDirWithRealPath("honkit-serve-output-");
+        try {
+            fs.cpSync(serve!.outputDir, copyDir, { recursive: true });
+            ALL_PAGES.forEach((page) => {
+                const pagePath = path.join(copyDir, page);
+                fs.writeFileSync(pagePath, fs.readFileSync(pagePath, "utf8").replace(livereloadConfig(), `"livereload":{}`));
+            });
+            expectOutputToMatchSnapshot(copyDir, "serve");
+        } finally {
+            fs.rmSync(copyDir, { recursive: true, force: true });
+        }
+    });
+
+    it("when --lrport is not the default port, every page has the port for the livereload script", () => {
+        ALL_PAGES.forEach((page) => {
+            expect(readOutputFile(page)).toContain(livereloadConfig());
+        });
     });
 
     it("when the book is served with livereload, every page loads the livereload script", () => {

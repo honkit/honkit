@@ -1,0 +1,11 @@
+{
+    "name": "gitbook-plugin-livereload",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Reload the page when `honkit serve` has rebuilt the book. A part of the honkit package, not a published package.",
+    "license": "Apache-2.0",
+    "main": "index.js",
+    "engines": {
+        "honkit": "*"
+    }
+}

@@ -13,6 +13,15 @@ const SPECIAL_PACKAGE_NAME = [
 ];
 
 /**
+ * Plugins that are a part of the honkit package.
+ * They are not looked up in node_modules, so that a package of the same name is not loaded instead.
+ */
+const BUILTIN_PLUGIN_DIRECTORY = {
+    // `honkit serve` adds this plugin. Its script talks with the livereload server of `honkit serve`
+    livereload: path.join(__dirname, "../../builtin-plugins/livereload")
+};
+
+/**
  * This class aim to resolve honkit's package name and get the module path.
  *
  * Define
@@ -42,6 +51,9 @@ export class PluginResolver {
      * @returns {string} return path to module
      */
     resolvePluginPackageName(packageName) {
+        if (Object.hasOwn(BUILTIN_PLUGIN_DIRECTORY, packageName)) {
+            return BUILTIN_PLUGIN_DIRECTORY[packageName];
+        }
         const baseDir = this.baseDirectory;
         const honkitFullPackageName = util.createFullPackageName("honkit-plugin-", packageName);
         // honkit > gitbook > normal
