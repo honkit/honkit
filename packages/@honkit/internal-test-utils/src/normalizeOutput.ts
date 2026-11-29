@@ -38,8 +38,27 @@ export function normalizeHtml(content: string): string {
 }
 
 /**
- * Print as indented JSON to make the diff readable
+ * Sort the keys of every object. The order of arrays is kept.
+ */
+function sortKeys(value: unknown): unknown {
+    if (Array.isArray(value)) {
+        return value.map(sortKeys);
+    }
+    if (value !== null && typeof value === "object") {
+        return Object.fromEntries(
+            Object.keys(value)
+                .sort()
+                .map((key) => [key, sortKeys((value as Record<string, unknown>)[key])])
+        );
+    }
+    return value;
+}
+
+/**
+ * Print as indented JSON with sorted keys to make the diff readable.
+ * The pages are rendered in parallel, so the key order of `search_index.json` changes between builds.
+ * The key order of a JSON object has no meaning, so it is not a part of the snapshot.
  */
 export function normalizeJson(content: string): string {
-    return `${JSON.stringify(JSON.parse(content), null, 2)}\n`;
+    return `${JSON.stringify(sortKeys(JSON.parse(content)), null, 2)}\n`;
 }

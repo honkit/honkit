@@ -1,0 +1,4 @@
+# Comments and blank lines are skipped
+
+drafts/
+*.secret.txt

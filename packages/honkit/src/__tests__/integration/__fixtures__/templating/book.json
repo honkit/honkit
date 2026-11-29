@@ -1,0 +1,13 @@
+{
+    "title": "Templating Fixture",
+    "description": "Templates in pages and in the theme layout",
+    "language": "en",
+    "variables": {
+        "product": "HonKit",
+        "version": "1.2.3",
+        "features": ["include", "extends", "raw"],
+        "links": {
+            "home": "https://honkit.netlify.app/"
+        }
+    }
+}
