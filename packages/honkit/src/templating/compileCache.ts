@@ -20,7 +20,9 @@ import nunjucks from "nunjucks";
 type CompiledTemplate = Record<string, unknown>;
 
 // signature of the environment -> path -> last compiled source
-const cache = new Map<string, Map<string, { src: string; props: CompiledTemplate }>>();
+// The factory returns new functions for each call. nunjucks finds the parent of a block (super()) by the identity
+// of its function, so two loads of the same layout in one render must not share them.
+const cache = new Map<string, Map<string, { src: string; factory: () => CompiledTemplate }>>();
 
 // nunjucks does not export the compiler in its type definitions
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -88,18 +90,18 @@ function getCompiled(env: nunjucks.Environment, signature: string, src: string, 
     }
     const cached = byPath.get(path);
     if (cached && cached.src === src) {
-        return cached.props;
+        return cached.factory();
     }
-    let props: CompiledTemplate;
+    let factory: () => CompiledTemplate;
     try {
         const anyEnv = env as any;
         const source = compiler.compile(src, anyEnv.asyncFilters, anyEnv.extensionsList, path, anyEnv.opts);
-        props = new Function(source)();
+        factory = new Function(source) as () => CompiledTemplate;
     } catch {
         return undefined;
     }
-    byPath.set(path, { src, props });
-    return props;
+    byPath.set(path, { src, factory });
+    return factory();
 }
 
 /**

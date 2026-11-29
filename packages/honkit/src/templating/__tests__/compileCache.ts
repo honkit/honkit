@@ -1,3 +1,4 @@
+import nunjucks from "nunjucks";
 import TemplateEngine from "../../models/templateEngine";
 import TemplateBlock from "../../models/templateBlock";
 import renderTemplate from "../render";
@@ -43,5 +44,23 @@ describe("compileCache", () => {
         await expect(renderFile(createEngine(), "/layout.html", "{% unknown %}")).rejects.toThrow(
             /\(\/layout\.html\)[\s\S]*unknown block tag: unknown/
         );
+    });
+
+    test("gives new block functions to each load of a layout that is extended twice", async () => {
+        // Two names of the same layout, as a theme and a plugin can extend the same parent file
+        const files = {
+            "/base.html": "{% block content %}base{% endblock %}",
+            "/middle.html": '{% extends "/base.html" %}{% block content %}middle {{ super() }}{% endblock %}'
+        };
+        const MemoryLoader = (nunjucks.Loader as any).extend({
+            getSource(name: string) {
+                const filePath = name.replace(/^(theme|plugin):/, "");
+                return { src: files[filePath], path: filePath, noCache: true };
+            }
+        });
+        const engine = TemplateEngine.create({ loader: new MemoryLoader() });
+        const page = '{% extends "theme:/middle.html" %}{% extends "plugin:/middle.html" %}';
+        const output = await renderTemplate(engine, "/page.html", page, {}, true);
+        expect(output.getContent()).toBe("middle middle base");
     });
 });
