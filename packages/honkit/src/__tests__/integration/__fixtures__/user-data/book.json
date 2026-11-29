@@ -1,0 +1,9 @@
+{
+    "title": "User data book",
+    "variables": {
+        "labels": {
+            "welcome": "Welcome"
+        },
+        "steps": ["Install", "Build"]
+    }
+}

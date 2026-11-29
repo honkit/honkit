@@ -69,25 +69,61 @@ describe("fs", () => {
         for (const name of names) {
             await nodeFs.writeFile(path.join(src, name), name);
         }
-        let open = 0;
-        let maxOpen = 0;
+        // count the copies in progress
+        let running = 0;
+        let maxRunning = 0;
+        const track = async <T>(promise: Promise<T>) => {
+            running++;
+            maxRunning = Math.max(maxRunning, running);
+            try {
+                return await promise;
+            } finally {
+                running--;
+            }
+        };
         const createReadStream = nodeFsSync.createReadStream;
-        const spy = vi.spyOn(nodeFsSync, "createReadStream").mockImplementation(((...args: Parameters<typeof createReadStream>) => {
+        const readStreamSpy = vi.spyOn(nodeFsSync, "createReadStream").mockImplementation(((...args: Parameters<typeof createReadStream>) => {
             const stream = createReadStream(...args);
-            open++;
-            maxOpen = Math.max(maxOpen, open);
-            stream.on("close", () => open--);
+            void track(new Promise((resolve) => stream.on("close", resolve)));
             return stream;
         }) as typeof createReadStream);
 
+        const dest = path.join(dir, "dest");
         try {
-            await fs.copyDir(src, path.join(dir, "dest"));
+            await fs.copyDir(src, dest);
+            // the second copy overwrites every file
+            await fs.copyDir(src, dest);
         } finally {
-            spy.mockRestore();
+            readStreamSpy.mockRestore();
         }
 
-        expect((await nodeFs.readdir(path.join(dir, "dest"))).length).toBe(names.length);
-        expect(maxOpen).toBe(1);
+        expect((await nodeFs.readdir(dest)).length).toBe(names.length);
+        expect(await nodeFs.readFile(path.join(dest, "file-199.txt"), "utf8")).toBe("file-199.txt");
+        expect(maxRunning).toBeGreaterThan(1);
+        expect(maxRunning).toBeLessThanOrEqual(16);
+        // Writing and copying 200 files took 7 seconds on a Windows runner of GitHub Actions,
+        // which is longer than the default timeout of 5 seconds
+    }, 30_000);
+
+    // a new file gets the group of a setgid folder, as with the previous "cpr" (fs.copyFile would copy the group of the source)
+    const otherGroup =
+        process.platform === "linux" && process.getgroups
+            ? process.getgroups().find((gid) => gid !== process.getegid?.())
+            : undefined;
+    test.skipIf(otherGroup === undefined)("copyDir gives new files the group of a setgid folder", async () => {
+        const dir = await fs.tmpDir();
+        createdPaths.push(dir);
+        const src = path.join(dir, "src");
+        const dest = path.join(dir, "dest");
+        await nodeFs.mkdir(src);
+        await nodeFs.writeFile(path.join(src, "style.css"), "body {}");
+        await nodeFs.mkdir(dest);
+        await nodeFs.chown(dest, process.getuid!(), otherGroup!);
+        await nodeFs.chmod(dest, 0o2775);
+
+        await fs.copyDir(src, dest);
+
+        expect((await nodeFs.stat(path.join(dest, "style.css"))).gid).toBe(otherGroup);
     });
 
     test("copy overwrites an existing file and keeps its mode", async () => {

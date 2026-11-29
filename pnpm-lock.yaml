@@ -310,8 +310,8 @@ importers:
         specifier: ^5.3.2
         version: 5.3.2
       immutable:
-        specifier: ^3.8.4
-        version: 3.8.4
+        specifier: ^5.2.1
+        version: 5.2.1
       js-yaml:
         specifier: ^4.3.2
         version: 4.3.2
@@ -364,6 +364,15 @@ importers:
       '@vitest/utils':
         specifier: ^5.1.2
         version: 5.1.2
+      honkit-plugin-promise-a:
+        specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-a
+        version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-a
+      honkit-plugin-promise-b:
+        specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-b
+        version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-b
+      honkit-plugin-promise-fail:
+        specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-fail
+        version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-fail
       honkit-plugin-recorder:
         specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder
         version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder
@@ -1827,6 +1836,9 @@ packages:
   immutable@3.8.4:
     resolution: {integrity: sha512-ZQv17KolYrYmsDoDB8N67zhIKsNi9mGYlk96y/yuxyAqJB2hLzSGSM7k/sB0/ZvO4kx27U9+fBeD/XlLGh/uXQ==}
     engines: {node: '>=0.10.0'}
+
+  immutable@5.2.1:
+    resolution: {integrity: sha512-CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA==}
 
   in-browser-language@1.0.3:
     resolution: {integrity: sha512-kVKHZiWj+pDMLW/YaIP/r8OyaYVZZ4BZ/kD+fQrEp+FCoH/mprIIQhsEnUVkPuNEXCP5ZeWArOWz0KzDaLgICg==}
@@ -4470,6 +4482,8 @@ snapshots:
     optional: true
 
   immutable@3.8.4: {}
+
+  immutable@5.2.1: {}
 
   in-browser-language@1.0.3: {}
 

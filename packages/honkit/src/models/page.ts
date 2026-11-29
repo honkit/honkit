@@ -81,7 +81,7 @@ class Page extends Immutable.Record({
 
     static fromJSON(json: {
         file: { [key: string]: any };
-        atributes: Immutable.Iterable.Keyed<unknown, unknown>;
+        atributes: Immutable.Collection.Keyed<unknown, unknown>;
         content: any;
         dir: any;
     }) {

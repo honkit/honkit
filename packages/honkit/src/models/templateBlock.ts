@@ -18,10 +18,10 @@ class TemplateBlock extends Immutable.Record(
         process: Function(),
 
         // List of String, for inner block tags
-        blocks: Immutable.List(),
+        blocks: Immutable.List<string>(),
 
         // List of shortcuts to replace with this block
-        shortcuts: Immutable.Map()
+        shortcuts: Immutable.Map<string, any>()
     },
     "TemplateBlock"
 ) {

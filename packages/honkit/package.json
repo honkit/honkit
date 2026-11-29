@@ -1,6 +1,6 @@
 {
   "name": "honkit",
-  "version": "7.0.4",
+  "version": "7.1.0",
   "description": "HonKit is building beautiful books using Markdown.",
   "keywords": [
     "git",
@@ -62,7 +62,7 @@
     "github-slugid": "^1.0.1",
     "i18n-t": "^1.0.1",
     "ignore": "^5.3.2",
-    "immutable": "^3.8.4",
+    "immutable": "^5.2.1",
     "js-yaml": "^4.3.2",
     "jsonschema": "^1.5.0",
     "juice": "^8.1.0",
@@ -82,6 +82,9 @@
     "@types/ws": "^8.5.12",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/utils": "^5.1.2",
+    "honkit-plugin-promise-a": "link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-a",
+    "honkit-plugin-promise-b": "link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-b",
+    "honkit-plugin-promise-fail": "link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-fail",
     "honkit-plugin-recorder": "link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder",
     "object-path": "^0.11.8",
     "rimraf": "^6.0.1",

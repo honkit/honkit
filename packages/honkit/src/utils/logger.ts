@@ -1,7 +1,7 @@
 import util, { styleText } from "util";
 import Immutable from "immutable";
 
-const LEVELS = Immutable.Map({
+const LEVELS = Immutable.Map<string, number>({
     DEBUG: 0,
     INFO: 1,
     WARN: 2,
@@ -9,7 +9,7 @@ const LEVELS = Immutable.Map({
     DISABLED: 10
 });
 
-const COLORS = Immutable.Map({
+const COLORS = Immutable.Map<string, (str: string) => string>({
     DEBUG: (str: string) => styleText("magenta", str),
     INFO: (str: string) => styleText("cyan", str),
     WARN: (str: string) => styleText("yellow", str),
