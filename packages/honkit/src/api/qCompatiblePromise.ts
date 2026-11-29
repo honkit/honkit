@@ -130,3 +130,64 @@ export function withQCompatiblePromises<T extends object>(object: T): T {
     }
     return result;
 }
+
+/**
+ * The model methods that return a promise, for tools that use HonKit as a library
+ * (for example `createNodeFS(root).readDir(".")` or `file.getParser().parseSummary(text)`).
+ * Only these methods are wrapped, so the other methods keep their cost.
+ */
+const MODEL_PROMISE_METHODS = {
+    FS: [
+        "exists",
+        "read",
+        "readAsString",
+        "readAsStream",
+        "statFile",
+        "readDir",
+        "listFiles",
+        "listAllFiles",
+        "findFile",
+        "loadAsObject"
+    ],
+    Parser: [
+        "parseReadme",
+        "parseSummary",
+        "parseGlossary",
+        "preparePage",
+        "parsePage",
+        "parseInline",
+        "parseLanguages",
+        "renderLanguages",
+        "renderSummary",
+        "renderGlossary"
+    ],
+    Summary: ["toText"],
+    Glossary: ["toText"]
+} as const;
+
+const WRAPPED = Symbol("qCompatiblePromiseMethod");
+
+/**
+ * Add the Q-style methods to the promises that the model methods return.
+ * It changes the prototypes of the model classes, so HonKit itself also gets these promises; they are native promises.
+ * Calling it more than once does not wrap a method twice.
+ */
+export function wrapModelPromiseMethods(
+    models: Record<keyof typeof MODEL_PROMISE_METHODS, { prototype: object }>
+): void {
+    for (const className of Object.keys(MODEL_PROMISE_METHODS) as (keyof typeof MODEL_PROMISE_METHODS)[]) {
+        const prototype = models[className].prototype as Record<string, any>;
+        for (const methodName of MODEL_PROMISE_METHODS[className]) {
+            const method = prototype[methodName];
+            if (typeof method !== "function") {
+                throw new Error(`${className}.prototype.${methodName} is not a function`);
+            }
+            if (method[WRAPPED]) {
+                continue;
+            }
+            const wrapped = withQCompatiblePromise(method);
+            Object.defineProperty(wrapped, WRAPPED, { value: true });
+            prototype[methodName] = wrapped;
+        }
+    }
+}
