@@ -8,6 +8,14 @@ about: Create a bug report
 <!-- Please describe your issue -->
 
 - HonKit version:
+- Node.js version:
+
+<!--
+  You can get the versions with:
+
+  $ npx honkit --version
+  $ node --version
+-->
 
 ## Step to reproduce
 
