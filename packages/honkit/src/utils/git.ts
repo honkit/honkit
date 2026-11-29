@@ -9,7 +9,7 @@ import fs from "./fs";
 const GIT_PREFIX = "git+";
 
 function Git() {
-    this.tmpDir;
+    this.tmpDir = undefined;
     this.cloned = {};
 }
 

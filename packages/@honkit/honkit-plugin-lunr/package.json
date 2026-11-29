@@ -26,14 +26,9 @@
     "html-entities": "1.2.0",
     "lunr": "0.5.12"
   },
-  "devDependencies": {
-    "@honkit/cleaning-tools": "workspace:*",
-    "eslint": "^9.39.4"
-  },
   "scripts": {
     "build": "node -e \"require('fs').copyFileSync(require.resolve('lunr/lunr.min.js'), 'assets/lunr.min.js')\"",
     "prepublish": "npm run build",
-    "lint": "eslint .",
     "test": "node --test test/index.test.js"
   },
   "gitbook": {

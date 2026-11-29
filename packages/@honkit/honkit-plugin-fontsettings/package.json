@@ -18,13 +18,6 @@
   "publishConfig": {
     "access": "public"
   },
-  "devDependencies": {
-    "@honkit/cleaning-tools": "workspace:*",
-    "eslint": "^9.39.4"
-  },
-  "scripts": {
-    "lint": "eslint ."
-  },
   "gitbook": {
     "properties": {
       "theme": {

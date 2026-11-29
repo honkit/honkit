@@ -185,7 +185,7 @@ const canDefineProperty = (function () {
     try {
         Object.defineProperty({}, "@", {});
         return true;
-    } catch (e) {
+    } catch {
         return false;
     }
 })();

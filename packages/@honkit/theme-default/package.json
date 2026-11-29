@@ -31,13 +31,10 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "prepublish": "npm run build",
-    "lint": "eslint ."
+    "prepublish": "npm run build"
   },
   "devDependencies": {
-    "@honkit/cleaning-tools": "workspace:*",
     "esbuild": "^0.28.2",
-    "eslint": "^9.39.4",
     "jquery": "^3.7.1"
   },
   "engines": {
