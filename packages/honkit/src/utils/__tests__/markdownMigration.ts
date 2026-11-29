@@ -199,6 +199,17 @@ describe("applyMarkdownMigration", () => {
             expect(fix(source)).toBe(source.replace("[a](b c.md)", "[a](<b c.md>)"));
         });
 
+        it("does not read text with code after the colon as a link definition", () => {
+            const tag = "[guide]: old.md\n\n[guide]: <code>`</code>\n\n[Use][guide]\n";
+            expect(find(tag)).toEqual([]);
+            expect(find("[guide]: <code>`</code>\n\n[guide]: old.md\n\n[Use][guide]\n")).toEqual([]);
+            expect(find("[guide]: old.md\n\n[guide]: `code`\n\n[Use][guide]\n")).toEqual([]);
+        });
+
+        it("does not change a link whose destination has a tag", () => {
+            expect(find("[a](<code>`</code> b.md)\n")).toEqual([]);
+        });
+
         it("does not report a tag in a pre block", () => {
             expect(find("<pre><code>`</code> and `x`</pre>\n")).toEqual([]);
             expect(find("<pre>\n<code>`</code> and `x`\n[a](b c.md)\n</pre>\n\n[a](b c.md)\n")).toEqual([

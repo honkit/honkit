@@ -57,9 +57,18 @@ const INLINE_CODE = /(`+)(?:(?!\1)[^])*?\1/g;
 /**
  * Replace the matches with "x". Line breaks stay, so that the positions and the line numbers are the same.
  */
-function hide(source: string, pattern: RegExp, shouldHide: (match: string) => boolean = () => true): string {
-    return source.replace(pattern, (match) => (shouldHide(match) ? match.replace(/[^\r\n]/g, "x") : match));
+function hide(
+    source: string,
+    pattern: RegExp,
+    shouldHide: (match: string) => boolean = () => true,
+    filler = "x"
+): string {
+    return source.replace(pattern, (match) => (shouldHide(match) ? match.replace(/[^\r\n]/g, filler) : match));
 }
+
+// Code is hidden with a character that cannot be part of a link destination,
+// so that text such as "[name]: `code`" is not read as a link definition.
+const CODE_FILLER = "<";
 
 function getIndentWidth(line: string): number {
     return /^[ \t]*/.exec(line)[0].replace(/\t/g, "    ").length;
@@ -105,7 +114,7 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
         const codeTags = hasCodeTag ? findCodeTags(text) : [];
         // "<code>`</code>": the tags are hidden before inline code is searched, also when none of them is changed,
         // so that their backticks are not read as the start or the end of inline code.
-        const withoutCodeTags = hasCodeTag ? hide(text, CODE_TAG_WITH_BACKTICK) : text;
+        const withoutCodeTags = hasCodeTag ? hide(text, CODE_TAG_WITH_BACKTICK, undefined, CODE_FILLER) : text;
         // positions of the tags in each line
         const lineStarts: number[] = [];
         if (codeTags.length > 0) {
@@ -114,24 +123,26 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
                 return start + line.length + 1;
             }, 0);
         }
-        (hasBacktick ? hide(withoutCodeTags, INLINE_CODE) : text).split("\n").forEach((searchable, blockIndex) => {
-            const { index, lineStart, line } = block[blockIndex];
-            const changes: InlineChange[] = [];
-            for (const match of codeTags) {
-                const start = match.index - lineStarts[blockIndex];
-                if (start < 0 || start >= searchable.length) {
-                    continue;
+        (hasBacktick ? hide(withoutCodeTags, INLINE_CODE, undefined, CODE_FILLER) : text)
+            .split("\n")
+            .forEach((searchable, blockIndex) => {
+                const { index, lineStart, line } = block[blockIndex];
+                const changes: InlineChange[] = [];
+                for (const match of codeTags) {
+                    const start = match.index - lineStarts[blockIndex];
+                    if (start < 0 || start >= searchable.length) {
+                        continue;
+                    }
+                    changes.push({
+                        kind: "code",
+                        start,
+                        end: start + match[0].length,
+                        // inline code with one more backtick around it: "`` ` ``"
+                        replacement: `${"`".repeat(match[1].length + 1)} ${match[1]} ${"`".repeat(match[1].length + 1)}`
+                    });
                 }
-                changes.push({
-                    kind: "code",
-                    start,
-                    end: start + match[0].length,
-                    // inline code with one more backtick around it: "`` ` ``"
-                    replacement: `${"`".repeat(match[1].length + 1)} ${match[1]} ${"`".repeat(match[1].length + 1)}`
-                });
-            }
-            searchLine(index, lineStart, line, searchable, changes);
-        });
+                searchLine(index, lineStart, line, searchable, changes);
+            });
         block = [];
     };
 
