@@ -20,6 +20,7 @@ function getScheme(href: unknown): string | undefined {
     if (typeof href !== "string") {
         return undefined;
     }
+    // Trim before the check, because browsers read `href=" https://example.com"` as an absolute URL
     const match = /^([a-z][a-z0-9+.-]*):/i.exec(trimSpaces(href));
     return match ? match[1].toLowerCase() : undefined;
 }
@@ -42,6 +43,7 @@ function isRelative(href) {
 
 // Return true if the link is an achor
 function isAnchor(href) {
+    // Trim before the check, because browsers read `href=" #anchor"` as a link to "#anchor"
     return typeof href === "string" && trimSpaces(href).startsWith("#");
 }
 
