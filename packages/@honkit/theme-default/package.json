@@ -27,7 +27,7 @@
     "_assets",
     "_i18n",
     "_layouts",
-    "!__tests__"
+    "!**/__tests__"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",

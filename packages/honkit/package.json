@@ -27,7 +27,7 @@
     "bin",
     "builtin-plugins",
     "lib",
-    "!__tests__"
+    "!**/__tests__"
   ],
   "scripts": {
     "prepublishOnly": "npm run clean && npm run build",
