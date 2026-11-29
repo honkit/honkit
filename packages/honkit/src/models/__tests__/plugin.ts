@@ -24,7 +24,7 @@ describe("Plugin", () => {
                 path: "test.js",
                 package: Immutable.fromJS({
                     name: "testplugin-name"
-                }),
+                }) as Immutable.Map<string, any>,
                 content: Immutable.fromJS({
                     hooks: {
                         "page:before": function(page) {
@@ -34,7 +34,7 @@ describe("Plugin", () => {
                             return page;
                         }
                     }
-                })
+                }) as Immutable.Map<string, any>
             });
             expect(plugin.getNpmID()).toBe("testplugin-name");
         });
