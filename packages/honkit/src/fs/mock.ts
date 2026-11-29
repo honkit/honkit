@@ -61,7 +61,9 @@ function createMockFS(files) {
         }
 
         return {
-            mtime: mtime
+            mtime: mtime,
+            isFile: () => is.string(file),
+            isDirectory: () => !is.string(file)
         };
     }
 

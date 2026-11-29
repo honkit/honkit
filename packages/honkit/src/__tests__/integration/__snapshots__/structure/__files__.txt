@@ -1,6 +1,7 @@
 .bookignore
 README.md
 SUMMARY.md
+encoded name.html
 front-matter.html
 gitbook/@honkit/honkit-plugin-highlight/ebook.css
 gitbook/@honkit/honkit-plugin-highlight/website.css
@@ -24,4 +25,5 @@ kept.txt
 search_index.json
 with space.html
 日本語 フォルダ/ページ 1.html
+日本語 フォルダ/ページ 2.html
 日本語 フォルダ/添付 ファイル.txt

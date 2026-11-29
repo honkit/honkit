@@ -2,19 +2,28 @@
   "index": {
     "corpusTokens": [
       "1",
+      "2",
+      "anchor.",
       "back",
+      "encod",
+      "encoded%20name.md.",
       "first",
       "folder",
       "front",
       "intro.md,",
       "introduct",
       "japanes",
+      "link",
       "matter",
+      "name",
       "page",
       "page.",
+      "path",
       "render",
+      "section",
       "space",
       "structure.readm",
+      "summari",
       "フォルダ",
       "ページ",
       "前のページ",
@@ -22,7 +31,7 @@
       "日本語"
     ],
     "documentStore": {
-      "length": 4,
+      "length": 6,
       "store": {
         "./": [
           "first",
@@ -34,6 +43,14 @@
           "page.",
           "space",
           "structure.readm"
+        ],
+        "encoded name.html": [
+          "encod",
+          "encoded%20name.md.",
+          "link",
+          "name",
+          "page",
+          "summari"
         ],
         "front-matter.html": [
           "front",
@@ -53,6 +70,17 @@
           "前のページ",
           "同じフォルダのファイル",
           "日本語"
+        ],
+        "日本語 フォルダ/ページ 2.html": [
+          "2",
+          "anchor.",
+          "encod",
+          "japanes",
+          "link",
+          "path",
+          "section",
+          "summari",
+          "ページ"
         ]
       }
     },
@@ -76,7 +104,7 @@
     ],
     "ref": "url",
     "tokenStore": {
-      "length": 22,
+      "length": 37,
       "root": {
         "1": {
           "docs": {
@@ -84,6 +112,40 @@
               "ref": "日本語 フォルダ/ページ 1.html",
               "tf": 0.25
             }
+          }
+        },
+        "2": {
+          "docs": {
+            "日本語 フォルダ/ページ 2.html": {
+              "ref": "日本語 フォルダ/ページ 2.html",
+              "tf": 0.1111111111111111
+            }
+          }
+        },
+        "a": {
+          "docs": {},
+          "n": {
+            "c": {
+              "docs": {},
+              "h": {
+                "docs": {},
+                "o": {
+                  "docs": {},
+                  "r": {
+                    ".": {
+                      "docs": {
+                        "日本語 フォルダ/ページ 2.html": {
+                          "ref": "日本語 フォルダ/ページ 2.html",
+                          "tf": 0.1111111111111111
+                        }
+                      }
+                    },
+                    "docs": {}
+                  }
+                }
+              }
+            },
+            "docs": {}
           }
         },
         "b": {
@@ -104,6 +166,74 @@
           "docs": {}
         },
         "docs": {},
+        "e": {
+          "docs": {},
+          "n": {
+            "c": {
+              "docs": {},
+              "o": {
+                "d": {
+                  "docs": {
+                    "encoded name.html": {
+                      "ref": "encoded name.html",
+                      "tf": 5.166666666666667
+                    },
+                    "日本語 フォルダ/ページ 2.html": {
+                      "ref": "日本語 フォルダ/ページ 2.html",
+                      "tf": 5.111111111111111
+                    }
+                  },
+                  "e": {
+                    "d": {
+                      "%": {
+                        "2": {
+                          "0": {
+                            "docs": {},
+                            "n": {
+                              "a": {
+                                "docs": {},
+                                "m": {
+                                  "docs": {},
+                                  "e": {
+                                    ".": {
+                                      "docs": {},
+                                      "m": {
+                                        "d": {
+                                          ".": {
+                                            "docs": {
+                                              "encoded name.html": {
+                                                "ref": "encoded name.html",
+                                                "tf": 0.16666666666666666
+                                              }
+                                            }
+                                          },
+                                          "docs": {}
+                                        },
+                                        "docs": {}
+                                      }
+                                    },
+                                    "docs": {}
+                                  }
+                                }
+                              },
+                              "docs": {}
+                            }
+                          },
+                          "docs": {}
+                        },
+                        "docs": {}
+                      },
+                      "docs": {}
+                    },
+                    "docs": {}
+                  }
+                },
+                "docs": {}
+              }
+            },
+            "docs": {}
+          }
+        },
         "f": {
           "docs": {},
           "i": {
@@ -229,6 +359,10 @@
                         "./": {
                           "ref": "./",
                           "tf": 0.09090909090909091
+                        },
+                        "日本語 フォルダ/ページ 2.html": {
+                          "ref": "日本語 フォルダ/ページ 2.html",
+                          "tf": 5
                         }
                       }
                     }
@@ -239,6 +373,27 @@
             }
           },
           "docs": {}
+        },
+        "l": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "n": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "encoded name.html": {
+                    "ref": "encoded name.html",
+                    "tf": 0.16666666666666666
+                  },
+                  "日本語 フォルダ/ページ 2.html": {
+                    "ref": "日本語 フォルダ/ページ 2.html",
+                    "tf": 0.1111111111111111
+                  }
+                }
+              }
+            }
+          }
         },
         "m": {
           "a": {
@@ -256,6 +411,23 @@
                         "tf": 5.333333333333333
                       }
                     }
+                  }
+                }
+              }
+            }
+          },
+          "docs": {}
+        },
+        "n": {
+          "a": {
+            "docs": {},
+            "m": {
+              "docs": {},
+              "e": {
+                "docs": {
+                  "encoded name.html": {
+                    "ref": "encoded name.html",
+                    "tf": 5.166666666666667
                   }
                 }
               }
@@ -285,6 +457,21 @@
                   "./": {
                     "ref": "./",
                     "tf": 0.2727272727272727
+                  },
+                  "encoded name.html": {
+                    "ref": "encoded name.html",
+                    "tf": 0.16666666666666666
+                  }
+                }
+              }
+            },
+            "t": {
+              "docs": {},
+              "h": {
+                "docs": {
+                  "日本語 フォルダ/ページ 2.html": {
+                    "ref": "日本語 フォルダ/ページ 2.html",
+                    "tf": 0.1111111111111111
                   }
                 }
               }
@@ -317,6 +504,29 @@
         },
         "s": {
           "docs": {},
+          "e": {
+            "c": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "i": {
+                  "docs": {},
+                  "o": {
+                    "docs": {},
+                    "n": {
+                      "docs": {
+                        "日本語 フォルダ/ページ 2.html": {
+                          "ref": "日本語 フォルダ/ページ 2.html",
+                          "tf": 0.2222222222222222
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "docs": {}
+          },
           "p": {
             "a": {
               "c": {
@@ -384,6 +594,33 @@
                 "docs": {}
               }
             }
+          },
+          "u": {
+            "docs": {},
+            "m": {
+              "docs": {},
+              "m": {
+                "a": {
+                  "docs": {},
+                  "r": {
+                    "docs": {},
+                    "i": {
+                      "docs": {
+                        "encoded name.html": {
+                          "ref": "encoded name.html",
+                          "tf": 0.16666666666666666
+                        },
+                        "日本語 フォルダ/ページ 2.html": {
+                          "ref": "日本語 フォルダ/ページ 2.html",
+                          "tf": 0.1111111111111111
+                        }
+                      }
+                    }
+                  }
+                },
+                "docs": {}
+              }
+            }
           }
         },
         "フ": {
@@ -412,6 +649,10 @@
                 "日本語 フォルダ/ページ 1.html": {
                   "ref": "日本語 フォルダ/ページ 1.html",
                   "tf": 0.25
+                },
+                "日本語 フォルダ/ページ 2.html": {
+                  "ref": "日本語 フォルダ/ページ 2.html",
+                  "tf": 0.1111111111111111
                 }
               }
             }
@@ -500,6 +741,12 @@
       "title": "Introduction",
       "url": "./"
     },
+    "encoded name.html": {
+      "body": "Encoded name\nSUMMARY links to this page as encoded%20name.md.\n",
+      "keywords": "",
+      "title": "Encoded name",
+      "url": "encoded name.html"
+    },
     "front-matter.html": {
       "body": "Front matter\nThe front matter is not rendered in the page.\n",
       "keywords": "",
@@ -518,6 +765,12 @@
       "keywords": "",
       "title": "日本語 フォルダ",
       "url": "日本語 フォルダ/ページ 1.html"
+    },
+    "日本語 フォルダ/ページ 2.html": {
+      "body": "ページ 2\nSection\nSUMMARY links to this section with an encoded path and an anchor.\n",
+      "keywords": "",
+      "title": "Encoded Japanese",
+      "url": "日本語 フォルダ/ページ 2.html"
     }
   }
 }

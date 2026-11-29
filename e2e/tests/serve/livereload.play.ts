@@ -1,0 +1,89 @@
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { createServer, type AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import path from "node:path";
+// `test` of ../helpers.ts aborts requests to other origins than the static server.
+// This test uses the server of `honkit serve` and the livereload server, so it uses the `test` of Playwright.
+import { expect, test } from "@playwright/test";
+
+/**
+ * `honkit serve` reloads the page in the browser when a file of the book is changed.
+ *
+ * The file watcher, the rebuild and the message of the livereload server are tested in
+ * packages/honkit/src/__tests__/integration/serve.integration.test.ts.
+ * This test checks the part that needs a browser: the page loads livereload.js, connects to the server and reloads.
+ */
+
+const require = createRequire(import.meta.url);
+const honkitBin = path.join(path.dirname(require.resolve("honkit/package.json")), "bin", "honkit.js");
+
+const getFreePort = () =>
+    new Promise<number>((resolve, reject) => {
+        const server = createServer();
+        server.on("error", reject);
+        server.listen(0, () => {
+            const { port } = server.address() as AddressInfo;
+            server.close(() => resolve(port));
+        });
+    });
+
+/**
+ * Start `honkit serve` and wait for the log line that includes `readyLog`
+ */
+const startServe = (bookDir: string, port: number, readyLog: string) =>
+    new Promise<ChildProcess>((resolve, reject) => {
+        // The livereload script of the page always connects to the default port 35729, so --lrport is not given
+        const child = spawn(process.execPath, [honkitBin, "serve", bookDir, `--port=${port}`, "--log=debug"], {
+            stdio: ["ignore", "pipe", "pipe"]
+        });
+        let logs = "";
+        const onData = (chunk: Buffer) => {
+            logs += chunk.toString();
+            if (logs.includes(readyLog)) {
+                resolve(child);
+            }
+        };
+        child.stdout.on("data", onData);
+        child.stderr.on("data", onData);
+        child.once("exit", () => reject(new Error(`honkit serve exited before "${readyLog}".\n${logs}`)));
+    });
+
+test("when a page is changed while honkit serve is running, the browser reloads and shows the new content", async ({
+    page
+}) => {
+    const bookDir = realpathSync(mkdtempSync(path.join(tmpdir(), "honkit-e2e-serve-")));
+    writeFileSync(path.join(bookDir, "SUMMARY.md"), "# Summary\n\n* [Introduction](README.md)\n");
+    writeFileSync(path.join(bookDir, "README.md"), "# Introduction\n\nThe original text.\n");
+    const port = await getFreePort();
+    // The file watcher prints this message when it is ready to report changes
+    const serve = await startServe(bookDir, port, "watching for changes");
+    try {
+        // livereload.js is ready to reload after it received the "hello" message of the server
+        const livereloadConnected = new Promise<void>((resolve) => {
+            page.on("websocket", (webSocket) => {
+                webSocket.once("framereceived", () => resolve());
+            });
+        });
+        await page.goto(`http://localhost:${port}/`);
+        await expect(page.getByText("The original text.")).toBeVisible();
+        await livereloadConnected;
+        // A value on `window` is lost when the page is loaded again
+        await page.evaluate(() => {
+            (window as { loadedBeforeChange?: boolean }).loadedBeforeChange = true;
+        });
+
+        writeFileSync(path.join(bookDir, "README.md"), "# Introduction\n\nThe changed text.\n");
+
+        await expect(page.getByText("The changed text.")).toBeVisible();
+        expect(
+            await page.evaluate(() => (window as { loadedBeforeChange?: boolean }).loadedBeforeChange)
+        ).toBeUndefined();
+    } finally {
+        const exited = new Promise((resolve) => serve.once("exit", resolve));
+        serve.kill();
+        await exited;
+        rmSync(bookDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+});
