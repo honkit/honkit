@@ -14,7 +14,7 @@ HonKit documentation is built by HonKit!
 
 ### Installation
 
-- Requirement: [Node.js](https://nodejs.org) [LTS](https://nodejs.org/en/about/previous-releases) version
+- Requirement: [Node.js](https://nodejs.org) 20.18.1+ (an [LTS](https://nodejs.org/en/about/previous-releases) version is recommended)
 
 The best way to install HonKit is via **NPM** or **Yarn**.
 
@@ -104,7 +104,7 @@ HonKit aims to smooth the migration from GitBook (Legacy) to HonKit.
 
 ### Differences with GitBook
 
-- Node.js 14+ supports
+- Node.js 20.18.1+ supports
 - Improve `build`/`serve` performance
     - `honkit build`: use file cache by default
     - `honkit serve`: 28.2s → 0.9s in [examples/benchmark](examples/benchmark)
