@@ -1,3 +1,5 @@
+import { isThenable } from "../utils/async";
+
 /**
  * Q-compatible promises for code outside of HonKit.
  *
@@ -101,14 +103,6 @@ export function extendPromise<T>(p: Promise<T>): ExtendedPromise<T> {
  */
 export function toQCompatiblePromise<T>(value: T | PromiseLike<T>): ExtendedPromise<T> {
     return extendPromise(Promise.resolve(value));
-}
-
-function isThenable(value: unknown): value is PromiseLike<unknown> {
-    return (
-        (typeof value === "object" || typeof value === "function") &&
-        value !== null &&
-        typeof (value as PromiseLike<unknown>).then === "function"
-    );
 }
 
 /**
