@@ -69,25 +69,43 @@ describe("fs", () => {
         for (const name of names) {
             await nodeFs.writeFile(path.join(src, name), name);
         }
-        let open = 0;
-        let maxOpen = 0;
+        // count the copies in progress, both for new files (copyFile) and for overwritten files (streams)
+        let running = 0;
+        let maxRunning = 0;
+        const track = async <T>(promise: Promise<T>) => {
+            running++;
+            maxRunning = Math.max(maxRunning, running);
+            try {
+                return await promise;
+            } finally {
+                running--;
+            }
+        };
+        const copyFile = nodeFsSync.promises.copyFile;
+        const copyFileSpy = vi
+            .spyOn(nodeFsSync.promises, "copyFile")
+            .mockImplementation((...args: Parameters<typeof copyFile>) => track(copyFile(...args)));
         const createReadStream = nodeFsSync.createReadStream;
-        const spy = vi.spyOn(nodeFsSync, "createReadStream").mockImplementation(((...args: Parameters<typeof createReadStream>) => {
+        const readStreamSpy = vi.spyOn(nodeFsSync, "createReadStream").mockImplementation(((...args: Parameters<typeof createReadStream>) => {
             const stream = createReadStream(...args);
-            open++;
-            maxOpen = Math.max(maxOpen, open);
-            stream.on("close", () => open--);
+            void track(new Promise((resolve) => stream.on("close", resolve)));
             return stream;
         }) as typeof createReadStream);
 
+        const dest = path.join(dir, "dest");
         try {
-            await fs.copyDir(src, path.join(dir, "dest"));
+            await fs.copyDir(src, dest);
+            // the second copy overwrites every file
+            await fs.copyDir(src, dest);
         } finally {
-            spy.mockRestore();
+            copyFileSpy.mockRestore();
+            readStreamSpy.mockRestore();
         }
 
-        expect((await nodeFs.readdir(path.join(dir, "dest"))).length).toBe(names.length);
-        expect(maxOpen).toBe(1);
+        expect((await nodeFs.readdir(dest)).length).toBe(names.length);
+        expect(await nodeFs.readFile(path.join(dest, "file-199.txt"), "utf8")).toBe("file-199.txt");
+        expect(maxRunning).toBeGreaterThan(1);
+        expect(maxRunning).toBeLessThanOrEqual(16);
     });
 
     test("copy overwrites an existing file and keeps its mode", async () => {
