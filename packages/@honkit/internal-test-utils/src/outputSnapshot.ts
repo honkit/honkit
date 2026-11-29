@@ -9,7 +9,7 @@ import path from "path";
 export const FILE_LIST_NAME = "__files__.txt";
 
 /**
- * - "all": write the snapshot directory from the actual output (`jest -u`)
+ * - "all": write the snapshot directory from the actual output (`vitest -u`)
  * - "new": write it only when the snapshot directory does not exist yet
  * - "none": never write (CI)
  */

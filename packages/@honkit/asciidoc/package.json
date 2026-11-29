@@ -32,7 +32,7 @@
   ],
   "scripts": {
     "build": "tsc -p .",
-    "test": "jest src",
+    "test": "vitest run",
     "prepublish": "npm run --if-present build"
   },
   "dependencies": {
@@ -40,9 +40,7 @@
     "asciidoctor": "^2.2.8"
   },
   "devDependencies": {
-    "@types/jest": "^29.5.13",
-    "jest": "^29.7.0",
-    "ts-jest": "^29.2.5"
+    "vitest": "^4.1.12"
   },
   "publishConfig": {
     "access": "public"

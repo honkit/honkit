@@ -1,4 +1,5 @@
 import { buildFixture, expectOutputToMatchSnapshot } from "./__helpers__/integration";
+import type { MockInstance } from "vitest";
 
 describe("templating", () => {
     it(
@@ -17,11 +18,11 @@ describe("templating", () => {
     describe("when a page has a template error", () => {
         // The template engine prints its whole state when a page fails to render.
         // Keep the test output small; the error itself is checked by the rejection.
-        let logSpy: jest.SpyInstance;
-        let errorSpy: jest.SpyInstance;
+        let logSpy: MockInstance<typeof console.log>;
+        let errorSpy: MockInstance<typeof console.error>;
         beforeEach(() => {
-            logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
-            errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+            logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+            errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
         });
         afterEach(() => {
             logSpy.mockRestore();

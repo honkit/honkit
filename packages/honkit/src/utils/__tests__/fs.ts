@@ -72,7 +72,7 @@ describe("fs", () => {
         let open = 0;
         let maxOpen = 0;
         const createReadStream = nodeFsSync.createReadStream;
-        const spy = jest.spyOn(nodeFsSync, "createReadStream").mockImplementation(((...args: Parameters<typeof createReadStream>) => {
+        const spy = vi.spyOn(nodeFsSync, "createReadStream").mockImplementation(((...args: Parameters<typeof createReadStream>) => {
             const stream = createReadStream(...args);
             open++;
             maxOpen = Math.max(maxOpen, open);

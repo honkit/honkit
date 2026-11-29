@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`getSchemaDefaults returns the default config of book.json 1`] = `
+exports[`getSchemaDefaults > returns the default config of book.json 1`] = `
 {
   "gitbook": "*",
   "pdf": {

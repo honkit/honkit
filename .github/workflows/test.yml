@@ -66,7 +66,7 @@ jobs:
   # Integration tests build books, so file path handling differs by OS.
   # On pull requests, they run on 3 OSes, but only on the lowest (20) and the latest (24) Node.js on Ubuntu (4 jobs).
   # Release PRs (release/* branches) and pushes to master run them on the full matrix (9 jobs).
-  # When a job takes more than 3 minutes, split it with `shard` (jest --shard=1/2).
+  # When a job takes more than 3 minutes, split it with `shard` (vitest --shard=1/2).
   integration:
     name: "Integration test on Node:${{ matrix.node-version }} OS: ${{ matrix.os }}"
     runs-on: ${{ matrix.os }}

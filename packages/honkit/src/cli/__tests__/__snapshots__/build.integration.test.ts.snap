@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`build integration build output with bin.run should generate correct HTML content: chapter1.html 1`] = `
+exports[`build integration > build output with bin.run > should generate correct HTML content > chapter1.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -240,7 +240,7 @@ exports[`build integration build output with bin.run should generate correct HTM
 }
 `;
 
-exports[`build integration build output with bin.run should generate correct HTML content: index.html 1`] = `
+exports[`build integration > build output with bin.run > should generate correct HTML content > index.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -480,7 +480,7 @@ exports[`build integration build output with bin.run should generate correct HTM
 }
 `;
 
-exports[`build integration build output with bin.run should match expected output structure: output-structure 1`] = `
+exports[`build integration > build output with bin.run > should match expected output structure > output-structure 1`] = `
 [
   "chapter1.html",
   "index.html",

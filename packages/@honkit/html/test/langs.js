@@ -6,7 +6,7 @@ import assert from "assert";
 describe('Languages parsing', () => {
     let LEXED;
 
-    before(() => {
+    beforeAll(() => {
         const CONTENT = fs.readFileSync(path.join(__dirname, './fixtures/LANGS.html'), 'utf8');
         LEXED = html.langs(CONTENT);
     });
