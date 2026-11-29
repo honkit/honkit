@@ -194,6 +194,11 @@ describe("applyMarkdownMigration", () => {
             );
         });
 
+        it("keeps inline code that has a tag with three backticks as its text", () => {
+            const source = "Example: `<code>```</code>\n[name]: old.md\n[name]: new.md\n[use][name]\n`. See [a](b c.md)\n";
+            expect(fix(source)).toBe(source.replace("[a](b c.md)", "[a](<b c.md>)"));
+        });
+
         it("does not report a tag in a pre block", () => {
             expect(find("<pre><code>`</code> and `x`</pre>\n")).toEqual([]);
             expect(find("<pre>\n<code>`</code> and `x`\n[a](b c.md)\n</pre>\n\n[a](b c.md)\n")).toEqual([

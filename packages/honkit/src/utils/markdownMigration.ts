@@ -101,9 +101,11 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
         const text = block.map(({ index }) => searchableLines[index].replace(/\r$/, "")).join("\n");
         // Most blocks have no backtick or no code tag: they skip the work for them.
         const hasBacktick = text.includes("`");
-        const codeTags = hasBacktick && text.includes("<code>`") ? findCodeTags(text) : [];
-        // "<code>`</code>": the tags are hidden first, so that their backticks are not read as inline code.
-        const withoutCodeTags = codeTags.length > 0 ? hide(text, CODE_TAG_WITH_BACKTICK) : text;
+        const hasCodeTag = hasBacktick && text.includes("<code>`");
+        const codeTags = hasCodeTag ? findCodeTags(text) : [];
+        // "<code>`</code>": the tags are hidden before inline code is searched, also when none of them is changed,
+        // so that their backticks are not read as the start or the end of inline code.
+        const withoutCodeTags = hasCodeTag ? hide(text, CODE_TAG_WITH_BACKTICK) : text;
         // positions of the tags in each line
         const lineStarts: number[] = [];
         if (codeTags.length > 0) {
