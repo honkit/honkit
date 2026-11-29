@@ -172,9 +172,9 @@ describe("applyMarkdownMigration", () => {
     describe("backtick in a code tag", () => {
         it("reports it when the block has another backtick", () => {
             expect(find("A <code>`</code> starts it.\nUse `\\n` for a line break.\n")).toEqual([
-                { kind: "code", line: 1, text: "<code>`</code>", replacement: "<code>&#96;</code>" }
+                { kind: "code", line: 1, text: "<code>`</code>", replacement: "`` ` ``" }
             ]);
-            expect(fix("<code>`</code> and <code>``</code>\n")).toBe("<code>&#96;</code> and <code>&#96;&#96;</code>\n");
+            expect(fix("<code>`</code> and <code>``</code>\n")).toBe("`` ` `` and ``` `` ```\n");
         });
 
         it("does not report it when it is the only backtick of the block", () => {
@@ -183,12 +183,12 @@ describe("applyMarkdownMigration", () => {
 
         it("still finds a link after it", () => {
             expect(fix("<code>`</code> and `x` and [a](my page.md)\n")).toBe(
-                "<code>&#96;</code> and `x` and [a](<my page.md>)\n"
+                "`` ` `` and `x` and [a](<my page.md>)\n"
             );
         });
 
         it("is changed in a heading without a space", () => {
-            expect(fix("#The <code>`</code> and `x`\n")).toBe("# The <code>&#96;</code> and `x`\n");
+            expect(fix("#The <code>`</code> and `x`\n")).toBe("# The `` ` `` and `x`\n");
         });
     });
 

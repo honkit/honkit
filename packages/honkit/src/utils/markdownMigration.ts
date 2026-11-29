@@ -96,7 +96,8 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
                         kind: "code",
                         start: match.index,
                         end: match.index + match[0].length,
-                        replacement: `<code>${"&#96;".repeat(match[1].length)}</code>`
+                        // inline code with one more backtick around it: "`` ` ``"
+                        replacement: `${"`".repeat(match[1].length + 1)} ${match[1]} ${"`".repeat(match[1].length + 1)}`
                     });
                 }
                 searchLine(index, lineStart, line, searchable, changes);
@@ -306,7 +307,7 @@ export function formatMarkdownMigrationIssue(filePath: string, issue: MarkdownMi
     const reasons = {
         heading: 'will not be a heading in HonKit 8. Add a space after "#"',
         link: "will not be a link in HonKit 8. Put the address in <...>",
-        code: "will not be closed in HonKit 8, because the backtick starts inline code. Write the backtick as &#96;"
+        code: "will not be closed in HonKit 8, because the backtick starts inline code. Write it as inline code"
     };
     return `${place} ${reasons[issue.kind]}: "${shorten(issue.replacement)}"`;
 }

@@ -16,7 +16,7 @@ A link to [the page](<page with space.md>) and an image ![logo](<my logo.png>).
 
 Inline code \`[x](a b.md)\` and a template {{ "[y](c d.md)" }} are not reported.
 
-A <code>&#96;</code> starts a template literal, and \`\\n\` is a line break.
+A \`\` \` \`\` starts a template literal, and \`\\n\` is a line break.
 
 See [the guide][guide].
 

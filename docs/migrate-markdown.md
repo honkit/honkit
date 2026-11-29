@@ -58,11 +58,13 @@ A <code>`</code> starts a template literal, and `\n` is a line break.
 HonKit 7 reads the `<code>` tag first, so the backtick in it is text.
 CommonMark reads the backtick in the tag and the next backtick of the paragraph as inline code. `</code>` is then a part of that code, and the `<code>` tag is not closed: the rest of the page can become code.
 
-Write the backtick as `&#96;`. HonKit 7 warns only when the paragraph has another backtick.
+Write it as inline code: two backticks and a space on each side. HonKit 7 warns only when the paragraph has another backtick.
 
 ```markdown
-A <code>&#96;</code> starts a template literal, and `\n` is a line break.
+A `` ` `` starts a template literal, and `\n` is a line break.
 ```
+
+HonKit 7 keeps the space after the backtick in the code (`<code>` </code>`), HonKit 8 removes it.
 
 ### A link definition that is written twice
 
