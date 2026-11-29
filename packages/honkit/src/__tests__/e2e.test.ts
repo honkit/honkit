@@ -1,10 +1,16 @@
 import { run } from "../bin";
 import path from "path";
-import { mockProcessStdout } from "jest-mock-process";
-import { stripAnsi } from "@relmify/jest-serializer-strip-ansi";
+import { stripVTControlCharacters } from "util";
+import type { MockInstance, SnapshotSerializer } from "vitest";
 
 const CWD = process.cwd();
-const cwdPlugin: jest.SnapshotSerializerPlugin = {
+// Print the log without the color codes
+const stripAnsi: SnapshotSerializer = {
+    test: (value: unknown) => typeof value === "string" && stripVTControlCharacters(value) !== value,
+    serialize: (value: string, config, indentation, depth, refs, printer) =>
+        printer(stripVTControlCharacters(value), config, indentation, depth, refs)
+};
+const cwdPlugin: SnapshotSerializer = {
     test: (value: any) => typeof value === "string" && value.includes(CWD),
     print: (value: unknown, serialize: any) => {
         if (typeof value === "string") {
@@ -16,9 +22,9 @@ const cwdPlugin: jest.SnapshotSerializerPlugin = {
 expect.addSnapshotSerializer(stripAnsi);
 expect.addSnapshotSerializer(cwdPlugin);
 describe("e2e", function () {
-    let stdoutMock: jest.SpyInstance;
+    let stdoutMock: MockInstance<typeof process.stdout.write>;
     beforeEach(() => {
-        stdoutMock = mockProcessStdout();
+        stdoutMock = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     });
     afterEach(() => {
         stdoutMock.mockRestore();

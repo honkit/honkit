@@ -27,7 +27,7 @@
   "scripts": {
     "build": "tsc -p .",
     "clean": "rimraf lib/",
-    "test": "jest",
+    "test": "vitest run",
     "prepublish": "npm run --if-present build"
   },
   "dependencies": {
@@ -40,13 +40,11 @@
     "range-utils": "^1.1.0"
   },
   "devDependencies": {
-    "@types/jest": "^29.5.13",
     "@types/node": "^22.7.4",
-    "jest": "^29.7.0",
     "jsdom": "^20.0.3",
     "rimraf": "^6.0.1",
     "should": "^13.2.3",
-    "ts-jest": "^29.2.5"
+    "vitest": "^4.1.12"
   },
   "publishConfig": {
     "access": "public"

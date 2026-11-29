@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { diff } from "jest-diff";
+import { diff } from "@vitest/utils/diff";
 import {
     compareWithSnapshotDirectory,
     hasMismatch,
@@ -59,13 +59,12 @@ const isHtml = (filePath: string) => filePath.endsWith(".html");
 const isJson = (filePath: string) => filePath.endsWith(".json");
 
 /**
- * `jest -u` updates the snapshot directory, like the snapshot of `toMatchSnapshot()`.
- * Jest does not expose the mode as a public API, so read it from the snapshot state.
+ * `vitest -u` updates the snapshot directory, like the snapshot of `toMatchSnapshot()`.
+ * Read the mode from the snapshot state of the running test file.
+ * In CI, Vitest uses "none", so a missing snapshot directory fails the test.
  */
 function getUpdateMode(): SnapshotUpdateMode {
-    const snapshotState = (expect.getState() as { snapshotState?: { _updateSnapshot?: SnapshotUpdateMode } })
-        .snapshotState;
-    return snapshotState?._updateSnapshot ?? "none";
+    return expect.getState().snapshotState?.snapshotUpdateState ?? "none";
 }
 
 function formatMismatch(snapshotName: string, mismatch: SnapshotMismatch): string {

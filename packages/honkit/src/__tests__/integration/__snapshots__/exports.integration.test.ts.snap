@@ -1,13 +1,13 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`exports of honkit when CONFIG_FILES is exported, its value matches the snapshot 1`] = `
+exports[`exports of honkit > when CONFIG_FILES is exported, its value matches the snapshot 1`] = `
 [
   "book.js",
   "book.json",
 ]
 `;
 
-exports[`exports of honkit when ConfigModifier is exported, its value matches the snapshot 1`] = `
+exports[`exports of honkit > when ConfigModifier is exported, its value matches the snapshot 1`] = `
 [
   "addPlugin",
   "editPlugin",
@@ -19,7 +19,7 @@ exports[`exports of honkit when ConfigModifier is exported, its value matches th
 ]
 `;
 
-exports[`exports of honkit when DEFAULT_PLUGINS is exported, its value matches the snapshot 1`] = `
+exports[`exports of honkit > when DEFAULT_PLUGINS is exported, its value matches the snapshot 1`] = `
 [
   {
     "enabled": true,
@@ -54,14 +54,14 @@ exports[`exports of honkit when DEFAULT_PLUGINS is exported, its value matches t
 ]
 `;
 
-exports[`exports of honkit when EXTENSIONS_ASCIIDOC is exported, its value matches the snapshot 1`] = `
+exports[`exports of honkit > when EXTENSIONS_ASCIIDOC is exported, its value matches the snapshot 1`] = `
 [
   ".adoc",
   ".asciidoc",
 ]
 `;
 
-exports[`exports of honkit when EXTENSIONS_MARKDOWN is exported, its value matches the snapshot 1`] = `
+exports[`exports of honkit > when EXTENSIONS_MARKDOWN is exported, its value matches the snapshot 1`] = `
 [
   ".md",
   ".markdown",
@@ -69,7 +69,7 @@ exports[`exports of honkit when EXTENSIONS_MARKDOWN is exported, its value match
 ]
 `;
 
-exports[`exports of honkit when IGNORE_FILES is exported, its value matches the snapshot 1`] = `
+exports[`exports of honkit > when IGNORE_FILES is exported, its value matches the snapshot 1`] = `
 [
   ".ignore",
   ".gitignore",
@@ -77,7 +77,7 @@ exports[`exports of honkit when IGNORE_FILES is exported, its value matches the 
 ]
 `;
 
-exports[`exports of honkit when Output is exported, its value matches the snapshot 1`] = `
+exports[`exports of honkit > when Output is exported, its value matches the snapshot 1`] = `
 [
   "generate",
   "getGenerator",
@@ -85,7 +85,7 @@ exports[`exports of honkit when Output is exported, its value matches the snapsh
 ]
 `;
 
-exports[`exports of honkit when Parse is exported, its value matches the snapshot 1`] = `
+exports[`exports of honkit > when Parse is exported, its value matches the snapshot 1`] = `
 [
   "listAssets",
   "lookupStructureFile",
@@ -102,7 +102,7 @@ exports[`exports of honkit when Parse is exported, its value matches the snapsho
 ]
 `;
 
-exports[`exports of honkit when SummaryModifier is exported, its value matches the snapshot 1`] = `
+exports[`exports of honkit > when SummaryModifier is exported, its value matches the snapshot 1`] = `
 [
   "editArticleRef",
   "editArticleTitle",
@@ -117,9 +117,9 @@ exports[`exports of honkit when SummaryModifier is exported, its value matches t
 ]
 `;
 
-exports[`exports of honkit when createNodeFS is exported, its value matches the snapshot 1`] = `"function"`;
+exports[`exports of honkit > when createNodeFS is exported, its value matches the snapshot 1`] = `"function"`;
 
-exports[`exports of honkit when honkit is loaded as a library, the exported names match the snapshot: names 1`] = `
+exports[`exports of honkit > when honkit is loaded as a library, the exported names match the snapshot > names 1`] = `
 [
   "Book",
   "CONFIG_FILES",
@@ -144,9 +144,9 @@ exports[`exports of honkit when honkit is loaded as a library, the exported name
 ]
 `;
 
-exports[`exports of honkit when initBook is exported, its value matches the snapshot 1`] = `"function"`;
+exports[`exports of honkit > when initBook is exported, its value matches the snapshot 1`] = `"function"`;
 
-exports[`exports of honkit when the commands are exported, their names and options match the snapshot 1`] = `
+exports[`exports of honkit > when the commands are exported, their names and options match the snapshot 1`] = `
 [
   {
     "name": "build [book] [output]",
@@ -336,7 +336,7 @@ exports[`exports of honkit when the commands are exported, their names and optio
 ]
 `;
 
-exports[`exports of honkit when the model Book is exported, its fields and methods match the snapshot 1`] = `
+exports[`exports of honkit > when the model Book is exported, its fields and methods match the snapshot 1`] = `
 {
   "fields": [
     "books",
@@ -387,7 +387,7 @@ exports[`exports of honkit when the model Book is exported, its fields and metho
 }
 `;
 
-exports[`exports of honkit when the model Config is exported, its fields and methods match the snapshot 1`] = `
+exports[`exports of honkit > when the model Config is exported, its fields and methods match the snapshot 1`] = `
 {
   "fields": [
     "file",
@@ -415,7 +415,7 @@ exports[`exports of honkit when the model Config is exported, its fields and met
 }
 `;
 
-exports[`exports of honkit when the model FS is exported, its fields and methods match the snapshot 1`] = `
+exports[`exports of honkit > when the model FS is exported, its fields and methods match the snapshot 1`] = `
 {
   "fields": [
     "fsExists",
@@ -448,7 +448,7 @@ exports[`exports of honkit when the model FS is exported, its fields and methods
 }
 `;
 
-exports[`exports of honkit when the model File is exported, its fields and methods match the snapshot 1`] = `
+exports[`exports of honkit > when the model File is exported, its fields and methods match the snapshot 1`] = `
 {
   "fields": [
     "mtime",
@@ -470,7 +470,7 @@ exports[`exports of honkit when the model File is exported, its fields and metho
 }
 `;
 
-exports[`exports of honkit when the model Glossary is exported, its fields and methods match the snapshot 1`] = `
+exports[`exports of honkit > when the model Glossary is exported, its fields and methods match the snapshot 1`] = `
 {
   "fields": [
     "entries",
@@ -490,7 +490,7 @@ exports[`exports of honkit when the model Glossary is exported, its fields and m
 }
 `;
 
-exports[`exports of honkit when the model Page is exported, its fields and methods match the snapshot 1`] = `
+exports[`exports of honkit > when the model Page is exported, its fields and methods match the snapshot 1`] = `
 {
   "fields": [
     "attributes",
@@ -516,7 +516,7 @@ exports[`exports of honkit when the model Page is exported, its fields and metho
 }
 `;
 
-exports[`exports of honkit when the model PluginDependency is exported, its fields and methods match the snapshot 1`] = `
+exports[`exports of honkit > when the model PluginDependency is exported, its fields and methods match the snapshot 1`] = `
 {
   "fields": [
     "enabled",
@@ -542,7 +542,7 @@ exports[`exports of honkit when the model PluginDependency is exported, its fiel
 }
 `;
 
-exports[`exports of honkit when the model Summary is exported, its fields and methods match the snapshot 1`] = `
+exports[`exports of honkit > when the model Summary is exported, its fields and methods match the snapshot 1`] = `
 {
   "fields": [
     "file",
