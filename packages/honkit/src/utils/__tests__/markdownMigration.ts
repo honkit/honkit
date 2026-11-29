@@ -168,4 +168,102 @@ describe("applyMarkdownMigration", () => {
             expect(find('{{ "\n#Title [a](b c.md)" }}\n')).toEqual([]);
         });
     });
+
+    describe("backtick in a code tag", () => {
+        it("reports it when the block has another backtick", () => {
+            expect(find("A <code>`</code> starts it.\nUse `\\n` for a line break.\n")).toEqual([
+                { kind: "code", line: 1, text: "<code>`</code>", replacement: "`` ` ``" }
+            ]);
+            expect(fix("<code>`</code> and <code>``</code>\n")).toBe("`` ` `` and ``` `` ```\n");
+        });
+
+        it("does not report it when it is the only backtick of the block", () => {
+            expect(find("A <code>`</code> starts it.\n\nUse `a` here.\n")).toEqual([]);
+        });
+
+        it("still finds a link after it", () => {
+            expect(fix("<code>`</code> and `x` and [a](my page.md)\n")).toBe(
+                "`` ` `` and `x` and [a](<my page.md>)\n"
+            );
+        });
+
+        it("is changed in the text of a link that is changed too", () => {
+            expect(fix("[Use <code>`</code>](my page.md) and `x`\n")).toBe("[Use `` ` ``](<my page.md>) and `x`\n");
+            expect(fix("#T [Use <code>`</code>](my page.md) and `x`\n")).toBe(
+                "# T [Use `` ` ``](<my page.md>) and `x`\n"
+            );
+        });
+
+        it("keeps inline code that has a tag with three backticks as its text", () => {
+            const source = "Example: `<code>```</code>\n[name]: old.md\n[name]: new.md\n[use][name]\n`. See [a](b c.md)\n";
+            expect(fix(source)).toBe(source.replace("[a](b c.md)", "[a](<b c.md>)"));
+        });
+
+        it("does not read text with code after the colon as a link definition", () => {
+            const tag = "[guide]: old.md\n\n[guide]: <code>`</code>\n\n[Use][guide]\n";
+            expect(find(tag)).toEqual([]);
+            expect(find("[guide]: <code>`</code>\n\n[guide]: old.md\n\n[Use][guide]\n")).toEqual([]);
+            expect(find("[guide]: old.md\n\n[guide]: `code`\n\n[Use][guide]\n")).toEqual([]);
+        });
+
+        it("does not change a link whose destination has a tag", () => {
+            expect(find("[a](<code>`</code> b.md)\n")).toEqual([]);
+        });
+
+        it("does not report a tag in a pre block", () => {
+            expect(find("<pre><code>`</code> and `x`</pre>\n")).toEqual([]);
+            expect(find("<pre>\n<code>`</code> and `x`\n[a](b c.md)\n</pre>\n\n[a](b c.md)\n")).toEqual([
+                { kind: "link", line: 6, text: "[a](b c.md)", replacement: "[a](<b c.md>)" }
+            ]);
+        });
+
+        it("does not report a tag that is the text of inline code", () => {
+            expect(find("Use ``<code>`</code>`` and `x`.\n")).toEqual([]);
+        });
+
+        it("is changed in a heading without a space", () => {
+            expect(fix("#The <code>`</code> and `x`\n")).toBe("# The `` ` `` and `x`\n");
+        });
+    });
+
+    describe("link definition that is written twice", () => {
+        it("reports the definitions before the last one", () => {
+            const source = "[a][Name]\n\n[name]: one.md\n[other]: other.md\n[NAME]: two.md\n";
+            expect(findMarkdownMigrationIssues(source).map(({ kind, line, text, usedLine }) => ({ kind, line, text, usedLine }))).toEqual([
+                { kind: "definition", line: 3, text: "[name]: one.md", usedLine: 5 }
+            ]);
+            expect(fix(source)).toBe("[a][Name]\n\n[other]: other.md\n[NAME]: two.md\n");
+        });
+
+        it("does not report the same definition, a footnote or a definition in code", () => {
+            expect(find("[a][]\n\n[a]: one.md\n[a]: one.md\n")).toEqual([]);
+            expect(find("[^1]: one\n[^1]: two\n")).toEqual([]);
+            expect(find("[a][]\n\n[a]: one.md\n\n```\n[a]: two.md\n```\n")).toEqual([]);
+        });
+
+        it("does not read a line with text after the address as a definition", () => {
+            expect(find("[a][]\n\n[a]: The old page is gone.\n\n[a]: two.md\n")).toEqual([]);
+            expect(find("[a][]\n\n[a]: two.md\n\n[a]: The old page is gone.\n")).toEqual([]);
+        });
+
+        it("compares the whole address when the lines end with spaces", () => {
+            expect(fix("[a][]\n\n[a]: v1/guide.md  \n[a]: v2/guide.md  \n")).toBe("[a][]\n\n[a]: v2/guide.md  \n");
+        });
+
+        it("reads a title with an escaped quote", () => {
+            expect(fix('[a][]\n\n[a]: old.md "The \\"old\\" guide"\n[a]: new.md\n')).toBe("[a][]\n\n[a]: new.md\n");
+        });
+
+        it("reads a definition with a title or angle brackets", () => {
+            expect(fix('[a][]\n\n[a]: <one.md> "One"\n[a]: two.md (Two)\n')).toBe("[a][]\n\n[a]: two.md (Two)\n");
+        });
+
+        it("does not report a name that no link uses", () => {
+            expect(find("text\n\n[a]: one.md\n[a]: two.md\n")).toEqual([]);
+        });
+
+        it("removes the last line of the file without a line break", () => {
+            expect(fix("[a]: one.md\n\n[a][]\n\n[a]: two.md")).toBe("\n[a][]\n\n[a]: two.md");
+        });
+    });
 });

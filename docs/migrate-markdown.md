@@ -3,7 +3,7 @@
 HonKit 8 will read Markdown by the rules of [CommonMark](https://commonmark.org/) and [GitHub Flavored Markdown](https://github.github.com/gfm/).
 HonKit 7 reads it with an older parser, which accepts some text that CommonMark does not.
 
-Most books need no change. Two ways of writing are read differently in a way that readers see, and HonKit 7 warns about them when it builds a book.
+Most books need no change. Four ways of writing are read differently in a way that readers see, and HonKit 7 warns about them when it builds a book.
 You can change them now: the changed text has the same output in HonKit 7.
 
 ## Find the places
@@ -48,6 +48,33 @@ The closing `#` of a heading needs a space too: `## Title ##`.
 ```
 
 The same rule applies to images and to `SUMMARY.md`. In `SUMMARY.md`, an entry that is not a link has no page.
+
+### A backtick in a `<code>` tag starts inline code
+
+```markdown
+A <code>`</code> starts a template literal, and `\n` is a line break.
+```
+
+HonKit 7 reads the `<code>` tag first, so the backtick in it is text.
+CommonMark reads the backtick in the tag and the next backtick of the paragraph as inline code. `</code>` is then a part of that code, and the `<code>` tag is not closed: the rest of the page can become code.
+
+Write it as inline code: two backticks and a space on each side. HonKit 7 warns only when the paragraph has another backtick.
+
+```markdown
+A `` ` `` starts a template literal, and `\n` is a line break.
+```
+
+HonKit 7 keeps the space after the backtick in the code (`<code>` </code>`), HonKit 8 removes it.
+
+### A link definition that is written twice
+
+```markdown
+[guide]: https://example.com/old    <!-- HonKit 8 uses this one -->
+[guide]: guide.md                   <!-- HonKit 7 uses this one -->
+```
+
+HonKit 7 uses the last definition of a name, CommonMark uses the first. `honkit migrate` removes the definitions before the last one, so that the links keep their address.
+Names are compared without case: `[Guide]` and `[guide]` are the same name.
 
 ## Other differences
 
