@@ -76,7 +76,7 @@ function startServer(args, kwargs) {
             // update book immutably. does not use book again
             // Pass outputFolder to watch to prevent infinite rebuild loops
             // https://github.com/honkit/honkit/issues/491
-            watch({
+            const watcher = watch({
                 watchDir: book.getRoot(),
                 outputFolder,
                 callback: (error, filepath, eventType) => {
@@ -126,6 +126,12 @@ function startServer(args, kwargs) {
                         if (hasLiveReloading) triggerLiveReload();
                     });
                 }
+            });
+            // A change made before this point may be missed, because the watcher is still scanning the book.
+            // The integration tests of `honkit serve` wait for this message before changing a file.
+            // chokidar 3 can emit "ready" more than once, and the first one is the end of the scan.
+            watcher.once("ready", () => {
+                logger.debug.ln("watching for changes");
             });
         });
 }
