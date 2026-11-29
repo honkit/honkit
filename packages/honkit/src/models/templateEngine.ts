@@ -1,4 +1,5 @@
 import nunjucks from "nunjucks";
+import { enableCompileCache } from "../templating/compileCache";
 import Immutable from "immutable";
 import TemplateBlock from "./templateBlock";
 import TemplateOutput from "./templateOutput";
@@ -120,7 +121,7 @@ class TemplateEngine extends Immutable.Record(
             env.addExtension(extName, ext);
         });
 
-        return env;
+        return enableCompileCache(env);
     }
 
     /**

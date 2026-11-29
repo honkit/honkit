@@ -75,6 +75,8 @@ class TemplateBlock extends Immutable.Record(
 
         function Ext() {
             this.tags = [name];
+            // The parser of this extension depends only on these values (see templating/compileCache.ts)
+            this.__honkitBlockSignature = ["block", name, endTag, blocks];
 
             this.parse = function (parser, nodes) {
                 let lastBlockName = null;
