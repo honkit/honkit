@@ -88,6 +88,7 @@
     "@types/jest": "^29.5.13",
     "@types/node": "^22.7.4",
     "@types/nunjucks": "^3.2.6",
+    "honkit-plugin-recorder": "link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder",
     "jest": "^29.7.0",
     "jest-diff": "^29.7.0",
     "jest-mock-process": "^2.0.0",

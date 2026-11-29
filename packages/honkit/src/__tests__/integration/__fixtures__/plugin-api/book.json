@@ -1,0 +1,12 @@
+{
+    "title": "Plugin API Fixture",
+    "plugins": ["recorder"],
+    "pluginsConfig": {
+        "recorder": {
+            "greeting": "hello"
+        }
+    },
+    "variables": {
+        "product": "HonKit"
+    }
+}

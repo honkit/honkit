@@ -416,6 +416,9 @@ importers:
       '@types/nunjucks':
         specifier: ^3.2.6
         version: 3.2.6
+      honkit-plugin-recorder:
+        specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder
+        version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder
       jest:
         specifier: ^29.7.0
         version: 29.7.0(@types/node@22.7.4)(ts-node@10.9.2(@types/node@22.7.4)(typescript@5.6.2))
