@@ -62,41 +62,38 @@ const canResolveAgainst = (id: string): boolean => {
 };
 
 /**
+ * The base URL of the schema ids.
+ * HonKit gives a plugin schema a path-only id, such as `/pluginsConfig.foo`. Without a base,
+ * jsonschema@1.5.0 resolves a `$ref` against it with the base `thismessage::/`,
+ * and the URL parser of newer Node.js (such as Node.js 24) rejects it with `ERR_INVALID_URL`.
+ * With this base, the id is `honkit-schema:///pluginsConfig.foo`, and relative `$ref` resolve as usual.
+ */
+const SCHEMA_BASE = "honkit-schema:///";
+
+/**
  * A hierarchical URL that stands for an id that jsonschema@1.5.0 can not use as a base.
  * The same id always gives the same URL, so `$ref` to the id still points to the same schema.
  */
 const OPAQUE_ID_BASE = "honkit-schema-id://id/";
 const toHierarchicalId = (id: string): string => `${OPAQUE_ID_BASE}${encodeURIComponent(id)}`;
 
-const hasScheme = (id: string): boolean => /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(id);
-
 /**
- * The ids to replace, and their replacements.
- *
- * - The root id: HonKit gives a plugin schema a path-only id, such as `/pluginsConfig.foo`.
- *   jsonschema@1.5.0 parses a `$ref` against it with the base `thismessage::/`,
- *   and the URL parser of newer Node.js (such as Node.js 24) rejects it with `ERR_INVALID_URL`
- * - A nested id that is not a hierarchical URL, such as `urn:example:options`.
- *   jsonschema@1.5.0 throws `ERR_INVALID_URL` when it resolves the child schemas against it
- *
- * jsonschema@1.1.0 accepted both, so HonKit keeps accepting them.
+ * The ids to replace, and their replacements: the nested ids that are not hierarchical URLs,
+ * such as `urn:example:options`. jsonschema@1.5.0 throws `ERR_INVALID_URL`
+ * when it resolves the child schemas against them. jsonschema@1.1.0 accepted them, so HonKit keeps accepting them.
  */
-function collectIdReplacements(schema: unknown, isRoot: boolean, replacements: Map<string, string>): void {
-    walkSchema(
-        schema,
-        (node, nodeIsRoot) => {
-            for (const key of ["id", "$id"]) {
-                const id = node[key];
-                if (typeof id !== "string" || replacements.has(id)) {
-                    continue;
-                }
-                if ((nodeIsRoot && !hasScheme(id)) || !canResolveAgainst(id)) {
-                    replacements.set(id, toHierarchicalId(id));
-                }
+function collectIdReplacements(schema: unknown, replacements: Map<string, string>): void {
+    walkSchema(schema, (node) => {
+        for (const key of ["id", "$id"]) {
+            const id = node[key];
+            if (typeof id !== "string" || replacements.has(id)) {
+                continue;
             }
-        },
-        isRoot
-    );
+            if (!canResolveAgainst(id)) {
+                replacements.set(id, toHierarchicalId(id));
+            }
+        }
+    });
 }
 
 /**
@@ -128,6 +125,9 @@ const SCHEMA_KEYWORDS = new Set([
     "then",
     "else",
     "extends",
+    // draft-03 allows schemas in `type` and `disallow`. A type name (a string) is copied as it is
+    "type",
+    "disallow",
     "allOf",
     "anyOf",
     "oneOf"
@@ -138,11 +138,7 @@ const SCHEMA_MAP_KEYWORDS = new Set(["properties", "patternProperties", "definit
  * Copy a schema, and call `visit` with each copied schema object.
  * Only the schemas are walked, so data such as an object in `enum` is copied as it is.
  */
-function walkSchema(
-    schema: unknown,
-    visit: (node: Record<string, unknown>, isRoot: boolean) => void,
-    isRoot = false
-): unknown {
+function walkSchema(schema: unknown, visit: (node: Record<string, unknown>) => void): unknown {
     if (Array.isArray(schema)) {
         return schema.map((item) => walkSchema(item, visit));
     }
@@ -167,7 +163,7 @@ function walkSchema(
             result[key] = value;
         }
     }
-    visit(result, isRoot);
+    visit(result);
     return result;
 }
 
@@ -177,25 +173,21 @@ function walkSchema(
  */
 function withResolvableIds(schema: Record<string, unknown>): Record<string, unknown> {
     const replacements = new Map<string, string>();
-    collectIdReplacements(schema, true, replacements);
+    collectIdReplacements(schema, replacements);
     if (replacements.size === 0) {
         return schema;
     }
-    return walkSchema(
-        schema,
-        (node) => {
-            for (const key of ["id", "$id"]) {
-                const id = node[key];
-                if (typeof id === "string" && replacements.has(id)) {
-                    node[key] = replacements.get(id);
-                }
+    return walkSchema(schema, (node) => {
+        for (const key of ["id", "$id"]) {
+            const id = node[key];
+            if (typeof id === "string" && replacements.has(id)) {
+                node[key] = replacements.get(id);
             }
-            if (typeof node.$ref === "string") {
-                node.$ref = rewriteRef(node.$ref, replacements);
-            }
-        },
-        true
-    ) as Record<string, unknown>;
+        }
+        if (typeof node.$ref === "string") {
+            node.$ref = rewriteRef(node.$ref, replacements);
+        }
+    }) as Record<string, unknown>;
 }
 
 /**
@@ -211,7 +203,7 @@ export function getSchemaError(
     schema: Record<string, unknown>,
     propertyName: string
 ): string | undefined {
-    const result = createValidator().validate(value, withResolvableIds(schema));
+    const result = createValidator().validate(value, withResolvableIds(schema), { base: SCHEMA_BASE });
     if (result.errors.length === 0) {
         return undefined;
     }

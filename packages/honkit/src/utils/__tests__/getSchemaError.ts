@@ -140,4 +140,33 @@ describe("getSchemaError", () => {
             "pluginsConfig.foo.mode is not one of enum values: [object Object]"
         );
     });
+
+    it("resolves a relative $ref to the path-only id that HonKit sets for plugins", () => {
+        const pluginSchema = {
+            id: "/pluginsConfig.foo",
+            type: "object",
+            definitions: { size: { type: "number" } },
+            properties: {
+                a: { $ref: "pluginsConfig.foo#/definitions/size" },
+                b: { $ref: "./pluginsConfig.foo#/definitions/size" }
+            }
+        };
+        expect(getSchemaError({ a: 12, b: 12 }, pluginSchema, "pluginsConfig.foo")).toBeUndefined();
+        expect(getSchemaError({ a: "x" }, pluginSchema, "pluginsConfig.foo")).toBe(
+            "pluginsConfig.foo.a is not of a type(s) number"
+        );
+        expect(getSchemaError({ b: "x" }, pluginSchema, "pluginsConfig.foo")).toBe(
+            "pluginsConfig.foo.b is not of a type(s) number"
+        );
+    });
+
+    it("accepts a draft-03 schema with a URN id in type and disallow", () => {
+        const urnSchema = { id: "urn:example:options", type: "object", properties: { size: { type: "number" } } };
+        const pluginSchema = {
+            id: "/pluginsConfig.foo",
+            type: "object",
+            properties: { a: { type: ["string", urnSchema] }, b: { disallow: [urnSchema] } }
+        };
+        expect(getSchemaError({ a: "x", b: "basic" }, pluginSchema, "pluginsConfig.foo")).toBeUndefined();
+    });
 });
