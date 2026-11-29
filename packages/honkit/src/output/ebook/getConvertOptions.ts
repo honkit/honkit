@@ -1,4 +1,3 @@
-import extend from "extend";
 import Promise from "../../utils/promise";
 import getPDFTemplate from "./getPDFTemplate";
 import getCoverPath from "./getCoverPath";
@@ -53,7 +52,7 @@ function getConvertOptions(output) {
             (headerTpl, footerTpl) => {
                 const pdfOptions = config.getValue("pdf").toJS();
 
-                return (options = extend(options, {
+                return (options = Object.assign(options, {
                     "--chapter-mark": String(pdfOptions.chapterMark),
                     "--page-breaks-before": String(pdfOptions.pageBreaksBefore),
                     "--pdf-page-margin-left": String(pdfOptions.margin.left),

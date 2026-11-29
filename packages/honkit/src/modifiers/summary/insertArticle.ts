@@ -1,4 +1,3 @@
-import is from "is";
 import SummaryArticle from "../../models/summaryArticle";
 import mergeAtLevel from "./mergeAtLevel";
 import indexArticleLevels from "./indexArticleLevels";
@@ -15,7 +14,7 @@ import indexArticleLevels from "./indexArticleLevels";
 
 function insertArticle(summary, article, level) {
     article = new SummaryArticle(article);
-    level = is.string(level) ? level : level.getLevel();
+    level = typeof level === "string" ? level : level.getLevel();
 
     let parent = summary.getParent(level);
     if (!parent) {

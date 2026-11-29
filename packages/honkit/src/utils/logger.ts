@@ -1,4 +1,3 @@
-import is from "is";
 import util, { styleText } from "util";
 import Immutable from "immutable";
 
@@ -53,7 +52,7 @@ function Logger(write, logLevel) {
  @param {string} logLevel
  */
 Logger.prototype.setLevel = function (logLevel) {
-    if (is.string(logLevel)) {
+    if (typeof logLevel === "string") {
         logLevel = logLevel.toUpperCase();
         logLevel = LEVELS.get(logLevel);
     }

@@ -1,5 +1,3 @@
-import is from "is";
-import extend from "extend";
 import Immutable from "immutable";
 import Promise from "../utils/promise";
 import genKey from "../utils/genKey";
@@ -169,12 +167,10 @@ class TemplateBlock extends Immutable.Record(
 
                 Promise()
                     .then(() => {
-                        const ctx = extend(
-                            {
-                                ctx: context
-                            },
-                            mainContext || {}
-                        );
+                        const ctx = {
+                            ctx: context,
+                            ...mainContext
+                        };
 
                         return that.applyBlock(mainBlock, ctx);
                     })
@@ -218,7 +214,7 @@ class TemplateBlock extends Immutable.Record(
      * @return {Object}
      */
     normalizeBlockResult(result) {
-        if (is.string(result)) {
+        if (typeof result === "string") {
             result = { body: result };
         }
         result.name = this.getName();
@@ -257,7 +253,7 @@ class TemplateBlock extends Immutable.Record(
      * @return {TemplateBlock}
      */
     static create(blockName, block) {
-        if (is.fn(block)) {
+        if (typeof block === "function") {
             // @ts-expect-error ts-migrate(2350) FIXME: Only a void function can be called with the 'new' ... Remove this comment to see the full error message
             block = new Immutable.Map({
                 process: block
@@ -277,7 +273,7 @@ class TemplateBlock extends Immutable.Record(
  */
 function extractKwargs(args: any[]) {
     const last = args[args.length - 1];
-    return is.object(last) && last.__keywords ? args.pop() : {};
+    return Object.prototype.toString.call(last) === "[object Object]" && last.__keywords ? args.pop() : {};
 }
 
 export default TemplateBlock;

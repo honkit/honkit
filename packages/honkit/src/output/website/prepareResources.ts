@@ -1,4 +1,3 @@
-import is from "is";
 import Immutable from "immutable";
 import Promise from "../../utils/promise";
 import Api from "../../api";
@@ -25,7 +24,7 @@ function prepareResources(output) {
         return Promise()
             .then(() => {
                 // Apply resources if is a function
-                if (is.fn(pluginResources)) {
+                if (typeof pluginResources === "function") {
                     return Promise().then(pluginResources.bind(context));
                 } else {
                     return pluginResources;

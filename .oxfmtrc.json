@@ -19,6 +19,7 @@
         ".yarn",
         "**/*.min.js",
         "e2e/dist/**",
+        "e2e/.real-world/**",
         "**/playwright-report/**",
         "**/test-results/**",
         "**/_assets/**"

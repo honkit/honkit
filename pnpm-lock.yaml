@@ -124,6 +124,8 @@ importers:
         specifier: 0.5.12
         version: 0.5.12
 
+  packages/@honkit/honkit-plugin-search: {}
+
   packages/@honkit/html:
     dependencies:
       cheerio:
@@ -253,6 +255,9 @@ importers:
       '@honkit/honkit-plugin-lunr':
         specifier: workspace:*
         version: link:../@honkit/honkit-plugin-lunr
+      '@honkit/honkit-plugin-search':
+        specifier: workspace:*
+        version: link:../@honkit/honkit-plugin-search
       '@honkit/honkit-plugin-theme-default':
         specifier: workspace:*
         version: link:../@honkit/theme-default
@@ -271,48 +276,30 @@ importers:
       commander:
         specifier: ^5.1.0
         version: 5.1.0
-      cp:
-        specifier: ^0.2.0
-        version: 0.2.0
-      cpr:
-        specifier: ^3.0.1
-        version: 3.0.1
       crc:
         specifier: ^3.8.0
         version: 3.8.0
       dayjs:
         specifier: ^1.11.13
         version: 1.11.20
-      destroy:
-        specifier: ^1.2.0
-        version: 1.2.0
       direction:
         specifier: ^0.1.5
         version: 0.1.5
       dom-serializer:
         specifier: ^0.1.1
         version: 0.1.1
-      error:
-        specifier: 7.0.2
-        version: 7.0.2
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
       escape-string-regexp:
         specifier: ^4.0.0
         version: 4.0.0
-      extend:
-        specifier: ^3.0.2
-        version: 3.0.2
       flat-cache:
         specifier: ^4.0.1
         version: 4.0.1
       front-matter:
         specifier: ^2.3.0
         version: 2.3.0
-      gitbook-plugin-search:
-        specifier: ^2.2.1
-        version: 2.2.1
       github-slugid:
         specifier: ^1.0.1
         version: 1.0.1
@@ -325,9 +312,6 @@ importers:
       immutable:
         specifier: ^3.8.4
         version: 3.8.4
-      is:
-        specifier: ^3.3.0
-        version: 3.3.0
       js-yaml:
         specifier: ^4.3.2
         version: 4.3.2
@@ -343,18 +327,12 @@ importers:
       memoize-one:
         specifier: ^5.2.1
         version: 5.2.1
-      mkdirp:
-        specifier: ^1.0.4
-        version: 1.0.4
       nunjucks:
         specifier: ^3.2.4
         version: 3.2.4(chokidar@3.6.0)
       nunjucks-do:
         specifier: ^1.0.0
         version: 1.0.0
-      omit-keys:
-        specifier: ^0.1.0
-        version: 0.1.0
       open:
         specifier: ^7.4.2
         version: 7.4.2
@@ -1081,9 +1059,6 @@ packages:
     resolution: {integrity: sha512-ahC5W1xgou+KTXix4sAO8Ki12Q+jf4i0+tmk3sC+zgcynshkHxzpXdImBehiUYKKKDwvfFiJl1tZt6ewscS1Mg==}
     engines: {node: '>= 0.4'}
 
-  array-difference@0.0.1:
-    resolution: {integrity: sha512-LMXXDKmRSsO+d7N73LyTBWlT+GiLfNUCWeeWmZivzJ1NxSPOobS+w8bIAAfGEV35oVBsk9u9cXii8dDceU5NPw==}
-
   array-find-index@1.0.2:
     resolution: {integrity: sha512-M1HQyIXcBGtVywBt8WVdim+lrNaK7VHp99Qt5pSNziXznKHViIBbXWtfRTpEFpF/c4FdfxNAsCCwPp5phBYJtw==}
     engines: {node: '>=0.10.0'}
@@ -1283,13 +1258,6 @@ packages:
 
   copy-anything@2.0.6:
     resolution: {integrity: sha512-1j20GZTsvKNkc4BY3NpMOM8tt///wY3FpIzozTOFO2ffuZcV61nojHXVKIy3WM+7ADCy5FVhdZYHYDdgTU0yJw==}
-
-  cp@0.2.0:
-    resolution: {integrity: sha512-4ftCvShHjIZG/zzomHyunNpBof3sOFTTmU6s6q9DdqAL/ANqrKV3pr6Z6kVfBI4hjn59DFLImrBqn7GuuMqSZA==}
-
-  cpr@3.0.1:
-    resolution: {integrity: sha512-Xch4PXQ/KC8lJ+KfJ9JI6eG/nmppLrPPWg5Q+vh65Qr9EjuJEubxh/H/Le1TmCZ7+Xv7iJuNRqapyOFZB+wsxA==}
-    hasBin: true
 
   crc@3.8.0:
     resolution: {integrity: sha512-iX3mfgcTMIq3ZKLIsVFAbv7+Mc10kxabAGQb8HvjA1o3T1PIYprbakQ65d3I+2HGHt6nSKkM9PYjgoJO2KcFBQ==}
@@ -1508,9 +1476,6 @@ packages:
   error-ex@1.3.2:
     resolution: {integrity: sha512-7dFHNmqeFSEt2ZBsCriorKnn3Z2pj+fd9kmI6QoWw4//DL+icEBfc0U7qJCisqrTsKTjw4fNFy2pW9OqStD84g==}
 
-  error@7.0.2:
-    resolution: {integrity: sha512-UtVv4l5MhijsYUxPJo4390gzfZvAnTHreNnDjnTZaKIiZ/SemXxAhBkYSKtWa5RtBXbLP8tMgn/n0RUa/H7jXw==}
-
   es-abstract@1.23.3:
     resolution: {integrity: sha512-e+HfNH61Bj1X9/jLc5v1owaLYuHdeHHSQlkhCBiTK8rBvKaULl/beGMxwrMXjpYrv4pz22BlY570vVePA2ho4A==}
     engines: {node: '>= 0.4'}
@@ -1728,10 +1693,6 @@ packages:
     engines: {gitbook: '>=3.1.1'}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
-  gitbook-plugin-search@2.2.1:
-    resolution: {integrity: sha512-oP9jhaKFUVPo756G9ywuuI43YdkZClSjfpFzNKe/a/Rcn3oVsrAM/PjdQ+dt65KfZVo3iW1LY4WdiZnNqzRP8g==}
-    engines: {gitbook: '>=3.0.0-pre.0'}
-
   github-slugid@1.0.1:
     resolution: {integrity: sha512-L5uVRzSM8jyWTgHUtaHwmymZW8S234JrIaOGotPK+0emNz9XsO6qqgw1KiI5YfP1SyBjG0ApNYU0vpb01teM9Q==}
 
@@ -1747,10 +1708,6 @@ packages:
 
   glob@7.1.3:
     resolution: {integrity: sha512-vcfuiIxogLV4DlGBHIUOwI0IbrJ8HWPc4MU7HzviGeNho/UJDfi6B5p3sHeWIQ0KGIU0Jpxi5ZHxemQfLkkAwQ==}
-    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
-
-  glob@7.2.3:
-    resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
     deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   globalthis@1.0.4:
@@ -2031,10 +1988,6 @@ packages:
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
-  isobject@0.2.0:
-    resolution: {integrity: sha512-VaWq6XYAsbvM0wf4dyBO7WH9D7GosB7ZZlqrawI9BBiTMINBeCyqSKBa35m870MY3O4aM31pYyZi9DfGrYMJrQ==}
-    engines: {node: '>=0.10.0'}
-
   jackspeak@4.1.1:
     resolution: {integrity: sha512-zptv57P3GpL+O0I7VdMJNBZCu+BPHVQUk55Ft8/QCJjTVxrnJHuVuX/0Bl2A6/+2oyR/ZMEuFKwmzqqZ/U5nPQ==}
     engines: {node: 20 || >=22}
@@ -2307,15 +2260,6 @@ packages:
     resolution: {integrity: sha512-qOOzS1cBTWYF4BH8fVePDBOO9iptMnGUEZwNc/cMWnTV2nVLZ7VoNWEPHkYczZA0pdoA7dl6e7FL659nX9S2aw==}
     engines: {node: '>=16 || 14 >=14.17'}
 
-  mkdirp@0.5.6:
-    resolution: {integrity: sha512-FP+p8RB8OWpF3YZBCrP5gtADmtXApB5AMLn+vdyA+PyxCjrCs00mjyUozssO33cwDeT3wNGdLxJ5M//YqtHAJw==}
-    hasBin: true
-
-  mkdirp@1.0.4:
-    resolution: {integrity: sha512-vVqVZQyf3WLx2Shd0qJ9xuvqgAyKPLAiqITEtqW0oIUjzo3PePDd6fW9iFz30ef7Ysp/oiWqbhszeGWW2T6Gzw==}
-    engines: {node: '>=10'}
-    hasBin: true
-
   ms@2.0.0:
     resolution: {integrity: sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==}
 
@@ -2405,10 +2349,6 @@ packages:
   obug@3.0.0:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
-
-  omit-keys@0.1.0:
-    resolution: {integrity: sha512-JfTw3lVL54592o0Vb1frMN6DpS/wT8Uz/IWg1e0w2ZkjF4yyPYHGJAtdcBcUbp/RMf/LbdMzIz6QZ6ycaRCFUA==}
-    engines: {node: '>=0.10.0'}
 
   on-finished@2.4.1:
     resolution: {integrity: sha512-oVlzkg3ENAhCk2zdv7IJwd/QUD4z2RxRwpkcGY8psCVcCYZNq4wYnVWALHM+brtuJjePWiYF/ClmuDr8Ch5+kg==}
@@ -2650,11 +2590,6 @@ packages:
   rfdc@1.4.1:
     resolution: {integrity: sha512-q1b3N5QkRUWUl7iyylaaj3kOpIT0N2i9MqIEQXP73GVsN9cw3fdx8X63cEmWhJGi2PPCF23Ijp7ktmd39rawIA==}
 
-  rimraf@2.7.1:
-    resolution: {integrity: sha512-uWjbaKIK3T1OSVptzX7Nl6PvQ3qAGtKEtVRjRuazjfL3Bx5eI409VZSqgND+4UNnmzLVdPj9FqFJNPqBZFve4w==}
-    deprecated: Rimraf versions prior to v4 are no longer supported
-    hasBin: true
-
   rimraf@6.0.1:
     resolution: {integrity: sha512-9dkvaxAsk/xNXSJzMgFqqMCuFgt2+KsOFek3TMLfo8NCPfWpBmqwyNn5Y+NX56QUYfCtsyhF3ayiboEoUmJk/A==}
     engines: {node: 20 || >=22}
@@ -2788,9 +2723,6 @@ packages:
   string-argv@0.3.2:
     resolution: {integrity: sha512-aqD2Q0144Z+/RqG52NeHEkZauTAUWJO8c6yTftGJKO3Tja5tUgIfmIl6kExvhtxSDP7fXB6DvzkfMpCd/F3G+Q==}
     engines: {node: '>=0.6.19'}
-
-  string-template@0.2.1:
-    resolution: {integrity: sha512-Yptehjogou2xm4UJbxJ4CxgZx12HBfeystp0y3x7s4Dj32ltVVG1Gg8YhKjHZkHicuKpZX/ffilA8505VbUbpw==}
 
   string-width@4.2.3:
     resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
@@ -3641,8 +3573,6 @@ snapshots:
       call-bind: 1.0.7
       is-array-buffer: 3.0.4
 
-  array-difference@0.0.1: {}
-
   array-find-index@1.0.2: {}
 
   arraybuffer.prototype.slice@1.0.3:
@@ -3884,15 +3814,6 @@ snapshots:
     dependencies:
       is-what: 3.14.1
 
-  cp@0.2.0: {}
-
-  cpr@3.0.1:
-    dependencies:
-      graceful-fs: 4.2.11
-      minimist: 1.2.8
-      mkdirp: 0.5.6
-      rimraf: 2.7.1
-
   crc@3.8.0:
     dependencies:
       buffer: 5.7.1
@@ -4107,11 +4028,6 @@ snapshots:
   error-ex@1.3.2:
     dependencies:
       is-arrayish: 0.2.1
-
-  error@7.0.2:
-    dependencies:
-      string-template: 0.2.1
-      xtend: 4.0.2
 
   es-abstract@1.23.3:
     dependencies:
@@ -4400,8 +4316,6 @@ snapshots:
 
   gitbook-plugin-page-toc-button@0.1.1: {}
 
-  gitbook-plugin-search@2.2.1: {}
-
   github-slugid@1.0.1: {}
 
   glob-parent@5.1.2:
@@ -4418,15 +4332,6 @@ snapshots:
       path-scurry: 2.0.0
 
   glob@7.1.3:
-    dependencies:
-      fs.realpath: 1.0.0
-      inflight: 1.0.6
-      inherits: 2.0.4
-      minimatch: 3.1.5
-      once: 1.4.0
-      path-is-absolute: 1.0.1
-
-  glob@7.2.3:
     dependencies:
       fs.realpath: 1.0.0
       inflight: 1.0.6
@@ -4700,8 +4605,6 @@ snapshots:
   isarray@2.0.5: {}
 
   isexe@2.0.0: {}
-
-  isobject@0.2.0: {}
 
   jackspeak@4.1.1:
     dependencies:
@@ -5000,12 +4903,6 @@ snapshots:
 
   minipass@7.1.2: {}
 
-  mkdirp@0.5.6:
-    dependencies:
-      minimist: 1.2.8
-
-  mkdirp@1.0.4: {}
-
   ms@2.0.0: {}
 
   ms@2.1.3: {}
@@ -5071,11 +4968,6 @@ snapshots:
       object-keys: 1.1.1
 
   obug@3.0.0: {}
-
-  omit-keys@0.1.0:
-    dependencies:
-      array-difference: 0.0.1
-      isobject: 0.2.0
 
   on-finished@2.4.1:
     dependencies:
@@ -5376,10 +5268,6 @@ snapshots:
 
   rfdc@1.4.1: {}
 
-  rimraf@2.7.1:
-    dependencies:
-      glob: 7.2.3
-
   rimraf@6.0.1:
     dependencies:
       glob: 11.1.0
@@ -5548,8 +5436,6 @@ snapshots:
   std-env@4.3.0: {}
 
   string-argv@0.3.2: {}
-
-  string-template@0.2.1: {}
 
   string-width@4.2.3:
     dependencies:
