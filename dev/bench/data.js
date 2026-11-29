@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795920871181,
+  "lastUpdate": 1795921089699,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -14041,6 +14041,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.2,
             "range": "±1.37%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2fd89e75c494eb9d4469def2f19447c7aed66569",
+          "message": "test: add integration tests for honkit serve (#594)\n\n<!-- claude-projects-attribution: {\"github_login\":\"azu\"} -->\n_Requested by **azu** · [project\nthread](https://claude.ai/code/project/chan_01FvVoMEtg1FrLMj68qGru4t?thread=cmsg_01FvVoMEtg1FrLMj68qGru4tWJaGTgJa2DGDqFQifCjWFy)_\n\n## Summary\n\nStep T8 of the optimization program: integration tests for `honkit\nserve`.\nThey fix the current behavior of the file watcher, the rebuild, the HTTP\nserver and the livereload server, so that tiny-lr, chokidar and\n`gitbook-plugin-livereload` can be replaced later (O4) without a change\nfor users.\n\n- `serve.integration.test.ts` (20 tests) starts `honkit serve` as a\nchild process on a copy of the new `serve` fixture, changes a file, and\nchecks the result\n- `__helpers__/serve.ts`: `startServe()`, `rebuildAfter()`,\n`connectLivereload()`\n- `e2e/tests/serve/livereload.play.ts`: one Playwright test. The browser\nloads `livereload.js`, connects, and reloads the page after a change\n- The old `cli/__tests__/serve-integration.test.ts` is removed. Its two\ncases are covered by the new tests\n\n## No fixed waits\n\nThe old test waited 1 second after the start and timed out on the\nWindows runner.\nThe new tests wait for a log line of `honkit serve`:\n\n- start: `Serving book on` and `watching for changes`\n- rebuild: `Rebuild <changed file>` and then `generation finished with\nsuccess`\n- livereload: the `reload` message on the WebSocket\n\nThe only fixed wait (1 second) is in the test that checks that nothing\nis rebuilt when the watcher is off. It can not make the test fail by\nbeing too short.\n\n## Change in `honkit serve`\n\nThere was no event that tells when the file watcher is ready, and a\nchange made during the scan of chokidar can be missed.\n`honkit serve` now prints `watching for changes` at the debug level when\nthe watcher is ready. The output with the default log level does not\nchange.\n\n## What the tests cover\n\n| Target | Checked behavior |\n| --- | --- |\n| First build | The output matches `__snapshots__/serve/`. Every page\nloads the livereload script |\n| `--port` | A page, a query string, `/`, a directory with and without a\ntrailing slash (301), 404 |\n| Page change | Only the HTML of the page is written again (the modified\ntime of the other pages does not change) |\n| `SUMMARY.md` change | Full rebuild. Every page has the new table of\ncontents. A removed page becomes an asset |\n| `book.json` change | Full rebuild of every page |\n| Added Markdown file | Full rebuild, the file is copied to the output |\n| Output folder inside the book (#491) | The output does not start\nanother rebuild |\n| livereload | The `reload` message with the changed file is sent from\nthe `--lrport` port, after the output is written. `/livereload.js` is\nserved |\n| watch off / live off | No rebuild, no livereload server, no livereload\nscript |\n\n## Behavior found while writing the tests\n\nThese are fixed as they are today, or left as `it.todo`. They are not\nchanged in this pull request.\n\n1. `--no-watch` and `--no-live` do not exist (`error: unknown option`).\n`--watch=false` and `--live=false` are ignored, because the string\n`\"false\"` is true as a condition. Only an empty value (`--watch=`,\n`--live=`) turns them off. → `it.todo`\n2. A change of `book.json` starts a full rebuild, but the new values are\nnot used. `book.json` is loaded with `require()`, and its cache keeps\nthe first values. → `it.todo`\n3. The livereload script of the page always loads `livereload.js` from\nthe port 35729 (`gitbook-plugin-livereload` has the port in its code).\nWith another `--lrport`, the server listens on that port, but the\nbrowser never connects.\n4. A removed file stays in the output until the next full rebuild (`...\ndoes not exist in file system.`).\n5. Only `book.json`, `book.js`, `_layouts/` and the page formats are\nwatched. An added image is copied by the next full rebuild.\n6. With the watcher off, the livereload script is still added to the\npages, although the livereload server does not start.\n\n## Test plan\n\n- [x] `jest src/__tests__/integration/serve.integration.test.ts` passed\n3 times in a row locally (about 15 seconds)\n- [x] The tests fail when the built code is broken on purpose:\n- the output folder is not ignored by the watcher → the #491 test fails\n- the livereload message is not sent → the 2 livereload tests and the\nPlaywright test fail\n  - every change is a full rebuild → the page change test fails\n- `SUMMARY.md` and `book.json` are not a full rebuild → their tests fail\n  - an added file is not a full rebuild → 5 tests fail\n- the livereload plugin is not added → the snapshot test and the script\ntest fail\n- [x] `jest src` of `packages/honkit`: 418 passed\n- [x] `e2e`: typecheck and `tests/serve` passed\n- [ ] CI on Windows and macOS\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T02:55:25Z",
+          "tree_id": "f547860c13a22a0914f3d5221de2cd7492af772d",
+          "url": "https://github.com/honkit/honkit/commit/2fd89e75c494eb9d4469def2f19447c7aed66569"
+        },
+        "date": 1795921088600,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.26,
+            "range": "±0.89%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
