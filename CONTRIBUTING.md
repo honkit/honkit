@@ -158,13 +158,23 @@ We have some type of tests. You should run at least **unit test** before submitt
 
 All tests should be run at the top directory of your fork.
 
-#### Unit Test
+#### Unit Test and Integration Test
 
-Run tests for all packages:
+Run all tests (unit and integration) for all packages:
 
 ```sh
 $ pnpm test
 ```
+
+You can run each type of test separately. CI runs them in separate jobs:
+
+```sh
+$ pnpm run test:unit          # tests that check a function or a module
+$ pnpm run test:integration   # tests that build a book and check the output
+```
+
+An integration test is a file named `*.integration.test.ts`.
+See [packages/honkit/src/\_\_tests\_\_/integration/README.md](./packages/honkit/src/__tests__/integration/README.md) for how to write one.
 
 While developing, it would be good to run package level unit test since it will run faster:
 
