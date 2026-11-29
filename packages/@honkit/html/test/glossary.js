@@ -5,7 +5,7 @@ import html from "../";
 describe('Glossary parsing', () => {
     let LEXED;
 
-    before(() => {
+    beforeAll(() => {
         const CONTENT = fs.readFileSync(path.join(__dirname, './fixtures/GLOSSARY.html'), 'utf8');
         LEXED = html.glossary(CONTENT);
     });

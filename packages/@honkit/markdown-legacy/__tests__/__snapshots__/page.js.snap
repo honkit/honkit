@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Page parsing conrefs.md and prepare test: conrefs.md 1`] = `
+exports[`Page parsing > conrefs.md and prepare test > conrefs.md 1`] = `
 "# Content References
 
 Content referencing (conref) is a convenient mechanism to reuse content from other files or books.
@@ -59,7 +59,7 @@ This is the default content
 {% endraw %}"
 `;
 
-exports[`Page parsing conrefs.md inline and prepare test: conrefs.md inline 1`] = `
+exports[`Page parsing > conrefs.md inline and prepare test > conrefs.md inline 1`] = `
 "# Content References
 
 Content referencing (conref) is a convenient mechanism to reuse content from other files or books.

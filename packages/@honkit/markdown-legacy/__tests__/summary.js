@@ -9,6 +9,7 @@ function lex(fixtureFile) {
 
 describe("Summary parsing", function () {
     var LEXED;
+    var PART;
 
     beforeAll(function () {
         LEXED = lex("SUMMARY.md");

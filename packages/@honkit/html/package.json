@@ -34,7 +34,7 @@
   "scripts": {
     "build": "tsc -p .",
     "clean": "rimraf lib/",
-    "test": "mocha",
+    "test": "vitest run",
     "prepublish": "npm run --if-present build"
   },
   "dependencies": {
@@ -42,10 +42,9 @@
     "lodash": "^4.18.1"
   },
   "devDependencies": {
-    "mocha": "^10.8.2",
     "rimraf": "^6.0.1",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.6.2"
+    "typescript": "^5.6.2",
+    "vitest": "^4.1.12"
   },
   "publishConfig": {
     "access": "public"
