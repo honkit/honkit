@@ -1,9 +1,9 @@
 import path from "path";
 
 import { Buffer } from "buffer";
-import Immutable from "immutable";
 import FS from "../models/fs";
 import error from "../utils/error";
+import { fromJS } from "../utils/immutableCompat";
 
 /**
  Create a fake filesystem for unit testing HonKit.
@@ -12,7 +12,7 @@ import error from "../utils/error";
  */
 
 function createMockFS(files) {
-    files = Immutable.fromJS(files);
+    files = fromJS(files);
     const mtime = new Date();
 
     function getFile(filePath) {

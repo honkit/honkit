@@ -1,6 +1,7 @@
 import Immutable from "immutable";
 import Parser from "./parser";
 import TemplateBlock from "./templateBlock";
+import { fromJS } from "../utils/immutableCompat";
 
 /*
     A TemplateShortcut is defined in plugin's template blocks
@@ -62,7 +63,7 @@ class TemplateShortcut extends Immutable.Record(
      @return {TemplateShortcut}
      */
     static createForBlock(block: TemplateBlock, details: Immutable.Map<string, any>): TemplateShortcut {
-        details = Immutable.fromJS(details);
+        details = fromJS(details);
 
         return new TemplateShortcut({
             parsers: details.get("parsers"),

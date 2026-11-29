@@ -1,4 +1,5 @@
 import Immutable from "immutable";
+import { fromJS } from "../utils/immutableCompat";
 
 class TemplateOutput extends Immutable.Record(
     {
@@ -32,7 +33,7 @@ class TemplateOutput extends Immutable.Record(
     static create(content: string, blocks: object): TemplateOutput {
         return new TemplateOutput({
             content: content,
-            blocks: Immutable.fromJS(blocks)
+            blocks: fromJS(blocks)
         });
     }
 }
