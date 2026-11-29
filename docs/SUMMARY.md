@@ -41,14 +41,12 @@
     * [Test your plugin](plugins/testing.md)
 * [Theming](themes/README.md)
 
-### Migrations
-
-* [Markdown in HonKit 8](migrate-markdown.md)
-
 --
 
 * [FAQ](faq.md)
 * [Examples](examples.md)
 * [Release History](https://github.com/honkit/honkit/releases)
 
+### Migrations
 
+* [Markdown in HonKit 8](migrate-markdown.md)
