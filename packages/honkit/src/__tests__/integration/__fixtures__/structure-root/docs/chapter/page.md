@@ -1,0 +1,3 @@
+# Chapter
+
+![Diagram](diagram.svg)

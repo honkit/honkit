@@ -6,9 +6,11 @@ It checks only the input (the book) and the output (the files).
 Do not import internal modules in these tests, so that they keep working when the implementation or a dependency is replaced.
 
 - `__fixtures__/<name>/`: a book. Keep it small (10 pages or less) and focused on one feature
+    - A book for a failing build can be grouped in a folder, like `__fixtures__/templating-errors/<case>/`. It has no snapshot; the test checks the error
 - `__snapshots__/<name>/`: the expected output. It has the same structure as the output directory
     - `__files__.txt`: every file of the output directory. The test fails when a file is added or removed
     - `*.html`, `*.json`: the content is compared. The version and the times are replaced with placeholders
+    - The keys of JSON objects are sorted, because the pages are rendered in parallel and the key order of `search_index.json` changes between builds
     - The files under `gitbook/` (the assets of the theme and the plugins) are only listed in `__files__.txt`
 - `__fixtures__/_plugins/<name>/`: a plugin for the fixtures. HonKit resolves a plugin from its own location, like a package that is installed next to `honkit`, so each plugin is a `link:` devDependency of this package
 - `__helpers__/`: `buildFixture()` and `expectOutputToMatchSnapshot()`
