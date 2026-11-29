@@ -1,4 +1,4 @@
-import Promise from "../utils/promise";
+import { reduceSeries } from "../utils/async";
 
 /**
  Output all assets using a generator
@@ -14,10 +14,10 @@ function generateAssets(generator, output) {
 
     // Is generator ignoring assets?
     if (!generator.onAsset) {
-        return Promise(output);
+        return Promise.resolve(output);
     }
 
-    return Promise.reduce(
+    return reduceSeries(
         assets,
         (out, assetFile) => {
             logger.debug.ln(`copy asset "${assetFile}"`);

@@ -1,6 +1,5 @@
 import path from "path";
 import fs from "../../utils/fs";
-import Promise from "../../utils/promise";
 import listSearchPaths from "./listSearchPaths";
 
 /**
@@ -22,7 +21,7 @@ function prepareI18n(output) {
         i18n.load(i18nRoot);
     });
 
-    return Promise(output);
+    return Promise.resolve(output);
 }
 
 export default prepareI18n;

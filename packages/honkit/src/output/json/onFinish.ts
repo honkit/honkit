@@ -1,5 +1,4 @@
 import path from "path";
-import Promise from "../../utils/promise";
 import fs from "../../utils/fs";
 import JSONUtils from "../../json";
 
@@ -13,7 +12,7 @@ function onFinish(output) {
     const outputRoot = output.getRoot();
 
     if (!book.isMultilingual()) {
-        return Promise(output);
+        return Promise.resolve(output);
     }
 
     // Get main language

@@ -2,7 +2,6 @@ import Modifiers from "./modifiers";
 import resolveFileToURL from "./helper/resolveFileToURL";
 import Api from "../api";
 import Plugins from "../plugins";
-import Promise from "../utils/promise";
 import defaultBlocks from "../constants/defaultBlocks";
 import fileToOutput from "./helper/fileToOutput";
 
@@ -50,7 +49,7 @@ function getModifiers(output, page) {
 
         // Highlight code blocks using "code" block
         Modifiers.highlightCode.bind(null, (lang, source) => {
-            return Promise(
+            return Promise.resolve(
                 code.applyBlock(
                     {
                         body: source,

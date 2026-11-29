@@ -2,7 +2,6 @@ import path from "path";
 import WebsiteGenerator from "../website";
 import JSONUtils from "../../json";
 import Templating from "../../templating";
-import Promise from "../../utils/promise";
 import error from "../../utils/error";
 import command from "../../utils/command";
 import writeFile from "../helper/writeFile";
@@ -48,7 +47,7 @@ function runEbookConvert(output) {
     const outputFolder = output.getRoot();
 
     if (!format) {
-        return Promise(output);
+        return Promise.resolve(output);
     }
 
     return getConvertOptions(output)

@@ -1,5 +1,4 @@
 import path from "path";
-import Promise from "../utils/promise";
 import generatePage from "./generatePage";
 import { getCache } from "./page-cache";
 import { isProfileEnabled } from "../utils/profile";
@@ -18,7 +17,7 @@ function generatePages(generator, output) {
 
     // Is generator ignoring assets?
     if (!generator.onPage) {
-        return Promise(output);
+        return Promise.resolve(output);
     }
 
     const root = output.book.getContentRoot();
@@ -50,7 +49,7 @@ function generatePages(generator, output) {
         ? pages
               .valueSeq()
               .toArray()
-              .reduce((prev, page) => prev.then(() => generate(page)), Promise(undefined))
+              .reduce((prev, page) => prev.then(() => generate(page)), Promise.resolve(undefined))
         : Promise.all(pages.valueSeq().map(generate).toArray());
     return generated.then(() => {
         // update caches

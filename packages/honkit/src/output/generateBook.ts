@@ -1,7 +1,6 @@
 import path from "path";
 import Immutable from "immutable";
 import Output from "../models/output";
-import Promise from "../utils/promise";
 import fs from "../utils/fs";
 import callHook from "./callHook";
 import preparePlugins from "./preparePlugins";
@@ -74,9 +73,11 @@ const generateMultipleLanguages = (generator: Generator, output: Output) => {
  */
 function processOutput(generator, output) {
     // Wrap a step to measure it with `--profile`
-    const phase = (name: string, step: (output) => unknown) => (output) =>
-        profileAsync("phase", name, () => step(output));
-    return Promise(output)
+    const phase =
+        (name: string, step: (output) => any) =>
+        (output): any =>
+            profileAsync("phase", name, () => step(output));
+    return Promise.resolve(output)
         .then(phase("output.preparePlugins", preparePlugins))
         .then(phase("output.preparePages", preparePages))
         .then(phase("output.prepareAssets", prepareAssets))
@@ -183,7 +184,7 @@ function generateBook(generator, book, options = {}) {
     const start = Date.now();
 
     return (
-        Promise(
+        Promise.resolve(
             new Output({
                 book: book,
                 options: options as Immutable.Map<any, any>,

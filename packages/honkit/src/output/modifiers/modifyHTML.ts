@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-import Promise from "../../utils/promise";
+import { forEachSeries } from "../../utils/async";
 
 /**
  Apply a list of operations to a page and
@@ -14,7 +14,7 @@ function modifyHTML(page, operations) {
     // @ts-expect-error
     const $ = cheerio.load(html, { _useHtmlParser2: true });
 
-    return Promise.forEach(operations, (op) => {
+    return forEachSeries(operations, (op) => {
         return op($);
     }).then(() => {
         const resultHTML = $.html();

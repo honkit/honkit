@@ -1,5 +1,4 @@
 import path from "path";
-import Promise from "../utils/promise";
 import error from "../utils/error";
 import timing from "../utils/timing";
 import Templating from "../templating";
@@ -25,7 +24,7 @@ function generatePage(output, page) {
     return timing.measure(
         "page.generate",
 
-        Promise(page).then((resultPage) => {
+        Promise.resolve(page).then((resultPage) => {
             const file = resultPage.getFile();
             const filePath = file.getPath();
             const parser = file.getParser();

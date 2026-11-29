@@ -1,5 +1,4 @@
 import Immutable from "immutable";
-import Promise from "../../utils/promise";
 import editHTMLElement from "./editHTMLElement";
 
 /**
@@ -47,7 +46,7 @@ function highlightCode(highlight, $) {
         const lang = getLanguageForClass(classNames);
         const source = $code.text();
 
-        return Promise(highlight(lang, source)).then((r) => {
+        return Promise.resolve(highlight(lang, source)).then((r) => {
             if (typeof r.html === "string") {
                 $code.html(r.html);
             } else {
