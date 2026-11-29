@@ -3,6 +3,7 @@ import fs from "../../utils/fs";
 import LocationUtils from "../../utils/location";
 import editHTMLElement from "./editHTMLElement";
 import * as cheerio from "cheerio";
+import { decodePathname } from "../../utils/decodePathname";
 
 /**
  Inline SVG images as needed
@@ -27,7 +28,11 @@ function inlineSvg(rootFolder, currentFile, $) {
 
         // Calcul absolute path for this
         src = LocationUtils.toAbsolute(src, currentDirectory, ".");
-        const inputPath = path.join(rootFolder, src);
+        // The src is a URL: a Markdown image of "my logo.svg" has "my%20logo.svg".
+        // The file is read by the name as written when it exists, and by the decoded name otherwise.
+        const writtenPath = path.join(rootFolder, src);
+        const decodedPath = path.join(rootFolder, decodePathname(src));
+        const inputPath = decodedPath !== writtenPath && !fs.existsSync(writtenPath) ? decodedPath : writtenPath;
 
         return fs.readFile(inputPath).then((svgContext) => {
             // @ts-expect-error

@@ -661,7 +661,8 @@
 └── chapter-2/
     ├── README.md
     └── something.md
-</code></pre><p>An overview of what each of these does:</p>
+</code></pre>
+<p>An overview of what each of these does:</p>
 <table>
 <thead>
 <tr>
@@ -669,8 +670,7 @@
 <th>Description</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>book.json</code></td>
 <td>Stores <a href="config.html">configuration</a> data (<strong>optional</strong>)</td>
 </tr>
@@ -686,11 +686,10 @@
 <td><code>GLOSSARY.md</code></td>
 <td>Lexicon / List of terms to annotate (See <a href="lexicon.html">Glossary</a>) (<strong>optional</strong>)</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="static-files-and-images">Static files and Images</h3>
 <p>A static file is a file that is not listed in the <code>SUMMARY.md</code>. All static files, unless <a href="#ignore">ignored</a>, are copied to the output.</p>
-<h3 id="ignore">Ignoring files &amp; folders </h3>
+<h3 id="ignore">Ignoring files &amp; folders</h3>
 <p><a href="GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> will read the <code>.gitignore</code>, <code>.bookignore</code> and <code>.ignore</code> files to get a list of files and folders to skip.
 The format inside those files, follows the same convention as <code>.gitignore</code>:</p>
 <pre><code># This is a comment
@@ -700,18 +699,21 @@ test.md
 
 # Ignore everything in the directory "bin"
 bin/*
-</code></pre><h3 id="subdirectory">Project integration with subdirectory </h3>
+</code></pre>
+<h3 id="subdirectory">Project integration with subdirectory</h3>
 <p>For software projects, you can use a subdirectory (like <code>docs/</code>) to store the book for the project's documentation. You can configure the <a href="config.html"><code>root</code> option</a> to indicate the folder where <a href="GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> can find the book's files:</p>
 <pre><code>.
 ├── book.json
 └── docs/
     ├── README.md
     └── SUMMARY.md
-</code></pre><p>With <code>book.json</code> containing:</p>
+</code></pre>
+<p>With <code>book.json</code> containing:</p>
 <pre><code>{
     "root": "./docs"
 }
 </code></pre>
+
                                 
 <hr>
 <div class="btn-group btn-group-justified">
@@ -822,6 +824,7 @@ bin/*
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,

@@ -32,7 +32,9 @@ export default {
         return "[";
     },
     onLinkEnd: function (href) {
-        return `](${href})`;
+        // CommonMark reads a destination with a space only in angle brackets
+        const destination = /\s/.test(href) && !/[<>]/.test(href) ? `<${href}>` : href;
+        return `](${destination})`;
     },
 
     onListStart: function (level) {

@@ -653,12 +653,15 @@
 <h3 id="importing-local-files">Importing local files</h3>
 <p>Importing an other file's content is easy using the <code>include</code> tag:</p>
 <pre><code>{% include "./test.md" %}
-</code></pre><h3 id="importing-file-from-another-book">Importing file from another book</h3>
+</code></pre>
+<h3 id="importing-file-from-another-book">Importing file from another book</h3>
 <p><a href="../GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> can also resolve the include path by using git:</p>
 <pre><code>{% include "git+https://github.com/GitbookIO/documentation.git/README.md#0.0.1" %}
-</code></pre><p>The format of git url is:</p>
+</code></pre>
+<p>The format of git url is:</p>
 <pre><code>git+https://user@hostname/owner/project.git/file#commit-ish
-</code></pre><p>The real git url part should finish with <code>.git</code>, the filename to import is extracted after the <code>.git</code> till the fragment of the url.</p>
+</code></pre>
+<p>The real git url part should finish with <code>.git</code>, the filename to import is extracted after the <code>.git</code> till the fragment of the url.</p>
 <p>The <code>commit-ish</code> can be any tag, sha, or branch which can be supplied as an argument to <code>git checkout</code>. The default is <code>master</code>.</p>
 <h3 id="inheritance">Inheritance</h3>
 <p>Template inheritance is a way to make it easy to reuse templates. When writing a template, you can define "blocks" that child templates can override. The inheritance chain can be as long as you like.</p>
@@ -668,7 +671,8 @@
 {% block pageContent %}
 # This is my page content
 {% endblock %}
-</code></pre><p>In the file <code>mypage.md</code>, you should specify the blocks that can be extended:</p>
+</code></pre>
+<p>In the file <code>mypage.md</code>, you should specify the blocks that can be extended:</p>
 <pre><code>{% block pageContent %}
 This is the default content
 {% endblock %}
@@ -677,6 +681,7 @@ This is the default content
 
 {% include "./LICENSE" %}
 </code></pre>
+
                                 
 <hr>
 <div class="btn-group btn-group-justified">
@@ -812,6 +817,7 @@ This is the default content
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,

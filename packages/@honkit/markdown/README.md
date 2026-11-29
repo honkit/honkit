@@ -6,7 +6,7 @@ It uses [marked](https://github.com/markedjs/marked) with a few extensions that 
 
 ## Note
 
-HonKit 7 uses `@honkit/markdown-legacy` (kramed) by default. This package becomes the default parser in HonKit 8.
+HonKit 8 uses this package by default. HonKit 7 uses `@honkit/markdown-legacy` (kramed), and a book can still choose it in HonKit 8 with `"markdown": { "parser": "legacy" }` in `book.json`.
 
 marked is published as an ES module only. This package is CommonJS and loads it with `require()`,
 so it needs a Node.js version that can `require()` an ES module (Node.js 20.19 or later in the 20.x line, and 22.12 or later).

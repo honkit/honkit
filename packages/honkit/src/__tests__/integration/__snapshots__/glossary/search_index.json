@@ -1086,7 +1086,7 @@
       "url": "chapter/nested.html"
     },
     "terms.html": {
-      "body": "Terms in a page\nA term in lowercase: markdown.\nA term with two words: static site.\nA term with symbols: C++.\nA term in a link is not linked again: HonKit on GitHub.\nA term in inline code is not linked: HonKit.\nHonKit in a code block is not linked.\nHonKit in a heading\n",
+      "body": "Terms in a page\nA term in lowercase: markdown.\nA term with two words: static site.\nA term with symbols: C++.\nA term in a link is not linked again: HonKit on GitHub.\nA term in inline code is not linked: HonKit.\nHonKit in a code block is not linked.\n\nHonKit in a heading\n",
       "keywords": "",
       "title": "Terms in a page",
       "url": "terms.html"

@@ -653,7 +653,8 @@
 <pre><code>{{ foo | title }}
 {{ foo | join(",") }}
 {{ foo | replace("foo", "bar") | capitalize }}
-</code></pre><h3 id="defining-a-new-filter">Defining a new filter</h3>
+</code></pre>
+<h3 id="defining-a-new-filter">Defining a new filter</h3>
 <p><a href="../GLOSSARY.html#plugins" class="glossary-term" title="Plugins are the best way to extend HonKit functionalities (ebook and website).">Plugins</a> can extend filters by defining custom functions in their entry point under the <code>filters</code> scope.</p>
 <p>A filter function takes as first argument the content to filter, and should return the new content.
 Refer to <a href="api.html">Context and APIs</a> to learn more about <code>this</code> and <a href="../GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> API.</p>
@@ -667,10 +668,12 @@ Refer to <a href="api.html">Context and APIs</a> to learn more about <code>this<
 </code></pre>
 <p>The filter <code>hello</code> can then be used in the book:</p>
 <pre><code>{{ "Aaron"|hello }}, how are you?
-</code></pre><h3 id="handling-block-arguments">Handling block arguments</h3>
+</code></pre>
+<h3 id="handling-block-arguments">Handling block arguments</h3>
 <p>Arguments can be passed to filters:</p>
 <pre><code>Hello {{ "Samy"|fullName("Pesse", man=true}} }}
-</code></pre><p>Arguments are passed to the function, named-arguments are passed as a last argument (object).</p>
+</code></pre>
+<p>Arguments are passed to the function, named-arguments are passed as a last argument (object).</p>
 <pre><code class="lang-js"><span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = {
     <span class="hljs-attr">filters</span>: {
         <span class="hljs-attr">fullName</span>: <span class="hljs-keyword">function</span>(<span class="hljs-params">firstName, lastName, kwargs</span>) {
@@ -795,6 +798,7 @@ Refer to <a href="api.html">Context and APIs</a> to learn more about <code>this<
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,

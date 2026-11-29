@@ -248,9 +248,9 @@ importers:
       '@honkit/html':
         specifier: workspace:*
         version: link:../@honkit/html
-      '@honkit/markdown-legacy':
+      '@honkit/markdown':
         specifier: workspace:*
-        version: link:../@honkit/markdown-legacy
+        version: link:../@honkit/markdown
       cheerio:
         specifier: ^1.0.0
         version: 1.2.0
@@ -333,6 +333,9 @@ importers:
       '@honkit/internal-test-utils':
         specifier: workspace:*
         version: link:../@honkit/internal-test-utils
+      '@honkit/markdown-legacy':
+        specifier: workspace:*
+        version: link:../@honkit/markdown-legacy
       '@types/node':
         specifier: ^22.7.4
         version: 22.7.4

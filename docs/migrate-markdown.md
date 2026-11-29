@@ -1,14 +1,14 @@
-# Prepare your Markdown for HonKit 8
+# Migrate your Markdown to HonKit 8
 
-HonKit 8 will read Markdown by the rules of [CommonMark](https://commonmark.org/) and [GitHub Flavored Markdown](https://github.github.com/gfm/).
+HonKit 8 reads Markdown by the rules of [CommonMark](https://commonmark.org/) and [GitHub Flavored Markdown](https://github.github.com/gfm/).
 HonKit 7 reads it with an older parser, which accepts some text that CommonMark does not.
 
-Most books need no change. Four ways of writing are read differently in a way that readers see, and HonKit 7 warns about them when it builds a book.
-You can change them now: the changed text has the same output in HonKit 7.
+Most books need no change. Four ways of writing are read differently in a way that readers see.
+`honkit migrate` rewrites them, in HonKit 7.3 or later and in HonKit 8. The changed text has the same output in both versions.
 
-## Find the places
+## Before the update, with HonKit 7
 
-`honkit build` and `honkit serve` print a warning for each place, with the file, the line and the change:
+Update to the latest HonKit 7 first. `honkit build` and `honkit serve` print a warning for each place, with the file, the line and the change:
 
 ```
 warn: README.md:12 "###Example" will not be a heading in HonKit 8. Add a space after "#": "### Example"
@@ -16,7 +16,7 @@ warn: SUMMARY.md:8 "[Guide](my guide.md)" will not be a link in HonKit 8. Put th
 warn: 2 places need a change before HonKit 8. Run "honkit migrate" to change them.
 ```
 
-## Change them
+Change them with the command:
 
 ```
 $ npx honkit migrate
@@ -26,6 +26,39 @@ $ npx honkit migrate
 It changes only these places, and lists each change. Commit your work before you run it, so that you can review the changes with `git diff`.
 
 A file that a page includes with `{% include %}` is not a page of the summary, and it is not checked.
+
+When the build has no warning, update to HonKit 8.
+
+## After the update, with HonKit 8
+
+1. Update `honkit` to version 8. It needs a newer Node.js than HonKit 7: see [Setup](setup.md).
+2. Run `npx honkit migrate`, if you did not run it with HonKit 7. It changes the same places.
+3. Build the book and look at the warnings. HonKit 8 warns about one case: a link that is not read as a link, because its address has a space.
+
+    ```
+    warn: SUMMARY.md:8 "[Guide](my guide.md)" is not a link in CommonMark. Put the address in <...>: "[Guide](<my guide.md>)"
+    warn: 1 link is not read as a link. Run "honkit migrate" to change it.
+    ```
+
+4. Look at the pages that use the ways of writing in [Other differences](#other-differences).
+
+### Keep the parser of HonKit 7
+
+A book that can not be changed now can keep the old parser. HonKit 8 does not include it, so install the package in the book and choose it in `book.json`:
+
+```
+$ npm install --save-dev @honkit/markdown-legacy
+```
+
+```json
+{
+    "markdown": {
+        "parser": "legacy"
+    }
+}
+```
+
+The old parser gets no new features and no fixes. Use it as a step of the migration.
 
 ## What changes
 
@@ -64,7 +97,8 @@ Write it as inline code: two backticks and a space on each side. HonKit 7 warns 
 A `` ` `` starts a template literal, and `\n` is a line break.
 ```
 
-HonKit 7 keeps the space after the backtick in the code (`<code>` </code>`), HonKit 8 removes it.
+HonKit 7 keeps the space after the backtick in the code, so the code is one space wider there. HonKit 8 removes it.
+When the book has to look the same in HonKit 7, write `<code>&#96;</code>`: both versions show a backtick without a space.
 
 ### A link definition that is written twice
 
@@ -79,4 +113,5 @@ Names are compared without case: `[Guide]` and `[guide]` are the same name.
 ## Other differences
 
 The other differences are smaller. For example, task lists (`- [ ]`) become checkboxes, a bare e-mail address becomes a link, and `_` inside a word (`snake_case_name`) is not an emphasis any more.
+The line that closes a fenced code block has only the fence: text followed by ` ``` ` on the same line does not close the block.
 The [README of `@honkit/markdown`](https://github.com/honkit/honkit/tree/master/packages/%40honkit/markdown#compatibility-with-honkitmarkdown-legacy) lists them.

@@ -64,4 +64,11 @@ describe("Summary parsing", () => {
         const text = markdown.summary.toText(LEXED);
         assert.deepEqual(markdown.summary(text), LEXED);
     });
+
+    it("should write a path with a space in angle brackets, so that it is read as a link again", () => {
+        const summary = { parts: [{ title: "", articles: [{ title: "Chapter", ref: "chapter one.md", articles: [] }] }] };
+        const text = markdown.summary.toText(summary);
+        assert.ok(text.includes("* [Chapter](<chapter one.md>)"), text);
+        assert.equal(markdown.summary(text).parts[0].articles[0].ref, "chapter%20one.md");
+    });
 });

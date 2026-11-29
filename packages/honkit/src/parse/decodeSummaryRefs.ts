@@ -1,6 +1,7 @@
 import location from "../utils/location";
 import File from "../models/file";
 import { forEachSeries } from "../utils/async";
+import { decodePathname } from "../utils/decodePathname";
 
 type ArticleInput = {
     ref?: string;
@@ -10,20 +11,6 @@ type ArticleInput = {
 type PartInput = {
     articles?: ArticleInput[];
 };
-
-/**
- * Decode each segment of a pathname: "my%20page.md" -> "my page.md"
- * Returns the pathname as it is when it is malformed,
- * or when a decoded segment would add a path separator (%2F).
- */
-function decodePathname(pathname: string): string {
-    try {
-        const segments = pathname.split("/").map((segment) => decodeURIComponent(segment));
-        return segments.some((segment) => /[\\/]/.test(segment)) ? pathname : segments.join("/");
-    } catch {
-        return pathname;
-    }
-}
 
 /**
  * The decoded ref is stored in the summary, and the summary reads it again as a link:

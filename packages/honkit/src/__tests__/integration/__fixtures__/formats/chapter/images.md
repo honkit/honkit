@@ -6,6 +6,10 @@ The ebook format inlines the images of a page.
 
 ![logo](../images/logo.svg)
 
+An SVG file whose name has a space and Japanese:
+
+![logo 2](<../images/ロゴ 2.svg>)
+
 ## PNG file
 
 ![pixel](../images/pixel.png)

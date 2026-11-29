@@ -660,8 +660,7 @@
 <th>Arguments</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>init</code></td>
 <td>Called after parsing the book, before generating output and pages.</td>
 <td>None</td>
@@ -676,8 +675,7 @@
 <td>Called after everything else.</td>
 <td>None</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="relative-to-the-page-pipeline">Relative to the page pipeline</h3>
 <blockquote>
 <p>It is recommended using <a href="templating.md">templating</a> to extend page parsing.</p>
@@ -690,8 +688,7 @@
 <th>Arguments</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>page:before</code></td>
 <td>Called before running the <a href="../GLOSSARY.html#templating" class="glossary-term" title="HonKit uses the Nunjucks templating language to process pages and theme's templates.">templating</a> engine on the page</td>
 <td>Page Object</td>
@@ -701,8 +698,7 @@
 <td>Called before outputting and indexing the page.</td>
 <td>Page Object</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h5 id="page-object">Page Object</h5>
 <pre><code class="lang-js">{
     <span class="hljs-comment">// Parser named</span>
@@ -865,6 +861,7 @@
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,

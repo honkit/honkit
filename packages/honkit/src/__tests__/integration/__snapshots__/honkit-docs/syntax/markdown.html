@@ -665,12 +665,13 @@
 
 <span class="hljs-section"># Hello # {#id}</span>
 </code></pre>
-<h3 id="paragraphs">Paragraphs and Line Breaks </h3>
+<h3 id="paragraphs">Paragraphs and Line Breaks</h3>
 <p>A paragraph is simply one or more consecutive lines of text, separated by one or more blank lines. (A blank line is any line that looks like a blank line — a line containing nothing but spaces or tabs is considered blank.) Normal paragraphs should not be indented with spaces or tabs.</p>
 <pre><code>Here's a line for us to start with.
 
 This line is separated from the one above by two newlines, so it will be a *separate paragraph*.
-</code></pre><h3 id="emphasis">Emphasis </h3>
+</code></pre>
+<h3 id="emphasis">Emphasis</h3>
 <pre><code class="lang-markdown"><span class="hljs-emphasis">*This text will be italic*</span>
 <span class="hljs-emphasis">_This will also be italic_</span>
 
@@ -681,7 +682,7 @@ This line is separated from the one above by two newlines, so it will be a *sepa
 
 <span class="hljs-emphasis">_You <span class="hljs-strong">**can**</span> combine them_</span>
 </code></pre>
-<h3 id="lists">Lists </h3>
+<h3 id="lists">Lists</h3>
 <p>Markdown supports ordered (numbered) and unordered (bulleted) lists.</p>
 <h5 id="unordered">Unordered</h5>
 <p>Unordered lists use asterisks, pluses, and hyphens — interchangably — as list markers:</p>
@@ -698,7 +699,7 @@ This line is separated from the one above by two newlines, so it will be a *sepa
 <span class="hljs-bullet">   *</span> Item 3a
 <span class="hljs-bullet">   *</span> Item 3b
 </code></pre>
-<h3 id="links">Links </h3>
+<h3 id="links">Links</h3>
 <p>Markdown supports two style of links: inline and reference.</p>
 <p>A simple link can be created by surrounding the text with square brackets and the link URL with parentheses:</p>
 <pre><code class="lang-markdown">This is [<span class="hljs-string">an example</span>](<span class="hljs-link">http://example.com/ "Title"</span>) inline link with a title.
@@ -713,18 +714,18 @@ This line is separated from the one above by two newlines, so it will be a *sepa
 <p>Then, anywhere in the document, you define your link label like this, on a line by itself:</p>
 <pre><code class="lang-markdown">[<span class="hljs-symbol">id</span>]: <span class="hljs-link">http://example.com/  "Optional Title Here"</span>
 </code></pre>
-<h3 id="images">Images </h3>
+<h3 id="images">Images</h3>
 <p>Images can be created in a similar way than links: just use an exclamation mark before the square brackets. The link text will become the alternative text of the image and the link URL specifies the image source:</p>
 <pre><code class="lang-markdown">An image: ![<span class="hljs-string">gras</span>](<span class="hljs-link">img/image.jpg</span>)
 </code></pre>
-<h3 id="blockquotes">Blockquotes </h3>
+<h3 id="blockquotes">Blockquotes</h3>
 <p>A blockquote is started using the <code>&gt;</code> marker followed by an optional space; all following lines that are also started with the blockquote marker belong to the blockquote. You can use any block-level elements inside a blockquote:</p>
 <pre><code class="lang-markdown">As Kanye West said:
 
 <span class="hljs-quote">&gt; We're living the future so</span>
 <span class="hljs-quote">&gt; the present is our past.</span>
 </code></pre>
-<h3 id="tables">Tables </h3>
+<h3 id="tables">Tables</h3>
 <p>You can create tables by assembling a list of words and dividing them with hyphens <code>-</code> (for the first row), and then separating each column with a pipe <code>|</code>:</p>
 <pre><code class="lang-markdown">| First Header  | Second Header |
 | ------------- | ------------- |
@@ -732,20 +733,21 @@ This line is separated from the one above by two newlines, so it will be a *sepa
 | Content Cell  | Content Cell  |
 </code></pre>
 <p>The pipes on either end of the table are optional. Cells can vary in width and do not need to be perfectly aligned within columns. There must be at least three hyphens in each column of the header row.</p>
-<h3 id="code">Code </h3>
+<h3 id="code">Code</h3>
 <p>Markdown supports two different code block styles. One uses lines indented with either four spaces or one tab whereas the other uses lines with tilde characters as delimiters – therefore the content does not need to be indented:</p>
 <pre><code class="lang-markdown">This is a sample code block.
 
 <span class="hljs-code">    Continued here.
 </span></code></pre>
 <h5 id="fenced-code-blocks">Fenced code blocks</h5>
-<p>You can create fenced code blocks by placing triple backticks <code>``` </code> before and after the code block. We recommend placing a blank line before and after code blocks to make the raw formatting easier to read.</p>
+<p>You can create fenced code blocks by placing triple backticks <code>```</code> before and after the code block. We recommend placing a blank line before and after code blocks to make the raw formatting easier to read.</p>
 <pre><code>```
 function test() {
   console.log("notice the blank line before this function?");
 }
 ```
-</code></pre><h5 id="syntax-highlighting">Syntax highlighting</h5>
+</code></pre>
+<h5 id="syntax-highlighting">Syntax highlighting</h5>
 <p>You can add an optional language identifier to enable syntax highlighting in your fenced code block.</p>
 <p>For example, to syntax highlight Ruby code:</p>
 <pre><code>```ruby
@@ -753,11 +755,13 @@ require 'redcarpet'
 markdown = Redcarpet.new("Hello World!")
 puts markdown.to_html
 ```
-</code></pre><h5 id="inline-code">Inline code</h5>
+</code></pre>
+<h5 id="inline-code">Inline code</h5>
 <p>Text phrases can be marked up as code by surrounding them with backticks:</p>
 <pre><code>Use `honkit` to convert the `text` in markdown
 syntax to HTML.
-</code></pre><h3 id="footnotes">Footnotes</h3>
+</code></pre>
+<h3 id="footnotes">Footnotes</h3>
 <p><a href="../GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> supports a simple syntax for such footnotes. Footnotes are relative to each pages.</p>
 <pre><code class="lang-markdown">Text prior to footnote reference.[^2]
 
@@ -768,7 +772,8 @@ syntax to HTML.
 <pre><code>&lt;div&gt;
 Markdown here will not be **parsed**
 &lt;/div&gt;
-</code></pre><h3 id="horizontal-rule">Horizontal Rule</h3>
+</code></pre>
+<h3 id="horizontal-rule">Horizontal Rule</h3>
 <p>Horizontal Rules can be inserted using three or more asterisks, dashes or underscores, optionally separated by spaces or tabs, on an otherwise blank line:</p>
 <pre><code class="lang-markdown">Three or more...
 
@@ -784,6 +789,7 @@ Asterisks
 <p>You can tell <a href="../GLOSSARY.html#honkit" class="glossary-term" title="Honkit is a command line tool for building beautiful books using GitHub/Git and Markdown (or AsciiDoc).">HonKit</a> to ignore (or escape) Markdown formatting by using <code>\</code> before the Markdown character.</p>
 <pre><code>Let's rename \*our-new-project\* to \*our-old-project\*.
 </code></pre>
+
                                 
 <hr>
 <div class="btn-group btn-group-justified">
@@ -986,6 +992,7 @@ Asterisks
       }
     },
     "theme": "default",
+    "markdown": {},
     "pdf": {
       "pageNumbers": true,
       "fontSize": 12,

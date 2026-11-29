@@ -464,7 +464,7 @@
   },
   "store": {
     "./": {
-      "body": "Introduction\nThe anchors plugin makes the id of a heading written in HTML on several lines from its text, so the id has newlines.\n\n    Multi-line heading\n\n\nLink with newlines\nLink to a heading in another page\nLink with a space\nLink to a file with a line break in the path\n",
+      "body": "Introduction\nThe anchors plugin makes the id of a heading written in HTML on several lines from its text, so the id has newlines.\n\n    Multi-line heading\nLink with newlines\nLink to a heading in another page\nLink with a space\nLink to a file with a line break in the path\n",
       "keywords": "",
       "title": "Introduction",
       "url": "./"

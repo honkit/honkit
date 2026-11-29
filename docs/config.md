@@ -46,6 +46,12 @@ These files must be at the root of your book (or the root of every language book
 | `structure.glossary` | Glossary file name (defaults to `GLOSSARY.md`) |
 | `structure.languages` | Languages file name (defaults to `LANGS.md`) |
 
+### Markdown
+
+| Variable | Description |
+| -------- | ----------- |
+| `markdown.parser` | Parser of Markdown files. `default` follows CommonMark and GitHub Flavored Markdown. `legacy` is the parser of HonKit 7: it needs the `@honkit/markdown-legacy` package in the book, see [Migrate your Markdown to HonKit 8](migrate-markdown.md#keep-the-parser-of-honkit-7) |
+
 ### PDF Options
 
 PDF Output can be customized using a set of options in the `book.json`:

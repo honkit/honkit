@@ -1,6 +1,6 @@
 /**
  * Find Markdown that the current parser (kramed) and CommonMark read differently, in a way that readers see.
- * HonKit 8 reads Markdown by the rules of CommonMark, so these places need a change before the update.
+ * HonKit reads Markdown by the rules of CommonMark since version 8, so these places need a change.
  *
  * - "#Title": kramed reads a heading. CommonMark needs a space after "#" and reads a paragraph.
  * - "[text](path with space.md)": kramed reads a link. CommonMark reads text,
@@ -367,12 +367,12 @@ export function applyMarkdownMigration(source: string, issues: MarkdownMigration
 export function formatMarkdownMigrationIssue(filePath: string, issue: MarkdownMigrationIssue): string {
     const place = `${filePath}:${issue.line} "${shorten(issue.text)}"`;
     if (issue.kind === "definition") {
-        return `${place} will be used in HonKit 8 instead of the definition on line ${issue.usedLine}. Remove this line`;
+        return `${place} is used in CommonMark instead of the definition on line ${issue.usedLine}. Remove this line`;
     }
     const reasons = {
-        heading: 'will not be a heading in HonKit 8. Add a space after "#"',
-        link: "will not be a link in HonKit 8. Put the address in <...>",
-        code: "will not be closed in HonKit 8, because the backtick starts inline code. Write it as inline code"
+        heading: 'is not a heading in CommonMark. Add a space after "#"',
+        link: "is not a link in CommonMark. Put the address in <...>",
+        code: "is not closed in CommonMark, because the backtick starts inline code. Write it as inline code"
     };
     return `${place} ${reasons[issue.kind]}: "${shorten(issue.replacement)}"`;
 }

@@ -27,7 +27,7 @@
         "title": "Code"
       }
     ],
-    "content": "<h1 id=\"images\">Images</h1>\n<p>The ebook format inlines the images of a page.</p>\n<h2 id=\"svg-file\">SVG file</h2>\n<p><img src=\"../images/logo.svg\" alt=\"logo\"></img></p>\n<h2 id=\"png-file\">PNG file</h2>\n<p><img src=\"../images/pixel.png\" alt=\"pixel\"></img></p>\n<h2 id=\"inline-svg\">Inline SVG</h2>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewbox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"8\" fill=\"#c04040\"></circle></svg>\n\n<h2 id=\"data-uri-png\">Data URI PNG</h2>\n<p><img alt=\"dot\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"></img></p>\n",
+    "content": "<h1 id=\"images\">Images</h1>\n<p>The ebook format inlines the images of a page.</p>\n<h2 id=\"svg-file\">SVG file</h2>\n<p><img src=\"../images/logo.svg\" alt=\"logo\"></img></p>\n<p>An SVG file whose name has a space and Japanese:</p>\n<p><img src=\"../images/%E3%83%AD%E3%82%B4%202.svg\" alt=\"logo 2\"></img></p>\n<h2 id=\"png-file\">PNG file</h2>\n<p><img src=\"../images/pixel.png\" alt=\"pixel\"></img></p>\n<h2 id=\"inline-svg\">Inline SVG</h2>\n<p><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewbox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"8\" fill=\"#c04040\"></circle></svg></p>\n<h2 id=\"data-uri-png\">Data URI PNG</h2>\n<img alt=\"dot\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"></img>\n",
     "depth": 1,
     "dir": "ltr",
     "level": "1.2",
