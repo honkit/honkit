@@ -32,6 +32,7 @@ node e2e/real-world/run.mjs --baseline --browser
 | `--skip-install`      | Do not run the install command when `node_modules` already exists.                                                                                                  |
 | `--work-dir <dir>`    | Where checkouts and outputs are kept. Defaults to `e2e/.real-world/`.                                                                                               |
 | `--timeout <seconds>` | Timeout of one build. Defaults to 1800.                                                                                                                             |
+| `--repeat <n>`        | Build each book n times and report the median time. Build time of a large book can vary by 50% or more between runs on a shared machine.                            |
 
 The report is written to `e2e/.real-world/report.md` and `report.json`.
 The output of each build is in `e2e/.real-world/output/<book>/{candidate,baseline}/`, with its log next to it, and screenshots in `*-screenshots/`.
@@ -46,7 +47,9 @@ Changed HTML is reported but does not fail the command, because a baseline on an
 - Dependencies are installed with `--ignore-scripts`, because they are third-party code.
   The build still runs the books' plugins with your permissions, and books without a lock file resolve the latest matching versions,
   so run it in a disposable environment such as a CI job or a container.
-- The workspace HonKit is run with `NODE_PATH=<book>/node_modules`, so that it finds the plugins installed in the book.
+- The workspace HonKit is run with `NODE_PATH` set to links to the book's packages, so that it finds the plugins installed in the book.
+  The dependencies of the book's own HonKit that the book does not declare (for example `gitbook-plugin-lunr` of HonKit 3) are left out,
+  because a user who upgrades HonKit would not have them, and HonKit would load them instead of its own `@honkit/*` plugins.
 - Before comparing, the HTML is normalized: the generator version, build times and file times are removed.
 - `relaxEngines` widens `engines.gitbook` of the listed plugins. HonKit 4+ refuses plugins that declare a range such as `3.*`,
   and the books that use them are pinned to HonKit 3. Widening it lets the rest of the book be checked.

@@ -12,7 +12,16 @@
 // The books, their dependencies and the outputs are kept in e2e/.real-world/ (ignored by git).
 // Book dependencies are installed with --ignore-scripts, because they are third-party code.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+    existsSync,
+    mkdirSync,
+    readFileSync,
+    readdirSync,
+    rmSync,
+    statSync,
+    symlinkSync,
+    writeFileSync
+} from "node:fs";
 import path from "node:path";
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -29,12 +38,14 @@ const { values: options } = parseArgs({
         browser: { type: "boolean", default: false },
         "work-dir": { type: "string", default: path.join(e2eDir, ".real-world") },
         "skip-install": { type: "boolean", default: false },
-        timeout: { type: "string", default: "1800" }
+        timeout: { type: "string", default: "1800" },
+        repeat: { type: "string", default: "1" }
     }
 });
 
 const workDir = path.resolve(options["work-dir"]);
 const buildTimeoutMs = Number(options.timeout) * 1000;
+const repeat = Math.max(1, Number(options.repeat));
 const { books: allBooks } = JSON.parse(readFileSync(path.join(scriptDir, "books.json"), "utf8"));
 const books = options.book ? allBooks.filter((book) => options.book.includes(book.name)) : allBooks;
 if (options.book && books.length !== options.book.length) {
@@ -95,6 +106,38 @@ const install = (book, bookDir) => {
     }
 };
 
+// The book's node_modules also has the dependencies of the HonKit version it installs, such as an old
+// gitbook-plugin-lunr. A user who upgrades HonKit would not have them, and HonKit resolves
+// gitbook-plugin-* before its own @honkit/* plugins, so hide them from the workspace HonKit.
+// Build a directory of links to the book's packages, without the ones that only the book's HonKit needs.
+const createPluginPath = (bookDir, linkDir) => {
+    const nodeModules = path.join(bookDir, "node_modules");
+    const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
+    const bookPackage = readJson(path.join(bookDir, "package.json"));
+    const declared = new Set(
+        Object.keys({
+            ...bookPackage.dependencies,
+            ...bookPackage.devDependencies,
+            ...bookPackage.optionalDependencies
+        })
+    );
+    const honkitPackagePath = path.join(nodeModules, "honkit/package.json");
+    const hidden = existsSync(honkitPackagePath)
+        ? Object.keys(readJson(honkitPackagePath).dependencies ?? {}).filter((name) => !declared.has(name))
+        : [];
+    rmSync(linkDir, { recursive: true, force: true });
+    mkdirSync(linkDir, { recursive: true });
+    const names = readdirSync(nodeModules).flatMap((name) =>
+        name.startsWith("@") ? readdirSync(path.join(nodeModules, name)).map((child) => `${name}/${child}`) : [name]
+    );
+    for (const name of names) {
+        if (name.startsWith(".") || name === "honkit" || hidden.includes(name)) continue;
+        mkdirSync(path.dirname(path.join(linkDir, name)), { recursive: true });
+        symlinkSync(path.join(nodeModules, name), path.join(linkDir, name), "junction");
+    }
+    return { linkDir, hidden };
+};
+
 // HonKit logs "warn: ..." and "error: ...". Node.js prints "(node:123) Warning: ...".
 // Plugins sometimes print their own lines, such as "[33mwarn[39m: ...", which stripVTControlCharacters turns into "warn: ...".
 const parseLog = (log) => {
@@ -109,6 +152,19 @@ const parseLog = (log) => {
                 .map((line) => line.replace(/^\(node:\d+\) /, ""))
         )
     };
+};
+
+// Build time of a large book varies a lot between runs on shared machines, so --repeat builds
+// several times and reports the median. The output and the log are the ones of the last build.
+const buildRepeatedly = async (times, ...args) => {
+    const results = [];
+    for (let i = 0; i < times; i++) {
+        const result = await build(...args);
+        results.push(result);
+        if (result.exitCode !== 0) break;
+    }
+    const durations = results.map((result) => result.durationMs).sort((a, b) => a - b);
+    return { ...results.at(-1), durationMs: durations[Math.floor((durations.length - 1) / 2)], durationsMs: durations };
 };
 
 const build = (honkitBin, bookDir, outputDir, env) =>
@@ -283,6 +339,9 @@ const toMarkdown = (report) => {
             lines.push(`- Setup failed: ${result.error}`);
             continue;
         }
+        if (result.hiddenPackages?.length) {
+            lines.push(`- Not visible to the workspace HonKit: ${result.hiddenPackages.join(", ")}`);
+        }
         const messages = [...result.candidate.warnings, ...result.candidate.nodeWarnings, ...result.candidate.errors];
         lines.push(...messages.map((message) => `- \`\` ${message} \`\``));
         if (result.diff) {
@@ -333,13 +392,22 @@ const main = async () => {
                 : undefined;
             // HonKit resolves plugins from its own location. NODE_PATH lets the workspace HonKit
             // find the plugins installed in the book, as an installed HonKit would.
+            const pluginPath = createPluginPath(bookDir, path.join(workDir, "plugin-path", book.name));
+            result.hiddenPackages = pluginPath.hidden;
             console.error(`[${book.name}] build with workspace HonKit ${honkitVersion}`);
-            result.candidate = await build(workspaceHonkitBin, bookDir, path.join(outputDir, "candidate"), {
-                NODE_PATH: path.join(bookDir, "node_modules")
-            });
+            result.candidate = await buildRepeatedly(
+                repeat,
+                workspaceHonkitBin,
+                bookDir,
+                path.join(outputDir, "candidate"),
+                {
+                    NODE_PATH: pluginPath.linkDir
+                }
+            );
             if (options.baseline && result.baselineVersion) {
                 console.error(`[${book.name}] build with baseline HonKit ${result.baselineVersion}`);
-                result.baseline = await build(
+                result.baseline = await buildRepeatedly(
+                    repeat,
                     path.join(bookHonkit, "bin/honkit.js"),
                     bookDir,
                     path.join(outputDir, "baseline"),
