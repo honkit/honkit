@@ -1,0 +1,81 @@
+{
+  "book": {
+    "labels": [
+      "ようこそ"
+    ],
+    "language": "ja",
+    "steps": [
+      "インストール",
+      "Build"
+    ]
+  },
+  "file": {
+    "mtime": "<MTIME>",
+    "path": "README.md",
+    "type": "markdown"
+  },
+  "gitbook": {
+    "time": "<TIME>",
+    "version": "<VERSION>"
+  },
+  "glossary": {
+    "entries": {}
+  },
+  "honkit": {
+    "time": "<TIME>",
+    "version": "<VERSION>"
+  },
+  "page": {
+    "content": "<h1 id=\"はじめに\">はじめに</h1>\n<p>labels[0]: ようこそ</p>\n<p>steps: インストール, Build</p>\n",
+    "depth": 1,
+    "dir": "ltr",
+    "level": "1.1",
+    "next": {
+      "articles": [],
+      "depth": 1,
+      "level": "1.2",
+      "path": "front-matter.md",
+      "ref": "front-matter.md",
+      "title": "Front matter"
+    },
+    "title": "Introduction"
+  },
+  "readme": {
+    "file": {
+      "mtime": "<MTIME>",
+      "path": "README.md",
+      "type": "markdown"
+    }
+  },
+  "summary": {
+    "file": {
+      "mtime": "<MTIME>",
+      "path": "SUMMARY.md",
+      "type": "markdown"
+    },
+    "parts": [
+      {
+        "articles": [
+          {
+            "articles": [],
+            "depth": 1,
+            "level": "1.1",
+            "path": "README.md",
+            "ref": "README.md",
+            "title": "Introduction"
+          },
+          {
+            "articles": [],
+            "depth": 1,
+            "level": "1.2",
+            "path": "front-matter.md",
+            "ref": "front-matter.md",
+            "title": "Front matter"
+          }
+        ],
+        "title": ""
+      }
+    ]
+  },
+  "version": "3"
+}
