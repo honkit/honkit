@@ -1,7 +1,7 @@
 import Immutable from "immutable";
 
 /**
- * Native async helpers that replace the static helpers of `utils/promise.ts` (the Q shim).
+ * Native async helpers. They replaced the static helpers of the Q shim (`utils/promise.ts`).
  * See https://github.com/honkit/honkit/issues/330
  *
  * The helpers run the iterator one item at a time, in order, never in parallel:

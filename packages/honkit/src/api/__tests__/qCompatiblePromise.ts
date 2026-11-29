@@ -30,6 +30,22 @@ describe("toQCompatiblePromise", () => {
         expect(onFinally).toHaveBeenCalledTimes(1);
     });
 
+    it("keeps the behavior of the Q-style methods", async () => {
+        await expect(toQCompatiblePromise("a").thenResolve("b")).resolves.toBe("b");
+        await expect(toQCompatiblePromise([1, 2, 3]).spread((a: number, b: number, c: number) => a + b + c)).resolves.toBe(6);
+        const order: string[] = [];
+        await expect(
+            toQCompatiblePromise(5).tap(async (value) => {
+                order.push(`tap ${value}`);
+            })
+        ).resolves.toBe(5);
+        order.push("after");
+        expect(order).toEqual(["tap 5", "after"]);
+        await expect(toQCompatiblePromise(Promise.reject(new Error("boom"))).fin(() => undefined)).rejects.toThrow("boom");
+        await expect(toQCompatiblePromise(5).progress(() => undefined)).resolves.toBe(5);
+        await expect(toQCompatiblePromise(1).nodeify()).resolves.toBe(1);
+    });
+
     it("nodeify() calls the callback with the value or the error", async () => {
         await new Promise<void>((resolve) => {
             toQCompatiblePromise("value").nodeify((error, value) => {
