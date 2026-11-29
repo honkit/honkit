@@ -10,6 +10,7 @@ Do not import internal modules in these tests, so that they keep working when th
     - `__files__.txt`: every file of the output directory. The test fails when a file is added or removed
     - `*.html`, `*.json`: the content is compared. The version and the times are replaced with placeholders
     - The files under `gitbook/` (the assets of the theme and the plugins) are only listed in `__files__.txt`
+    - A large generated file whose content another fixture covers can be listed only, with `expectOutputToMatchSnapshot(outputDir, name, { ignoreContentOf: ["search_index.json"] })`
 - `__helpers__/`: `buildFixture()` and `expectOutputToMatchSnapshot()`
 
 ## Add a test
