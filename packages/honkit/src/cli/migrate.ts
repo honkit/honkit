@@ -10,12 +10,6 @@ import {
 } from "../utils/markdownMigration";
 import { getDisplayPath, MIGRATION_GUIDE_URL, setMarkdownMigrationReport } from "../parse/reportMarkdownMigration";
 
-const fixOption = {
-    name: "fix",
-    description: "Rewrite the Markdown files. Without it, the places are only listed",
-    defaults: false
-};
-
 /**
  * The Markdown files of a book: SUMMARY, GLOSSARY, LANGS and the pages of the summary (the readme is a page)
  */
@@ -34,7 +28,7 @@ async function listMarkdownFiles(book) {
         .toArray();
 }
 
-async function migrateBook(book, shouldFix: boolean): Promise<number> {
+async function migrateBook(book): Promise<number> {
     const logger = book.getLogger();
     const contentFS = book.getContentFS();
     let count = 0;
@@ -50,21 +44,18 @@ async function migrateBook(book, shouldFix: boolean): Promise<number> {
         for (const issue of issues) {
             logger.info.ln(formatMarkdownMigrationIssue(displayPath, issue));
         }
-        if (shouldFix) {
-            fs.writeFileSync(absolutePath, applyMarkdownMigration(source, issues));
-        }
+        fs.writeFileSync(absolutePath, applyMarkdownMigration(source, issues));
     }
     return count;
 }
 
 export default {
     name: "migrate [book]",
-    description: "list Markdown that HonKit 8 reads differently, and rewrite it with --fix",
-    options: [options.log, fixOption],
+    description: "rewrite Markdown that HonKit 8 reads differently, and list the changes",
+    options: [options.log],
     exec: async function (args, kwargs) {
         const book = getBook(args, kwargs);
         const logger = book.getLogger();
-        const shouldFix = Boolean(kwargs.fix);
 
         setMarkdownMigrationReport(false);
         let count = 0;
@@ -72,12 +63,12 @@ export default {
             const resultBook = await Parse.parseBook(book);
             if (resultBook.isMultilingual()) {
                 // LANGS.md is in the parent book, and each language is a book
-                count += await migrateBook(resultBook, shouldFix);
+                count += await migrateBook(resultBook);
                 for (const languageBook of resultBook.getBooks().valueSeq().toArray()) {
-                    count += await migrateBook(languageBook, shouldFix);
+                    count += await migrateBook(languageBook);
                 }
             } else {
-                count += await migrateBook(resultBook, shouldFix);
+                count += await migrateBook(resultBook);
             }
         } finally {
             setMarkdownMigrationReport(true);
@@ -88,11 +79,7 @@ export default {
             return;
         }
         const places = count === 1 ? "1 place" : `${count} places`;
-        if (shouldFix) {
-            logger.info.ok(`${places} changed. The output of this version of HonKit stays the same.`);
-        } else {
-            logger.info.ln(`${places} to change. Run "honkit migrate --fix" to change them.`);
-            logger.info.ln(`See ${MIGRATION_GUIDE_URL}`);
-        }
+        logger.info.ok(`${places} changed. The output of this version of HonKit stays the same.`);
+        logger.info.ln(`See ${MIGRATION_GUIDE_URL}`);
     }
 };

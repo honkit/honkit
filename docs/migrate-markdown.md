@@ -13,23 +13,17 @@ You can change them now: the changed text has the same output in HonKit 7.
 ```
 warn: README.md:12 "###Example" will not be a heading in HonKit 8. Add a space after "#": "### Example"
 warn: SUMMARY.md:8 "[Guide](my guide.md)" will not be a link in HonKit 8. Put the address in <...>: "[Guide](<my guide.md>)"
-warn: 2 places need a change before HonKit 8. Run "honkit migrate --fix" to change them.
-```
-
-`honkit migrate` lists the same places without building the book:
-
-```
-$ npx honkit migrate
+warn: 2 places need a change before HonKit 8. Run "honkit migrate" to change them.
 ```
 
 ## Change them
 
 ```
-$ npx honkit migrate --fix
+$ npx honkit migrate
 ```
 
-`--fix` rewrites the Markdown files of the book: `SUMMARY.md`, `GLOSSARY.md`, `LANGS.md` and the pages of the summary.
-It changes only the places that it lists. Commit your work before you run it, so that you can review the changes.
+`honkit migrate` rewrites the Markdown files of the book: `SUMMARY.md`, `GLOSSARY.md`, `LANGS.md` and the pages of the summary.
+It changes only these places, and lists each change. Commit your work before you run it, so that you can review the changes with `git diff`.
 
 A file that a page includes with `{% include %}` is not a page of the summary, and it is not checked.
 

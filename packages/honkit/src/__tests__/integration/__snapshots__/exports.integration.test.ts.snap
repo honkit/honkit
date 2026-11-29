@@ -299,11 +299,6 @@ exports[`exports of honkit > when the commands are exported, their names and opt
           "disabled",
         ],
       },
-      {
-        "defaults": false,
-        "name": "fix",
-        "values": undefined,
-      },
     ],
   },
   {

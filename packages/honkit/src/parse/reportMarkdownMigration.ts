@@ -8,7 +8,7 @@ let reported = 0;
 let enabled = true;
 
 /**
- * `honkit migrate` lists the places itself, and turns the warnings off.
+ * `honkit migrate` lists the changes itself, and turns the warnings off.
  */
 export function setMarkdownMigrationReport(isEnabled: boolean): void {
     enabled = isEnabled;
@@ -56,6 +56,6 @@ export function finishMarkdownMigrationReport(logger): void {
     }
     const places = reported === 1 ? "1 place needs" : `${reported} places need`;
     reported = 0;
-    logger.warn.ln(`${places} a change before HonKit 8. Run "honkit migrate --fix" to change them.`);
+    logger.warn.ln(`${places} a change before HonKit 8. Run "honkit migrate" to change them.`);
     logger.warn.ln(`See ${MIGRATION_GUIDE_URL}`);
 }

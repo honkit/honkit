@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`markdown migration > when \`honkit migrate --fix\` runs, it changes only the reported places > README.md 1`] = `
+exports[`markdown migration > when \`honkit migrate\` runs, it lists the changes and changes only these places > README.md 1`] = `
 "# Introduction
 
 A link to [the page](<page with space.md>) and an image ![logo](<my logo.png>).
@@ -18,7 +18,7 @@ Inline code \`[x](a b.md)\` and a template {{ "[y](c d.md)" }} are not reported.
 "
 `;
 
-exports[`markdown migration > when \`honkit migrate --fix\` runs, it changes only the reported places > SUMMARY.md 1`] = `
+exports[`markdown migration > when \`honkit migrate\` runs, it lists the changes and changes only these places > SUMMARY.md 1`] = `
 "# Summary
 
 * [Introduction](README.md)
@@ -27,7 +27,7 @@ exports[`markdown migration > when \`honkit migrate --fix\` runs, it changes onl
 "
 `;
 
-exports[`markdown migration > when \`honkit migrate --fix\` runs, it changes only the reported places > page with space.md 1`] = `
+exports[`markdown migration > when \`honkit migrate\` runs, it lists the changes and changes only these places > page with space.md 1`] = `
 "# Page with space
 
 ### Deep heading
