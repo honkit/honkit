@@ -170,14 +170,9 @@ require(["gitbook", "jquery"], function (gitbook, $) {
         launchSearchFromQueryString();
     });
 
+    // Return the value of the query parameter, "" when it has no value, or null when it is not set
     function getParameterByName(name) {
-        var url = window.location.href;
-        name = name.replace(/[\[\]]/g, "\\$&");
-        var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)", "i"),
-            results = regex.exec(url);
-        if (!results) return null;
-        if (!results[2]) return "";
-        return decodeURIComponent(results[2].replace(/\+/g, " "));
+        return new URLSearchParams(window.location.search).get(name);
     }
 
     function updateQueryString(key, value) {

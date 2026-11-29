@@ -8,6 +8,7 @@ Changes from the original:
 
 - The unused `assets/lunr.min.js` is removed. The search index is built and queried by [@honkit/honkit-plugin-lunr](../honkit-plugin-lunr), which ships its own copy of lunr.
 - `index.js` and the files in `assets/` are formatted with the formatter of this repository (oxfmt). The behavior is unchanged.
+- `getParameterByName` in `assets/search.js` reads the `?q=` parameter with `URLSearchParams` instead of a hand-written regular expression.
 
 This plugin is backend agnostic. The default backend is the `lunr` plugin.
 
