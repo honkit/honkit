@@ -97,7 +97,8 @@ Write it as inline code: two backticks and a space on each side. HonKit 7 warns 
 A `` ` `` starts a template literal, and `\n` is a line break.
 ```
 
-HonKit 7 keeps the space after the backtick in the code, HonKit 8 removes it.
+HonKit 7 keeps the space after the backtick in the code, so the code is one space wider there. HonKit 8 removes it.
+When the book has to look the same in HonKit 7, write `<code>&#96;</code>`: both versions show a backtick without a space.
 
 ### A link definition that is written twice
 

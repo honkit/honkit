@@ -11,4 +11,5 @@ gitbook/mobi.css
 gitbook/pdf.css
 images/logo.svg
 images/pixel.png
+images/ロゴ 2.svg
 index.html

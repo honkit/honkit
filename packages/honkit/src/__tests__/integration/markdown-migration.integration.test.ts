@@ -76,4 +76,30 @@ describe("markdown migration", () => {
         },
         timeout
     );
+
+    it(
+        "when LANGS.md links a folder with a space, `honkit migrate` changes it and then the books of the languages",
+        async () => {
+            const result = await runCommandInFixtureCopy("migrate", "markdown-migration-langs");
+            try {
+                expect(result.exitCode).toBe(0);
+                const lines = getLines(result).filter((line) => !line.startsWith("info: parsing multilingual book"));
+                expect(lines).toEqual([
+                    `info: LANGS.md:3 "[English](English UK/)" is not a link in CommonMark. Put the address in <...>: "[English](<English UK/>)"`,
+                    // the French book is found first, and the English one after LANGS.md is changed
+                    `info: README.md:1 "#Introduction" is not a heading in CommonMark. Add a space after "#": "# Introduction"`,
+                    `info: English UK/README.md:1 "#Introduction" is not a heading in CommonMark. Add a space after "#": "# Introduction"`,
+                    "info: >> 3 places changed.",
+                    "info: See https://honkit.netlify.app/migrate-markdown.html"
+                ]);
+                const read = (fileName: string) => fs.readFileSync(path.join(result.outputDir, fileName), "utf8");
+                expect(read("LANGS.md")).toContain("* [English](<English UK/>)");
+                expect(read("English UK/README.md")).toBe("# Introduction\n");
+                expect(read("fr/README.md")).toBe("# Introduction\n");
+            } finally {
+                result.cleanup();
+            }
+        },
+        timeout
+    );
 });
