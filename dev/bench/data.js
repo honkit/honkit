@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795944741521,
+  "lastUpdate": 1795949632532,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -15188,6 +15188,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.32,
             "range": "±0.37%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "838ee0bc8f79f8e3c2cf0aa4083bceb7f629e91b",
+          "message": "feat(honkit)!: read Markdown with @honkit/markdown (CommonMark) by default (#632)\n\n<!-- claude-projects-attribution: {\"github_login\":\"azu\"} -->\n_Requested by **azu** · [project\nthread](https://claude.ai/code/project/chan_01FvVoMEtg1FrLMj68qGru4t?thread=cmsg_01FvVoMEtg1FrLMj68qGru4t87QgMF9i3ZBK8G3VqQdzNU)_\n\n## Summary\n\nHonKit converts Markdown with `@honkit/markdown` (marked, CommonMark and\nGitHub Flavored Markdown) by default.\nThis is the breaking change of HonKit 8. Merge it after v7.3.0 is\nreleased.\n\n- **Default parser**: `packages/honkit` depends on `@honkit/markdown`.\n`@honkit/markdown-legacy` (kramed) is not a dependency any more.\n- **Legacy option**: a book can keep the parser of HonKit 7. It installs\n`@honkit/markdown-legacy` and sets `\"markdown\": { \"parser\": \"legacy\" }`\nin `book.json`. HonKit loads the package from the book. When the package\nis missing, the build stops with the install command.\n- **Build warnings**: only a link that is not read as a link\n(`[text](path with space.md)`) is reported. A page that `SUMMARY.md`\nlinks this way is not in the book, so the user has to know. The other\nthree places (`#Title`, a backtick in a `<code>` tag, a definition\nwritten twice) are valid text in CommonMark and are not reported. A book\nwith the legacy parser gets no warning.\n- **`honkit migrate`**: still changes all four places. It reads the book\nagain after each change, because a page whose link in `SUMMARY.md` has a\nspace is not in the book until the link is changed. Messages say \"in\nCommonMark\" instead of \"in HonKit 8\".\n- **Docs**: the summary has a Migrations section at the end. The\nmigration guide has the steps before the update (HonKit 7) and after the\nupdate (HonKit 8), and how to keep the old parser. `config.md` has\n`markdown.parser`. Node.js 20.19.0+ in README and setup, because\n`@honkit/markdown` needs it (the Node.js 22 change is #605).\n`.node-version` is 22.12.0, because the docs build on Netlify failed\nwith 22.7.0.\n\n## Snapshots\n\n77 snapshot files change. The kinds of changes:\n\n- Whitespace between blocks: `</code></pre><h2>` gets a line break,\n`</h2>\\n\\n<p>` loses one, `<tbody>\\n<tr>` is joined. Not visible.\n- A heading with a space at the end of its text loses it: `<h3\nid=\"lists\">Lists </h3>` becomes `<h3 id=\"lists\">Lists</h3>`.\n- Inline code with a space at the end loses it (CommonMark removes one\nspace on each side).\n- A line with only a raw `<img>` tag is not wrapped in `<p>`, and a line\nwith a raw `<svg>...</svg>` is wrapped in `<p>` (CommonMark HTML block\nrules).\n- `docs/syntax/asciidoc.md` had text followed by ` ``` ` on the same\nline. CommonMark does not close the block there. The doc is fixed.\n- The `structure` fixture had `[With space](with space.md)` in its\nsummary. It is now `(<with space.md>)`, so the page is still covered.\n\nThe config in the pages is unchanged: `markdown.parser` has no default\nin the schema.\n\n## Verification\n\n- `pnpm test`: 651 passed in `packages/honkit`, and the tests of the\nother packages pass.\n- `pnpm run test:packed`: passed.\n- New tests: `markdown-legacy` integration fixture (a book with the\nlegacy option reads `#Title`, a link with a space and a `<code>` tag as\nHonKit 7, without warnings), and unit tests of `useMarkdownParser`\n(default, legacy, back to default, package not installed).\n- `docs/` of this repository, old parser and new parser: 25 of 26 pages\nhave the same visible structure. The other page is the migration guide\nitself, which is rewritten here.\n- js-primer (95 pages, with the fixes of js-primer/js-primer#1938): the\nbuild passes without warnings from HonKit. The counts of code blocks\n(996), js-console (755), anchors (798), highlight spans (15612),\nsandpack (442) and include-codeblock (60) are the same with both\nparsers. 11 pages differ in visible structure, in the known ways\n(comment line in a paragraph, short table row, raw tag line,\npercent-encoding of URLs).\n- Build time of js-primer, 3 builds each on the same machine: default\n4.0 s / 4.3 s / 4.8 s, legacy 4.0 s / 4.5 s / 4.5 s.\n- CI performance report: the build is about 3% slower (docs 1.26 s to\n1.31 s, benchmark book of 88 pages 2.78 s to 2.87 s). The time is in the\nMarkdown steps: `prepare` 68 ms to 110 ms and `parse` 57 ms to 92 ms on\nthe benchmark book. Both steps read the source of a page with marked, so\na follow-up can share the result.\n- js-primer before the fixes of #1938: `honkit migrate` of 7.3.0 changes\n6 places, and after it the book builds without warnings in 7.3.0 and\nwith this branch.\n\n## Not in this pull request\n\n- Node.js 22.12.0+ and Vitest 5: #605\n- Removal of the Q-style promise methods\n\nCloses #234\nCloses #311\n\nhttps://claude.ai/code/session_01TSdrAF64dpXTLHA4aUFa41\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T10:52:37Z",
+          "tree_id": "4a9c291fd1e0f006f25e5b8936ddf75005290ecd",
+          "url": "https://github.com/honkit/honkit/commit/838ee0bc8f79f8e3c2cf0aa4083bceb7f629e91b"
+        },
+        "date": 1795949631175,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.23,
+            "range": "±1.90%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
