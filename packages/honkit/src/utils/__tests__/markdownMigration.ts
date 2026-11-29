@@ -168,4 +168,51 @@ describe("applyMarkdownMigration", () => {
             expect(find('{{ "\n#Title [a](b c.md)" }}\n')).toEqual([]);
         });
     });
+
+    describe("backtick in a code tag", () => {
+        it("reports it when the block has another backtick", () => {
+            expect(find("A <code>`</code> starts it.\nUse `\\n` for a line break.\n")).toEqual([
+                { kind: "code", line: 1, text: "<code>`</code>", replacement: "<code>&#96;</code>" }
+            ]);
+            expect(fix("<code>`</code> and <code>``</code>\n")).toBe("<code>&#96;</code> and <code>&#96;&#96;</code>\n");
+        });
+
+        it("does not report it when it is the only backtick of the block", () => {
+            expect(find("A <code>`</code> starts it.\n\nUse `a` here.\n")).toEqual([]);
+        });
+
+        it("still finds a link after it", () => {
+            expect(fix("<code>`</code> and `x` and [a](my page.md)\n")).toBe(
+                "<code>&#96;</code> and `x` and [a](<my page.md>)\n"
+            );
+        });
+
+        it("is changed in a heading without a space", () => {
+            expect(fix("#The <code>`</code> and `x`\n")).toBe("# The <code>&#96;</code> and `x`\n");
+        });
+    });
+
+    describe("link definition that is written twice", () => {
+        it("reports the definitions before the last one", () => {
+            const source = "[a][Name]\n\n[name]: one.md\n[other]: other.md\n[NAME]: two.md\n";
+            expect(findMarkdownMigrationIssues(source).map(({ kind, line, text, usedLine }) => ({ kind, line, text, usedLine }))).toEqual([
+                { kind: "definition", line: 3, text: "[name]: one.md", usedLine: 5 }
+            ]);
+            expect(fix(source)).toBe("[a][Name]\n\n[other]: other.md\n[NAME]: two.md\n");
+        });
+
+        it("does not report the same definition, a footnote or a definition in code", () => {
+            expect(find("[a][]\n\n[a]: one.md\n[a]: one.md\n")).toEqual([]);
+            expect(find("[^1]: one\n[^1]: two\n")).toEqual([]);
+            expect(find("[a][]\n\n[a]: one.md\n\n```\n[a]: two.md\n```\n")).toEqual([]);
+        });
+
+        it("does not report a name that no link uses", () => {
+            expect(find("text\n\n[a]: one.md\n[a]: two.md\n")).toEqual([]);
+        });
+
+        it("removes the last line of the file without a line break", () => {
+            expect(fix("[a]: one.md\n\n[a][]\n\n[a]: two.md")).toBe("\n[a][]\n\n[a]: two.md");
+        });
+    });
 });

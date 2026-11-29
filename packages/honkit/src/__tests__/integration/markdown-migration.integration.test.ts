@@ -21,6 +21,8 @@ const expectedPlaces = [
     `README.md:3 "[the page](page with space.md)" will not be a link in HonKit 8. Put the address in <...>: "[the page](<page with space.md>)"`,
     `README.md:3 "![logo](my logo.png)" will not be a link in HonKit 8. Put the address in <...>: "![logo](<my logo.png>)"`,
     `README.md:5 "##Closed heading##" will not be a heading in HonKit 8. Add a space after "#": "## Closed heading ##"`,
+    `README.md:16 "<code>\`</code>" will not be closed in HonKit 8, because the backtick starts inline code. Write the backtick as &#96;: "<code>&#96;</code>"`,
+    `README.md:20 "[guide]: https://example.com/old" will be used in HonKit 8 instead of the definition on line 21. Remove this line`,
     `page with space.md:3 "###Deep heading" will not be a heading in HonKit 8. Add a space after "#": "### Deep heading"`
 ];
 
@@ -39,7 +41,7 @@ describe("markdown migration", () => {
                 const warnings = getLines(result).filter((line) => line.startsWith("warn: "));
                 expect(warnings.slice(0, -2).sort()).toEqual(expectedPlaces.map((place) => `warn: ${place}`).sort());
                 expect(warnings.slice(-2)).toEqual([
-                    `warn: 6 places need a change before HonKit 8. Run "honkit migrate" to change them.`,
+                    `warn: 8 places need a change before HonKit 8. Run "honkit migrate" to change them.`,
                     "warn: See https://honkit.netlify.app/migrate-markdown.html"
                 ]);
             } finally {
@@ -57,7 +59,7 @@ describe("markdown migration", () => {
                 expect(result.exitCode).toBe(0);
                 expect(getLines(result)).toEqual([
                     ...expectedPlaces.map((place) => `info: ${place}`),
-                    "info: >> 6 places changed. The output of this version of HonKit stays the same.",
+                    "info: >> 8 places changed. The output of this version of HonKit stays the same.",
                     "info: See https://honkit.netlify.app/migrate-markdown.html"
                 ]);
                 const read = (fileName: string) => fs.readFileSync(path.join(result.outputDir, fileName), "utf8");
