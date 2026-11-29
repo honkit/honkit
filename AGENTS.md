@@ -12,6 +12,7 @@ pnpm test             # unit and integration tests
 pnpm run lint         # oxlint
 pnpm run format       # oxfmt
 pnpm run test:e2e     # Playwright E2E tests of the default theme (see e2e/README.md)
+pnpm run test:packed  # install the packed tarballs into an empty project and build a book (after a change to dependencies or `files`)
 ```
 
 The pre-commit hook runs oxlint and oxfmt on staged files through lint-staged.
