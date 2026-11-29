@@ -2,7 +2,7 @@ import juice from "juice";
 import WebsiteGenerator from "../website";
 import JSONUtils from "../../json";
 import Templating from "../../templating";
-import Promise from "../../utils/promise";
+import { fromCallback } from "../../utils/async";
 
 /**
  Generate PDF header/footer templates
@@ -31,7 +31,7 @@ function getPDFTemplate(output, type) {
 
             // Inline css and assets
             .then((tplOut) => {
-                return Promise.nfcall(juice.juiceResources, tplOut.getContent(), {
+                return fromCallback(juice.juiceResources, tplOut.getContent(), {
                     webResources: {
                         relativeTo: outputRoot
                     }

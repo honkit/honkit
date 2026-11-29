@@ -1,7 +1,7 @@
-import Promise from "../utils/promise";
 import timing from "../utils/timing";
 import TemplateOutput from "../models/templateOutput";
 import replaceShortcuts from "./replaceShortcuts";
+import { fromCallback } from "../utils/async";
 
 /**
  * Render a template
@@ -27,7 +27,7 @@ function renderTemplate(engine, filePath, content, context) {
     return timing.measure(
         "template.render",
 
-        Promise.nfcall(env.renderString.bind(env), content, context, {
+        fromCallback(env.renderString.bind(env), content, context, {
             path: filePath
         })
             .then((content) => {

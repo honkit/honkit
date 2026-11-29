@@ -1,4 +1,4 @@
-import Promise from "../../utils/promise";
+import { forEachSeries } from "../../utils/async";
 
 /**
  Edit all elements matching a selector
@@ -7,7 +7,7 @@ import Promise from "../../utils/promise";
 function editHTMLElement($, selector, fn) {
     const $elements = $(selector);
 
-    return Promise.forEach($elements, (el) => {
+    return forEachSeries($elements, (el) => {
         const $el = $(el);
         return fn($el);
     });

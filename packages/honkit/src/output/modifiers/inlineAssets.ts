@@ -3,7 +3,6 @@ import fetchRemoteImages from "./fetchRemoteImages";
 import svgToImg from "./svgToImg";
 import inlineSvg from "./inlineSvg";
 import inlinePng from "./inlinePng";
-import Promise from "../../utils/promise";
 
 /**
  Inline all assets in a page
@@ -13,7 +12,7 @@ import Promise from "../../utils/promise";
 function inlineAssets(rootFolder, currentFile) {
     return function ($) {
         return (
-            Promise()
+            Promise.resolve()
                 // Resolving images and fetching external images should be
                 // done before svg conversion
                 .then(resolveImages.bind(null, currentFile, $))

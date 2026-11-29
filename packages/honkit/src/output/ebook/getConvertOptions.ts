@@ -1,4 +1,3 @@
-import Promise from "../../utils/promise";
 import getPDFTemplate from "./getPDFTemplate";
 import getCoverPath from "./getCoverPath";
 
@@ -16,7 +15,7 @@ function getConvertOptions(output) {
     const book = output.getBook();
     const config = book.getConfig();
 
-    return Promise().then(() => {
+    return Promise.resolve().then(() => {
         const coverPath = getCoverPath(output);
         let options = {
             "--cover": coverPath,
