@@ -1,0 +1,9 @@
+- navigation:
+  - heading "Choose a language" [level=3]
+  - list:
+    - listitem:
+      - link "English":
+        - /url: en/
+    - listitem:
+      - link "日本語":
+        - /url: ja/
