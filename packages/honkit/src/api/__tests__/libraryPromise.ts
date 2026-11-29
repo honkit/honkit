@@ -4,21 +4,19 @@ import honkit from "../../index";
 import { createTmpDirWithRealPath } from "../../fs/tmpdir";
 
 /**
- * Tools that use HonKit as a library may call the Q-style methods on the promises that it returns.
- * These promises keep the methods until the next major version.
+ * Tools that use HonKit as a library get native promises.
+ * The Q-style methods of GitBook were removed in HonKit 8: use `then`, `catch` and `finally`.
  */
-type QPromise<T> = Promise<T> & { nodeify(callback: (error: unknown, value?: T) => void): void };
-
 const Q_METHODS = ["fail", "fin", "spread", "tap", "thenResolve", "progress", "nodeify"];
 
-const expectQMethods = (value: unknown) => {
+const expectNativePromise = (value: unknown) => {
     expect(value).toBeInstanceOf(Promise);
     Q_METHODS.forEach((name) => {
-        expect(typeof (value as Record<string, unknown>)[name]).toBe("function");
+        expect((value as Record<string, unknown>)[name]).toBeUndefined();
     });
 };
 
-describe("promises of require(\"honkit\")", () => {
+describe('promises of require("honkit")', () => {
     let root: string;
 
     beforeAll(() => {
@@ -32,45 +30,34 @@ describe("promises of require(\"honkit\")", () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    it("the methods of createNodeFS() return promises with the Q-style methods", async () => {
+    it("the methods of createNodeFS() return native promises", async () => {
         const bookFS = honkit.createNodeFS(root);
         const readDir = bookFS.readDir(".");
-        expectQMethods(readDir);
+        expectNativePromise(readDir);
         expect((await readDir).toArray()).toEqual(expect.arrayContaining(["README.md", "SUMMARY.md"]));
-        expectQMethods(bookFS.read("README.md"));
-        expectQMethods(bookFS.readAsString("README.md"));
-        expectQMethods(bookFS.exists("README.md"));
-        expectQMethods(bookFS.statFile("README.md"));
-        expectQMethods(bookFS.listAllFiles(".", () => true));
-        await new Promise<void>((resolve, reject) => {
-            (bookFS.readAsString("README.md") as unknown as QPromise<string>).nodeify((error, content) => {
-                if (error) {
-                    reject(error);
-                    return;
-                }
-                expect(content).toBe("# Introduction\n");
-                resolve();
-            });
-        });
+        const readAsString = bookFS.readAsString("README.md");
+        expectNativePromise(readAsString);
+        await expect(readAsString).resolves.toBe("# Introduction\n");
+        expectNativePromise(bookFS.exists("README.md"));
     });
 
-    it("Parse, the parser of a File, and toText of Summary and Glossary return promises with the Q-style methods", async () => {
+    it("Parse, the parser of a File, and toText of Summary and Glossary return native promises", async () => {
         const book = honkit.Book.createForFS(honkit.createNodeFS(root));
         const parseBook = honkit.Parse.parseBook(book);
-        expectQMethods(parseBook);
+        expectNativePromise(parseBook);
         const parsed = await parseBook;
 
         const parser = honkit.File.createWithFilepath("SUMMARY.md").getParser();
         const parseSummary = parser.parseSummary("# Summary\n\n* [Introduction](README.md)\n", { baseDirectory: "" });
-        expectQMethods(parseSummary);
+        expectNativePromise(parseSummary);
         await parseSummary;
 
         const summaryText = parsed.getSummary().toText(".md");
-        expectQMethods(summaryText);
+        expectNativePromise(summaryText);
         await expect(summaryText).resolves.toContain("[Introduction](README.md)");
 
         const glossaryText = parsed.getGlossary().toText(".md");
-        expectQMethods(glossaryText);
+        expectNativePromise(glossaryText);
         await expect(glossaryText).resolves.toContain("HonKit");
     });
 });

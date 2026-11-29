@@ -3,8 +3,7 @@ import path from "path";
 
 /**
  * HonKit uses native promises inside (https://github.com/honkit/honkit/issues/330).
- * The Q-style methods exist only on the promises that HonKit returns to plugins and library users
- * (`api/qCompatiblePromise.ts`). A call of these methods in the source would fail on a native promise,
+ * The Q-style methods were removed in HonKit 8. A call of these methods in the source would fail on a native promise,
  * and TypeScript does not catch it where the value is `any`, so this test looks for them in the source.
  */
 const srcDir = path.join(__dirname, "../..");
@@ -34,12 +33,11 @@ describe("the source of HonKit", () => {
     }));
 
     it("finds the source files", () => {
-        expect(files.map(({ file }) => file)).toContain("api/qCompatiblePromise.ts");
+        expect(files.map(({ file }) => file)).toContain("api/encodeGlobal.ts");
     });
 
-    it("does not call the Q-style promise methods outside of api/qCompatiblePromise.ts", () => {
+    it("does not call the Q-style promise methods", () => {
         const calls = files
-            .filter(({ file }) => file !== "api/qCompatiblePromise.ts")
             .flatMap(({ file, content }) =>
                 content
                     .split(/\r?\n/)

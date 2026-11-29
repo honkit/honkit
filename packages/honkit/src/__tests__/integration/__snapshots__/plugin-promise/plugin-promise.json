@@ -40,307 +40,297 @@
   },
   "promiseApi": {
     "behavior": {
-      "fin() is called": {
+      "finally() is called": {
         "onFailure": true,
         "onSuccess": true
       },
-      "output.hasFile().thenResolve()": "resolved value",
-      "readFile(missing).fail()": "failed: ENOENT",
-      "readFile(missing).fin() keeps the error": "rejected: ENOENT",
-      "readFile(missing).nodeify(callback)": {
-        "error": "ENOENT",
-        "returned": "undefined",
-        "value": null
-      },
-      "readFileAsString().fin() keeps the value": "# Introduction",
-      "renderBlock().then().spread()": "<p><em>spread</em></p> + second",
-      "renderInline().nodeify(callback)": {
-        "error": null,
-        "returned": "undefined",
-        "value": "<strong>nodeify</strong>"
-      },
-      "renderInline().progress() returns a promise": "function",
-      "renderInline().tap() keeps the value": "<strong>tap</strong>"
+      "output.hasFile()": true,
+      "readFile() is a native promise": true,
+      "readFile(missing).catch()": "failed: ENOENT",
+      "readFile(missing).finally() keeps the error": "rejected: ENOENT",
+      "readFileAsString().finally() keeps the value": "# Introduction",
+      "renderBlock()": "<p><em>block</em></p>",
+      "renderInline()": "<strong>inline</strong>"
     },
     "surface": {
       "output.copyFile": {
         "catch()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "returned": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "then()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         }
       },
       "output.hasFile": {
         "catch()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "returned": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "then()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         }
       },
       "output.writeFile": {
         "catch()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "returned": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "then()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         }
       },
       "readFile": {
         "catch()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "returned": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "then()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         }
       },
       "readFileAsString": {
         "catch()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "returned": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "then()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         }
       },
       "renderBlock": {
         "catch()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "returned": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "then()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         }
       },
       "renderInline": {
         "catch()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "returned": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "then()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         }
       },
       "template.applyBlock": {
         "catch()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "returned": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         },
         "then()": {
           "catch": "function",
-          "fail": "function",
-          "fin": "function",
-          "nodeify": "function",
-          "progress": "function",
-          "spread": "function",
-          "tap": "function",
+          "fail": "undefined",
+          "fin": "undefined",
+          "nodeify": "undefined",
+          "progress": "undefined",
+          "spread": "undefined",
+          "tap": "undefined",
           "then": "function",
-          "thenResolve": "function"
+          "thenResolve": "undefined"
         }
       }
     }
