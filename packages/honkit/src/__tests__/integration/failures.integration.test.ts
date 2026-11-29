@@ -171,4 +171,21 @@ describe("failures", () => {
         },
         timeout
     );
+
+    it(
+        "when code in a list has a tag that the template does not know, the build fails and says how to write the tag as text",
+        async () => {
+            const result = await runBuildCommand("failures/unknown-tag-in-list");
+            try {
+                expect(result.exitCode).toBe(1);
+                expect(result.stderr).toContain("unknown block tag: csrf_token");
+                expect(result.stderr).toContain(
+                    `If "{% csrf_token %}" is text of the page and not a tag, write it between {% raw %} and {% endraw %}.`
+                );
+            } finally {
+                result.cleanup();
+            }
+        },
+        timeout
+    );
 });

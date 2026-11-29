@@ -37,10 +37,29 @@ function renderTemplate(engine, filePath, content, context) {
                 console.log("env:", env);
                 console.log("context:", context);
                 console.log("content:", content);
+                addRawBlockHint(error);
                 console.error("rendering error:", error);
                 return Promise.reject(error);
             })
     );
+}
+
+const UNKNOWN_TAG = /unknown block tag: (\S+)/;
+
+/**
+ * A tag that the template engine does not know is often text of the page: an example of another template language
+ * in code of a list or a quote. Only code at the top level of a page is kept from the template engine,
+ * so the error says how to write such a tag.
+ */
+function addRawBlockHint(error: unknown) {
+    if (!(error instanceof Error)) {
+        return;
+    }
+    const unknownTag = UNKNOWN_TAG.exec(error.message);
+    if (!unknownTag) {
+        return;
+    }
+    error.message += `\n  If "{% ${unknownTag[1]} %}" is text of the page and not a tag, write it between {% raw %} and {% endraw %}.`;
 }
 
 export default renderTemplate;

@@ -97,3 +97,5 @@ If you want HonKit to ignore any of the special templating tags, you can use raw
   this will {{ not be processed }}
 {% endraw %}
 ```
+
+Code at the top level of a page is ignored by the templating without raw: a code block, and inline code in a paragraph or in a heading. Code inside a list or inside a quote is processed like the text around it, so use raw there when the code has templating tags that should be output as they are.
