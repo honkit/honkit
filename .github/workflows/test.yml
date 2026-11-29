@@ -60,19 +60,18 @@ jobs:
         run: pnpm run test:unit
 
   # Integration tests build books, so file path handling differs by OS.
-  # They run on 3 OSes, but only on the lowest (20) and the latest (24) Node.js on Ubuntu.
-  # The release check runs them on the full matrix.
+  # On pull requests, they run on 3 OSes, but only on the lowest (20) and the latest (24) Node.js on Ubuntu (4 jobs).
+  # Release PRs (release/* branches) and pushes to master run them on the full matrix (9 jobs).
   # When a job takes more than 3 minutes, split it with `shard` (jest --shard=1/2).
   integration:
     name: "Integration test on Node:${{ matrix.node-version }} OS: ${{ matrix.os }}"
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        include:
-          - { os: ubuntu-latest, node-version: 20 }
-          - { os: ubuntu-latest, node-version: 24 }
-          - { os: windows-latest, node-version: 24 }
-          - { os: macos-latest, node-version: 24 }
+        os: [macos-latest, windows-latest, ubuntu-latest]
+        node-version: [20, 22, 24]
+        # Full run: exclude nothing. Pull request: exclude 5 combinations and keep 4.
+        exclude: ${{ fromJSON((github.event_name == 'push' || startsWith(github.head_ref, 'release/')) && '[]' || '[{"os":"macos-latest","node-version":20},{"os":"macos-latest","node-version":22},{"os":"windows-latest","node-version":20},{"os":"windows-latest","node-version":22},{"os":"ubuntu-latest","node-version":22}]') }}
     steps:
       - name: checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
