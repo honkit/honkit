@@ -10,7 +10,7 @@ Do not import internal modules in these tests, so that they keep working when th
     - `__files__.txt`: every file of the output directory. The test fails when a file is added or removed
     - `*.html`, `*.json`: the content is compared. The version and the times are replaced with placeholders
     - The files under `gitbook/` (the assets of the theme and the plugins) are only listed in `__files__.txt`
-    - A book can have plugins in `_node_modules/`. The helper copies the book and renames the directory to `node_modules/` for the build, because Git ignores `node_modules/`
+- `__fixtures__/_plugins/<name>/`: a plugin for the fixtures. HonKit resolves a plugin from its own location, like a package that is installed next to `honkit`, so each plugin is a `link:` devDependency of this package
 - `__helpers__/`: `buildFixture()` and `expectOutputToMatchSnapshot()`
 
 ## Plugin API
