@@ -48,10 +48,23 @@ const candidates = {
     marked: (source) => marked.parse(source)
 };
 
-const stripFrontMatter = (source) => source.replace(/^﻿?---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
+// Front matter can be empty and can end with "---" or "...", as the front-matter package of HonKit accepts.
+const stripFrontMatter = (source) =>
+    source.replace(/^\uFEFF?---[ \t]*\r?\n(?:[\s\S]*?\r?\n)?(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/, "");
 
-const fromCodePoint = (codePoint) =>
-    codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : "\uFFFD";
+// Apply a change only outside <pre>, because spaces and line breaks inside <pre> are shown to the reader.
+const outsidePre = (html, change) =>
+    html
+        .split(/(<pre\b[\s\S]*?<\/pre>)/)
+        .map((part, index) => (index % 2 === 1 ? part : change(part)))
+        .join("");
+
+// Characters that are markup in HTML stay as named references, so that decoding never creates a tag.
+const markupReferences = { "<": "&lt;", ">": "&gt;", "&": "&amp;" };
+const fromCodePoint = (codePoint) => {
+    const character = codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : "\uFFFD";
+    return markupReferences[character] ?? character;
+};
 const decodeEntities = (html) =>
     html
         .replace(/&#39;|&#x27;|&apos;/g, "'")
@@ -66,12 +79,14 @@ const kinds = [
         name: "whitespace",
         description: "Spaces and line breaks between tags",
         apply: (html) =>
-            html
-                .replace(/\s+/g, " ")
-                .replace(/> </g, "><")
-                .replace(/ (<\/(?:p|li|td|th|h[1-6]|blockquote)>)/g, "$1")
-                .replace(/(<(?:p|li|td|th|blockquote)>) /g, "$1")
-                .trim()
+            outsidePre(html, (part) =>
+                part
+                    .replace(/\s+/g, " ")
+                    .replace(/> </g, "><")
+                    .replace(/ (<\/(?:p|li|td|th|h[1-6]|blockquote)>)/g, "$1")
+                    .replace(/(<(?:p|li|td|th|blockquote)>) /g, "$1")
+                    .trim()
+            )
     },
     {
         name: "code-class",
@@ -148,10 +163,21 @@ const kinds = [
                 .replace(/<\/p>(<(?:ul|ol|pre)\b)/g, "$1")
     },
     {
+        name: "code-block-tab",
+        description: "Tabs in code blocks: kramed writes four spaces, marked keeps the tab",
+        apply: (html) => insidePre(html, (part) => part.replace(/\t/g, "    "))
+    },
+    {
+        name: "code-block-blank-line",
+        description: "Lines of code blocks that hold only spaces: kramed empties them, marked keeps the spaces",
+        apply: (html) => insidePre(html, (part) => part.replace(/^[ \t]+$/gm, ""))
+    },
+    {
         name: "code-span-space",
         description:
             "Spaces at the edges of inline code: kramed removes them all, CommonMark removes one from each side",
-        apply: (html) => html.replace(/<code>\s+/g, "<code>").replace(/\s+<\/code>/g, "</code>")
+        apply: (html) =>
+            outsidePre(html, (part) => part.replace(/<code>\s+/g, "<code>").replace(/\s+<\/code>/g, "</code>"))
     },
     {
         name: "paragraph-wrapping",
@@ -161,7 +187,7 @@ const kinds = [
     {
         name: "space-next-to-tag",
         description: "A space or line break directly before or after a tag",
-        apply: (html) => html.replace(/\s+</g, "<").replace(/>\s+/g, ">")
+        apply: (html) => outsidePre(html, (part) => part.replace(/\s+</g, "<").replace(/>\s+/g, ">").trim())
     }
 ];
 
@@ -175,6 +201,13 @@ const sourceFeatures = [
     { name: "table", test: (source) => /^\s*\|?[\s:-]*-{3,}[\s:-]*\|/m.test(source) },
     { name: "list", test: (source) => /^\s*(?:[-*+]|\d+\.)\s/m.test(source) }
 ];
+
+function insidePre(html, change) {
+    return html
+        .split(/(<pre\b[\s\S]*?<\/pre>)/)
+        .map((part, index) => (index % 2 === 1 ? change(part) : part))
+        .join("");
+}
 
 // Number of tags and words that appear in only one of the two HTML strings.
 // A kind is counted for a file when applying it makes this number smaller.
@@ -225,7 +258,9 @@ const firstDifference = (a, b) => {
         index++;
     }
     const from = Math.max(0, index - 60);
-    return { base: a.slice(from, index + 120), candidate: b.slice(from, index + 120) };
+    // Line breaks are shown as "\n" so that a sample stays on one line of the report.
+    const show = (html) => html.slice(from, index + 120).replace(/\n/g, "\\n");
+    return { base: show(a), candidate: show(b) };
 };
 
 const collectMarkdownFiles = (directory) => {
@@ -302,12 +337,13 @@ const compareDirectory = (name, directory) => {
 // normalization for every parser, so the counts are comparable between parsers.
 const normalizeSpecHTML = (html) =>
     decodeEntities(
-        html
-            .replace(/\s+/g, " ")
-            .replace(/> </g, "><")
-            .replace(/<(br|hr|img)([^>]*?)\s*\/>/g, "<$1$2>")
-            .trim()
+        outsidePre(html, (part) => part.replace(/\s+/g, " ").replace(/> </g, "><").trim()).replace(
+            /<(br|hr|img)([^>]*?)\s*\/>/g,
+            "<$1$2>"
+        )
     );
+// The spec writes a tab as "→" to make it visible.
+const specText = (text) => text.replaceAll("\u2192", "\t");
 const runSpec = () => {
     const commonmarkOnly = new Marked({ gfm: false });
     const parsers = {
@@ -322,12 +358,12 @@ const runSpec = () => {
         for (const example of specExamples) {
             let html = "";
             try {
-                html = parse(example.markdown);
+                html = parse(specText(example.markdown));
             } catch {
                 html = "";
             }
             const actual = normalizeSpecHTML(html).replace(/class="lang-/g, 'class="language-');
-            if (actual === normalizeSpecHTML(example.html)) {
+            if (actual === normalizeSpecHTML(specText(example.html))) {
                 passed++;
             } else {
                 failedSections[example.section] = (failedSections[example.section] ?? 0) + 1;
