@@ -4,7 +4,11 @@
 (`@honkit/markdown-legacy`, which uses kramed). It is a measuring tool for replacing the Markdown parser.
 It does not change the output of HonKit and it is not part of the test suite.
 
-The candidate is [marked](https://github.com/markedjs/marked) with GitHub Flavored Markdown and no extension.
+There are two candidates (`--candidate`):
+
+- `marked` (default): [marked](https://github.com/markedjs/marked) with GitHub Flavored Markdown and no extension.
+  It shows what an implementation has to cover.
+- `honkit`: `@honkit/markdown`, the implementation that replaces kramed. Run `pnpm run build` first.
 
 ```bash
 # from the repository root, after `pnpm install`
@@ -14,6 +18,8 @@ node e2e/markdown-compat/compare.mjs docs
 node e2e/markdown-compat/compare.mjs --real-world
 # count the CommonMark spec examples that each parser passes
 node e2e/markdown-compat/compare.mjs --spec
+# compare @honkit/markdown instead of plain marked
+node e2e/markdown-compat/compare.mjs --real-world --candidate honkit
 # also write the result as Markdown
 node e2e/markdown-compat/compare.mjs --real-world --report report.md
 ```

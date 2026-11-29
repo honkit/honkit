@@ -16,6 +16,7 @@
         "test:markdown-compat": "node markdown-compat/compare.mjs"
     },
     "devDependencies": {
+        "@honkit/markdown": "workspace:*",
         "@honkit/markdown-legacy": "workspace:*",
         "@playwright/test": "1.63.0",
         "@types/node": "^22.7.4",

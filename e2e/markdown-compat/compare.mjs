@@ -34,19 +34,29 @@ const { values: options, positionals } = parseArgs({
         "real-world": { type: "boolean", default: false },
         spec: { type: "boolean", default: false },
         report: { type: "string" },
+        candidate: { type: "string", default: "marked" },
         samples: { type: "string", default: "3" },
         "work-dir": { type: "string", default: path.join(e2eDir, ".real-world") }
     }
 });
 
-// The candidate: marked with GitHub Flavored Markdown, no other extension.
-// The class name of code blocks is the only setting aligned with kramed here,
-// so that the count shows what an extension still has to cover.
+// The candidates:
+// - "marked": marked with GitHub Flavored Markdown and no extension. It shows what an implementation has to cover.
+// - "honkit": @honkit/markdown, the implementation that replaces kramed. Build it first (`pnpm run build`).
 const marked = new Marked({ gfm: true });
 const legacyToHTML = require("@honkit/markdown-legacy/lib/toHTML.js");
+const candidateParsers = {
+    marked: (source) => marked.parse(source),
+    honkit: (source) => require("@honkit/markdown").default.page(source).content
+};
+if (!Object.hasOwn(candidateParsers, options.candidate)) {
+    throw new Error(
+        `Unknown --candidate ${options.candidate}. Known candidates: ${Object.keys(candidateParsers).join(", ")}`
+    );
+}
 const candidates = {
     kramed: (source) => legacyToHTML.block(source),
-    marked: (source) => marked.parse(source)
+    marked: candidateParsers[options.candidate]
 };
 
 // HonKit removes front matter with the front-matter package before it converts Markdown.
@@ -405,7 +415,7 @@ const sampleCount = Number(options.samples);
 
 if (targets.length > 0) {
     const results = targets.map(([name, directory]) => compareDirectory(name, directory));
-    print("## HTML compared with kramed (candidate: marked, GFM, no extension)");
+    print(`## HTML compared with kramed (candidate: ${options.candidate})`);
     print();
     print("| Book | Files | Identical | Explained | Unexplained | Failed |");
     print("| --- | ---: | ---: | ---: | ---: | ---: |");
