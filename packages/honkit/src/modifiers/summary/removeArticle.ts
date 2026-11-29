@@ -1,4 +1,3 @@
-import is from "is";
 import mergeAtLevel from "./mergeAtLevel";
 import indexArticleLevels from "./indexArticleLevels";
 
@@ -12,7 +11,7 @@ import indexArticleLevels from "./indexArticleLevels";
 
 function removeArticle(summary, level) {
     // Coerce to level
-    level = is.string(level) ? level : level.getLevel();
+    level = typeof level === "string" ? level : level.getLevel();
 
     let parent = summary.getParent(level);
 

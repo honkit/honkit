@@ -1,12 +1,9 @@
 import fs from "fs";
-import mkdirp from "mkdirp";
-import destroy from "destroy";
 import path from "path";
 import os from "os";
 import crypto from "crypto";
-import cp from "cp";
-import cpr from "cpr";
 import Promise from "./promise";
+import { pipeline } from "stream/promises";
 import http from "http";
 import https from "https";
 
@@ -16,7 +13,7 @@ function writeStream(filename, st) {
 
     const wstream = fs.createWriteStream(filename);
     const cleanup = function () {
-        destroy(wstream);
+        wstream.destroy();
         wstream.removeAllListeners();
     };
 
@@ -142,6 +139,59 @@ async function download(uri: string, destFilePath: string) {
     return d.promise;
 }
 
+// Create a directory and its parents if needed
+function mkdirp(dir: string) {
+    return Promise(fs.promises.mkdir(dir, { recursive: true }));
+}
+
+// Write the bytes of src into dest with streams, as the previous "cp" and "cpr" did.
+// fs.copyFile() is not used: on Unix it also changes the mode of an existing dest file,
+// which fails (after truncating it) when the user can write the file but does not own it.
+// mode is used only when dest is created.
+function streamCopy(src: string, dest: string, mode?: number) {
+    return pipeline(fs.createReadStream(src), fs.createWriteStream(dest, mode === undefined ? {} : { mode }));
+}
+
+// Copy a file, overwriting the destination if it exists
+function copyFile(src: string, dest: string) {
+    return Promise(streamCopy(src, dest));
+}
+
+// Copy a directory recursively, overwriting existing files.
+// Symbolic links are followed, and links to missing targets are skipped, as the previous "cpr" did.
+// fs.promises.cp() is not used because it fails with EEXIST when two copies write into the same folder
+// at the same time (plugins copy their assets into "_book/gitbook" in parallel, and serve can overlap builds).
+async function copyDirRecursive(src: string, dest: string): globalThis.Promise<void> {
+    await fs.promises.mkdir(dest, { recursive: true });
+    const entries = await fs.promises.readdir(src);
+    // Copy one entry at a time: copying every file at once can run out of file descriptors (EMFILE)
+    // for plugins with many assets. The previous "cpr" avoided it with graceful-fs.
+    for (const entry of entries) {
+        const from = path.join(src, entry);
+        const to = path.join(dest, entry);
+        let stat: fs.Stats;
+        try {
+            stat = await fs.promises.stat(from);
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+                // dangling symbolic link
+                continue;
+            }
+            throw error;
+        }
+        if (stat.isDirectory()) {
+            await copyDirRecursive(from, to);
+        } else if (stat.isFile()) {
+            await streamCopy(from, to, stat.mode);
+        }
+    }
+}
+
+// The third argument is accepted for compatibility with the "cpr" options and ignored.
+function copyDir(src: string, dest: string, _options?: unknown) {
+    return Promise(copyDirRecursive(src, dest));
+}
+
 // Find a filename available in a folder
 function uniqueFilename(base, filename) {
     const ext = path.extname(filename);
@@ -163,7 +213,7 @@ function uniqueFilename(base, filename) {
 function ensureFile(filename) {
     const base = path.dirname(filename);
 
-    return Promise(mkdirp(base));
+    return mkdirp(base);
 }
 
 // Remove a folder
@@ -216,7 +266,7 @@ function ensureFolder(rootFolder) {
             return Promise();
         })
         .then(() => {
-            return Promise(mkdirp(rootFolder));
+            return mkdirp(rootFolder);
         });
 }
 
@@ -247,9 +297,9 @@ export default {
     writeStream: writeStream,
     readStream: fs.createReadStream,
 
-    copy: Promise.nfbind(cp),
+    copy: copyFile,
 
-    copyDir: Promise.nfbind(cpr),
+    copyDir: copyDir,
     tmpFile: genTmpFile,
     /**
      * @deprecated use tmpdir.ts

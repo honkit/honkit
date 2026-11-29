@@ -1,4 +1,3 @@
-import is from "is";
 import childProcess from "child_process";
 import Promise from "./promise";
 
@@ -39,7 +38,7 @@ function exec(command: string, options: { encoding?: "buffer" } & childProcess.E
  @param {string}
  */
 function escapeShellArg(value: string) {
-    if (is.number(value)) {
+    if (typeof value === "number") {
         return value;
     }
 
