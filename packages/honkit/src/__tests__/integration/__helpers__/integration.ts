@@ -82,16 +82,30 @@ function formatMismatch(snapshotName: string, mismatch: SnapshotMismatch): strin
     return lines.join("\n");
 }
 
+export type ExpectOutputOptions = {
+    /**
+     * Output files whose content is not compared. They are still recorded in the file list.
+     * Use it for a large generated file whose content another fixture already covers.
+     */
+    ignoreContentOf?: string[];
+};
+
 /**
  * Compare the whole output directory with `__snapshots__/<snapshotName>/`.
  *
  * - The file list has every file, so an added or removed file fails the test
  * - The content of HTML and JSON files is compared
  */
-export function expectOutputToMatchSnapshot(outputDir: string, snapshotName: string): void {
+export function expectOutputToMatchSnapshot(
+    outputDir: string,
+    snapshotName: string,
+    options: ExpectOutputOptions = {}
+): void {
+    const ignoreContentOf = new Set(options.ignoreContentOf ?? []);
     const actual = readOutputDirectory({
         outputDir,
-        includeContent: (filePath) => !isCopiedAsset(filePath) && (isHtml(filePath) || isJson(filePath)),
+        includeContent: (filePath) =>
+            !isCopiedAsset(filePath) && !ignoreContentOf.has(filePath) && (isHtml(filePath) || isJson(filePath)),
         normalize: (filePath, content) => (isHtml(filePath) ? normalizeHtml(content) : normalizeJson(content))
     });
     const { mismatch } = compareWithSnapshotDirectory({
