@@ -1,0 +1,75 @@
+- search:
+  - textbox "Type to search"
+- navigation:
+  - list:
+    - listitem:
+      - link "External Sidebar Link":
+        - /url: https://example.com/
+    - listitem
+    - listitem:
+      - link "Introduction":
+        - /url: ../
+    - listitem: Part I
+    - listitem:
+      - link "Chapter 1":
+        - /url: ./
+      - list:
+        - listitem:
+          - link "Section 1.1":
+            - /url: section1.html
+        - listitem:
+          - link "Section 1.2":
+            - /url: section2.html
+    - listitem:
+      - link "Long Page":
+        - /url: ../long.html
+      - list:
+        - listitem:
+          - 'link "Long Page: Alpha"':
+            - /url: ../long.html#alpha
+        - listitem:
+          - 'link "Long Page: Beta"':
+            - /url: ../long.html#beta
+        - listitem:
+          - 'link "Long Page: Gamma"':
+            - /url: ../long.html#gamma
+    - listitem: Part II
+    - listitem:
+      - text: Chapter 2 without link
+      - list:
+        - listitem:
+          - link "Section 2.1":
+            - /url: ../chapter2/section1.html
+    - listitem:
+      - link "Last Page":
+        - /url: ../last.html
+    - listitem: Downloads
+    - listitem:
+      - text: "{# A file that is not a page, like a PDF: link to the copied file #}"
+      - link "Download PDF":
+        - /url: ../download/handbook.pdf
+    - listitem
+    - listitem:
+      - link "Published with HonKit":
+        - /url: https://github.com/honkit/honkit
+- navigation:
+  - link "":
+    - /url: "#"
+  - link "Font Settings":
+    - /url: "#"
+    - text: 
+  - heading "Section 1.1" [level=1]:
+    - link "Section 1.1":
+      - /url: ..
+- main:
+  - heading "Section 1.1" [level=1]
+  - paragraph: "Unique searchable word: zephyrine."
+  - paragraph:
+    - link "Go to Section 1.2":
+      - /url: section2.html
+- 'link "Previous page: Chapter 1"':
+  - /url: ./
+  - text: 
+- 'link "Next page: Section 1.2"':
+  - /url: section2.html
+  - text: 
