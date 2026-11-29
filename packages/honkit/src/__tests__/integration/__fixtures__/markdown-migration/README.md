@@ -27,5 +27,9 @@ An include tag in code is an example, and its file is not changed:
 {% include "./parts/example.md" %}
 ```
 
+Code in a list is not protected from the template, so its include tag is read and its file is changed:
+
+- `{% include "./parts/in-list.md" %}`
+
 [guide]: https://example.com/old
 [guide]: fine.md

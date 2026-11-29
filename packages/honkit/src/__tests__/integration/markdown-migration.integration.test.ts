@@ -24,10 +24,12 @@ const expectedPlaces = [
     `README.md:16 "<code>\`</code>" is not closed in CommonMark, because the backtick starts inline code. Write it as inline code: "\`\` \` \`\`"`,
     `README.md:18 "** strong **" is not an emphasis in CommonMark, because of the space inside of the marks. Move the space out: "**strong**"`,
     `README.md:18 "*emphasis *" is not an emphasis in CommonMark, because of the space inside of the marks. Move the space out: "*emphasis* "`,
-    `README.md:30 "[guide]: https://example.com/old" is used in CommonMark instead of the definition on line 31. Remove this line`,
+    `README.md:34 "[guide]: https://example.com/old" is used in CommonMark instead of the definition on line 35. Remove this line`,
     // a file that the page includes
     `included.md:1 "##Included heading" is not a heading in CommonMark. Add a space after "#": "## Included heading"`,
     `included.md:3 "** Note:**" is not an emphasis in CommonMark, because of the space inside of the marks. Move the space out: "**Note:**"`,
+    // a file that code in a list includes
+    `in-list.md:1 "** note **" is not an emphasis in CommonMark, because of the space inside of the marks. Move the space out: "**note**"`,
     `page with space.md:3 "###Deep heading" is not a heading in CommonMark. Add a space after "#": "### Deep heading"`
 ];
 
@@ -66,7 +68,7 @@ describe("markdown migration", () => {
                 expect(result.exitCode).toBe(0);
                 expect(getLines(result)).toEqual([
                     ...expectedPlaces.map((place) => `info: ${place}`),
-                    "info: >> 12 places changed.",
+                    "info: >> 13 places changed.",
                     "info: See https://honkit.netlify.app/migrate-markdown.html"
                 ]);
                 const read = (fileName: string) => fs.readFileSync(path.join(result.outputDir, fileName), "utf8");
@@ -74,6 +76,7 @@ describe("markdown migration", () => {
                 expect(read("README.md")).toMatchSnapshot("README.md");
                 expect(read("page with space.md")).toMatchSnapshot("page with space.md");
                 expect(read("parts/included.md")).toMatchSnapshot("parts/included.md");
+                expect(read("parts/in-list.md")).toBe("a **note** in a list\n");
                 // a file that only an example in code names
                 expect(read("parts/example.md")).toBe("#Example\n");
                 expect(read("fine.md")).toBe(fs.readFileSync(path.join(getFixtureDir(fixtureName), "fine.md"), "utf8"));

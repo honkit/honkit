@@ -53,8 +53,8 @@ const LINK_DEFINITION =
     /^ {0,3}\[(?!\^)((?:\\.|[^\]\\])+)\]:[ \t]*((?:<[^<>\s]+>|[^\s<>]+)(?:[ \t]+(?:"(?:\\.|[^"\\])*"|\([^()]*\)))?)[ \t]*$/;
 // A line of "* * *" or "___" is a thematic break
 const THEMATIC_BREAK = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
-// "> text": the markers of a block quote at the start of a line
-const QUOTE_MARKERS = /^(?: {0,3}>[ \t]?)+/;
+// "> text": one marker of a block quote
+const QUOTE_MARKER = / {0,3}>[ \t]?/y;
 // The rule of kramed for a strong emphasis. It is tested before the rule for an emphasis, see findEmphasisEnd().
 const STRONG = /__([^]+?)__(?!_)|\*\*([^]+?)\*\*(?!\*)/y;
 const ESCAPED_CHARACTER = /\\[\\`*{}[\]()#$+\-.!_>~|]/y;
@@ -112,6 +112,25 @@ function findCodeTags(text: string): RegExpMatchArray[] {
     return [...text.matchAll(CODE_TAG_WITH_BACKTICK)].filter(
         (match) => !codeRanges.some(([start, end]) => start < match.index && match.index < end)
     );
+}
+
+/**
+ * The markers of block quotes at the start of a line: how many there are, and the length of their text.
+ * At most `limit` markers are read.
+ */
+function readQuoteMarkers(line: string, limit = Infinity): { depth: number; length: number } {
+    let depth = 0;
+    let length = 0;
+    while (depth < limit) {
+        QUOTE_MARKER.lastIndex = length;
+        const marker = QUOTE_MARKER.exec(line);
+        if (!marker) {
+            break;
+        }
+        depth++;
+        length += marker[0].length;
+    }
+    return { depth, length };
 }
 
 /**
@@ -264,7 +283,8 @@ export function findMarkdownMigrationIssues(
 
     let offset = 0;
     let fence: string | null = null;
-    let isFenceInQuote = false;
+    // number of block quotes around the fenced code block
+    let fenceQuoteDepth = 0;
     let inFrontMatter = /^---\r?$/.test(lines[0] ?? "");
     let inComment = false;
     let rawHtmlEnd: string | null = null;
@@ -288,12 +308,15 @@ export function findMarkdownMigrationIssues(
 
         // "> text": code in a block quote starts after the markers of the quote.
         // In a code block that is not in a quote, ">" is text of the code.
-        const quoteMarkers = fence && !isFenceInQuote ? null : QUOTE_MARKERS.exec(line);
-        const content = quoteMarkers ? line.slice(quoteMarkers[0].length) : line;
-        if (fence && isFenceInQuote && !quoteMarkers) {
-            // the quote ended, and its code block with it
+        // In a code block, only the markers of its quotes are read: one more ">" is text of the code.
+        let quote = readQuoteMarkers(line, fence ? fenceQuoteDepth : Infinity);
+        if (fence && quote.depth < fenceQuoteDepth) {
+            // The quote of the code block ended, and the code block with it. A quote around it can go on.
             fence = null;
+            quote = readQuoteMarkers(line);
         }
+        const isQuoted = quote.depth > 0;
+        const content = line.slice(quote.length);
 
         // fenced code block
         const fenceMatch = FENCE.exec(content);
@@ -306,7 +329,7 @@ export function findMarkdownMigrationIssues(
         }
         if (fenceMatch) {
             fence = fenceMatch[1];
-            isFenceInQuote = quoteMarkers !== null;
+            fenceQuoteDepth = quote.depth;
             previousIsBlank = false;
             return endBlock();
         }
@@ -344,7 +367,7 @@ export function findMarkdownMigrationIssues(
         // An indented line after an empty line is code.
         // In a list it continues the item, unless it has 4 more spaces than the text of the item.
         const isIndented = INDENTED.test(content);
-        const isCodeIndented = inList && !quoteMarkers ? getIndentWidth(line) >= listContentIndent + 4 : isIndented;
+        const isCodeIndented = inList && !isQuoted ? getIndentWidth(line) >= listContentIndent + 4 : isIndented;
         if (isCodeIndented && (previousIsBlank || inIndentedCode)) {
             inIndentedCode = true;
             previousIsBlank = false;
