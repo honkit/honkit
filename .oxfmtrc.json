@@ -1,0 +1,29 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "singleQuote": false,
+    "trailingComma": "none",
+    "printWidth": 120,
+    "sortPackageJson": false,
+    "ignorePatterns": [
+        "docs/**",
+        "_book/**",
+        "**/node_modules/**",
+        "packages/@honkit/*/test",
+        "packages/@honkit/*/__tests__",
+        "examples/**",
+        "theme-default/",
+        "packages/**/lib",
+        "packages/**/__tests__",
+        "__fixtures__",
+        "__snapshots__",
+        ".yarn",
+        "**/*.min.js",
+        "e2e/dist/**",
+        "e2e/.real-world/**",
+        "**/playwright-report/**",
+        "**/test-results/**",
+        "**/_assets/**"
+    ],
+    "tabWidth": 4,
+    "endOfLine": "lf"
+}

@@ -1,0 +1,3 @@
+# The integration tests compare the output of a build with snapshot files.
+# Keep LF on Windows so that the book and the snapshot are the same on every OS.
+packages/honkit/src/__tests__/integration/** text=auto eol=lf

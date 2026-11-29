@@ -5,6 +5,7 @@ import path from "path";
  * Only C0 controls and the space (U+0000 to U+0020) are removed: U+3000 is a part of the URL.
  */
 function trimSpaces(href: string): string {
+    // oxlint-disable-next-line no-control-regex -- C0 controls are intentionally matched
     return href.replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, "");
 }
 

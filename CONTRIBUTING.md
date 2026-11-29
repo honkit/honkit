@@ -73,12 +73,20 @@ You have your feature branch with working HonKit then it's time to start making 
 
 ##### Linting and Style
 
-This repository uses [Prettier](https://prettier.io/) for code formatter. We use [`lint-staged`](https://www.npmjs.com/package/lint-staged) and [`husky`](https://www.npmjs.com/package/husky) to make coding style consistent before commit, but if you have your own [Git hooks](https://git-scm.com/book/gr/v2/Customizing-Git-Git-Hooks) locally, these setup doesn't work. In such case, please run Prettier manually as below after making changes.
+This repository uses [oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting and [oxlint](https://oxc.rs/docs/guide/usage/linter) for linting.
+`pnpm install` sets `core.hooksPath` to `.githooks`, and the pre-commit hook runs [`lint-staged`](https://www.npmjs.com/package/lint-staged), which runs `oxlint --fix` and `oxfmt` on the staged files.
+If you use your own [Git hooks](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks) locally, this setup does not work. In such case, please run the checks manually after making changes. CI runs the same checks for all files.
 
-- Run Prettier to reformat code:
+- Format code:
 
     ```sh
     $ pnpm format
+    ```
+
+- Lint code (`pnpm lint:fix` applies auto-fixes):
+
+    ```sh
+    $ pnpm lint
     ```
 
 ##### Commit Message Format

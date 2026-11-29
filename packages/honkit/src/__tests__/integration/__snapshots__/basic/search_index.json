@@ -1,0 +1,1229 @@
+{
+  "index": {
+    "version": "0.5.12",
+    "fields": [
+      {
+        "name": "title",
+        "boost": 10
+      },
+      {
+        "name": "keywords",
+        "boost": 15
+      },
+      {
+        "name": "body",
+        "boost": 1
+      }
+    ],
+    "ref": "url",
+    "documentStore": {
+      "store": {
+        "./": [
+          "book",
+          "built",
+          "extern",
+          "fixtur",
+          "get",
+          "honkit.",
+          "integr",
+          "introduct",
+          "link",
+          "option",
+          "start",
+          "tests."
+        ],
+        "guide/getting-started.html": [
+          "=",
+          "back",
+          "book",
+          "build",
+          "command",
+          "const",
+          "descript",
+          "download",
+          "file.",
+          "get",
+          "honkit",
+          "instal",
+          "introduction.",
+          "require(\"honkit\");",
+          "sampl",
+          "serv",
+          "start",
+          "usag"
+        ],
+        "guide/advanced/options.html": [
+          "_book",
+          "block.",
+          "book.product",
+          "contain",
+          "default.",
+          "directori",
+          "escap",
+          "first",
+          "first.",
+          "insid",
+          "instal",
+          "kept",
+          "option",
+          "output",
+          "page",
+          "quote.",
+          "raw",
+          "second",
+          "see",
+          "tag",
+          "templat",
+          "{{",
+          "}}"
+        ],
+        "appendix/日本語.html": [
+          "これは日本語のページです。はじめにに戻る。",
+          "日本語のページ",
+          "検索用の本文です。",
+          "見出し"
+        ]
+      },
+      "length": 4
+    },
+    "tokenStore": {
+      "root": {
+        "docs": {},
+        "b": {
+          "docs": {},
+          "o": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "./": {
+                    "ref": "./",
+                    "tf": 0.08333333333333333
+                  },
+                  "guide/getting-started.html": {
+                    "ref": "guide/getting-started.html",
+                    "tf": 0.09523809523809523
+                  }
+                },
+                ".": {
+                  "docs": {},
+                  "p": {
+                    "docs": {},
+                    "r": {
+                      "docs": {},
+                      "o": {
+                        "docs": {},
+                        "d": {
+                          "docs": {},
+                          "u": {
+                            "docs": {},
+                            "c": {
+                              "docs": {},
+                              "t": {
+                                "docs": {
+                                  "guide/advanced/options.html": {
+                                    "ref": "guide/advanced/options.html",
+                                    "tf": 0.041666666666666664
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "u": {
+            "docs": {},
+            "i": {
+              "docs": {},
+              "l": {
+                "docs": {},
+                "t": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.08333333333333333
+                    }
+                  }
+                },
+                "d": {
+                  "docs": {
+                    "guide/getting-started.html": {
+                      "ref": "guide/getting-started.html",
+                      "tf": 0.09523809523809523
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "a": {
+            "docs": {},
+            "c": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "guide/getting-started.html": {
+                    "ref": "guide/getting-started.html",
+                    "tf": 0.047619047619047616
+                  }
+                }
+              }
+            }
+          },
+          "l": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "c": {
+                "docs": {},
+                "k": {
+                  "docs": {},
+                  ".": {
+                    "docs": {
+                      "guide/advanced/options.html": {
+                        "ref": "guide/advanced/options.html",
+                        "tf": 0.041666666666666664
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "e": {
+          "docs": {},
+          "x": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "e": {
+                "docs": {},
+                "r": {
+                  "docs": {},
+                  "n": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.08333333333333333
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "s": {
+            "docs": {},
+            "c": {
+              "docs": {},
+              "a": {
+                "docs": {},
+                "p": {
+                  "docs": {
+                    "guide/advanced/options.html": {
+                      "ref": "guide/advanced/options.html",
+                      "tf": 0.041666666666666664
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "f": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "x": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "u": {
+                  "docs": {},
+                  "r": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.08333333333333333
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "l": {
+              "docs": {},
+              "e": {
+                "docs": {},
+                ".": {
+                  "docs": {
+                    "guide/getting-started.html": {
+                      "ref": "guide/getting-started.html",
+                      "tf": 0.047619047619047616
+                    }
+                  }
+                }
+              }
+            },
+            "r": {
+              "docs": {},
+              "s": {
+                "docs": {},
+                "t": {
+                  "docs": {
+                    "guide/advanced/options.html": {
+                      "ref": "guide/advanced/options.html",
+                      "tf": 0.041666666666666664
+                    }
+                  },
+                  ".": {
+                    "docs": {
+                      "guide/advanced/options.html": {
+                        "ref": "guide/advanced/options.html",
+                        "tf": 0.041666666666666664
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "g": {
+          "docs": {},
+          "e": {
+            "docs": {},
+            "t": {
+              "docs": {
+                "./": {
+                  "ref": "./",
+                  "tf": 0.08333333333333333
+                },
+                "guide/getting-started.html": {
+                  "ref": "guide/getting-started.html",
+                  "tf": 5.0476190476190474
+                }
+              }
+            }
+          }
+        },
+        "h": {
+          "docs": {},
+          "o": {
+            "docs": {},
+            "n": {
+              "docs": {},
+              "k": {
+                "docs": {},
+                "i": {
+                  "docs": {},
+                  "t": {
+                    "docs": {
+                      "guide/getting-started.html": {
+                        "ref": "guide/getting-started.html",
+                        "tf": 0.047619047619047616
+                      }
+                    },
+                    ".": {
+                      "docs": {
+                        "./": {
+                          "ref": "./",
+                          "tf": 0.08333333333333333
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "i": {
+          "docs": {},
+          "n": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "e": {
+                "docs": {},
+                "g": {
+                  "docs": {},
+                  "r": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.08333333333333333
+                      }
+                    }
+                  }
+                }
+              },
+              "r": {
+                "docs": {},
+                "o": {
+                  "docs": {},
+                  "d": {
+                    "docs": {},
+                    "u": {
+                      "docs": {},
+                      "c": {
+                        "docs": {},
+                        "t": {
+                          "docs": {
+                            "./": {
+                              "ref": "./",
+                              "tf": 10.083333333333334
+                            }
+                          },
+                          "i": {
+                            "docs": {},
+                            "o": {
+                              "docs": {},
+                              "n": {
+                                "docs": {},
+                                ".": {
+                                  "docs": {
+                                    "guide/getting-started.html": {
+                                      "ref": "guide/getting-started.html",
+                                      "tf": 0.047619047619047616
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "s": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "a": {
+                  "docs": {},
+                  "l": {
+                    "docs": {
+                      "guide/getting-started.html": {
+                        "ref": "guide/getting-started.html",
+                        "tf": 0.047619047619047616
+                      },
+                      "guide/advanced/options.html": {
+                        "ref": "guide/advanced/options.html",
+                        "tf": 0.041666666666666664
+                      }
+                    }
+                  }
+                }
+              },
+              "i": {
+                "docs": {},
+                "d": {
+                  "docs": {
+                    "guide/advanced/options.html": {
+                      "ref": "guide/advanced/options.html",
+                      "tf": 0.041666666666666664
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "l": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "n": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "./": {
+                    "ref": "./",
+                    "tf": 0.08333333333333333
+                  }
+                }
+              }
+            }
+          }
+        },
+        "o": {
+          "docs": {},
+          "p": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "i": {
+                "docs": {},
+                "o": {
+                  "docs": {},
+                  "n": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.08333333333333333
+                      },
+                      "guide/advanced/options.html": {
+                        "ref": "guide/advanced/options.html",
+                        "tf": 10.041666666666666
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "u": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "p": {
+                "docs": {},
+                "u": {
+                  "docs": {},
+                  "t": {
+                    "docs": {
+                      "guide/advanced/options.html": {
+                        "ref": "guide/advanced/options.html",
+                        "tf": 0.08333333333333333
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "s": {
+          "docs": {},
+          "t": {
+            "docs": {},
+            "a": {
+              "docs": {},
+              "r": {
+                "docs": {},
+                "t": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.08333333333333333
+                    },
+                    "guide/getting-started.html": {
+                      "ref": "guide/getting-started.html",
+                      "tf": 5.0476190476190474
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "a": {
+            "docs": {},
+            "m": {
+              "docs": {},
+              "p": {
+                "docs": {},
+                "l": {
+                  "docs": {
+                    "guide/getting-started.html": {
+                      "ref": "guide/getting-started.html",
+                      "tf": 0.047619047619047616
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "e": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "v": {
+                "docs": {
+                  "guide/getting-started.html": {
+                    "ref": "guide/getting-started.html",
+                    "tf": 0.09523809523809523
+                  }
+                }
+              }
+            },
+            "c": {
+              "docs": {},
+              "o": {
+                "docs": {},
+                "n": {
+                  "docs": {},
+                  "d": {
+                    "docs": {
+                      "guide/advanced/options.html": {
+                        "ref": "guide/advanced/options.html",
+                        "tf": 0.041666666666666664
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "e": {
+              "docs": {
+                "guide/advanced/options.html": {
+                  "ref": "guide/advanced/options.html",
+                  "tf": 0.041666666666666664
+                }
+              }
+            }
+          }
+        },
+        "t": {
+          "docs": {},
+          "e": {
+            "docs": {},
+            "s": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "s": {
+                  "docs": {},
+                  ".": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.08333333333333333
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "m": {
+              "docs": {},
+              "p": {
+                "docs": {},
+                "l": {
+                  "docs": {},
+                  "a": {
+                    "docs": {},
+                    "t": {
+                      "docs": {
+                        "guide/advanced/options.html": {
+                          "ref": "guide/advanced/options.html",
+                          "tf": 0.041666666666666664
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "a": {
+            "docs": {},
+            "g": {
+              "docs": {
+                "guide/advanced/options.html": {
+                  "ref": "guide/advanced/options.html",
+                  "tf": 0.041666666666666664
+                }
+              }
+            }
+          }
+        },
+        "=": {
+          "docs": {
+            "guide/getting-started.html": {
+              "ref": "guide/getting-started.html",
+              "tf": 0.047619047619047616
+            }
+          }
+        },
+        "c": {
+          "docs": {},
+          "o": {
+            "docs": {},
+            "m": {
+              "docs": {},
+              "m": {
+                "docs": {},
+                "a": {
+                  "docs": {},
+                  "n": {
+                    "docs": {},
+                    "d": {
+                      "docs": {
+                        "guide/getting-started.html": {
+                          "ref": "guide/getting-started.html",
+                          "tf": 0.047619047619047616
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "n": {
+              "docs": {},
+              "s": {
+                "docs": {},
+                "t": {
+                  "docs": {
+                    "guide/getting-started.html": {
+                      "ref": "guide/getting-started.html",
+                      "tf": 0.047619047619047616
+                    }
+                  }
+                }
+              },
+              "t": {
+                "docs": {},
+                "a": {
+                  "docs": {},
+                  "i": {
+                    "docs": {},
+                    "n": {
+                      "docs": {
+                        "guide/advanced/options.html": {
+                          "ref": "guide/advanced/options.html",
+                          "tf": 0.041666666666666664
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "d": {
+          "docs": {},
+          "e": {
+            "docs": {},
+            "s": {
+              "docs": {},
+              "c": {
+                "docs": {},
+                "r": {
+                  "docs": {},
+                  "i": {
+                    "docs": {},
+                    "p": {
+                      "docs": {},
+                      "t": {
+                        "docs": {
+                          "guide/getting-started.html": {
+                            "ref": "guide/getting-started.html",
+                            "tf": 0.047619047619047616
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "f": {
+              "docs": {},
+              "a": {
+                "docs": {},
+                "u": {
+                  "docs": {},
+                  "l": {
+                    "docs": {},
+                    "t": {
+                      "docs": {},
+                      ".": {
+                        "docs": {
+                          "guide/advanced/options.html": {
+                            "ref": "guide/advanced/options.html",
+                            "tf": 0.041666666666666664
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "o": {
+            "docs": {},
+            "w": {
+              "docs": {},
+              "n": {
+                "docs": {},
+                "l": {
+                  "docs": {},
+                  "o": {
+                    "docs": {},
+                    "a": {
+                      "docs": {},
+                      "d": {
+                        "docs": {
+                          "guide/getting-started.html": {
+                            "ref": "guide/getting-started.html",
+                            "tf": 0.047619047619047616
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "i": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "e": {
+                "docs": {},
+                "c": {
+                  "docs": {},
+                  "t": {
+                    "docs": {},
+                    "o": {
+                      "docs": {},
+                      "r": {
+                        "docs": {},
+                        "i": {
+                          "docs": {
+                            "guide/advanced/options.html": {
+                              "ref": "guide/advanced/options.html",
+                              "tf": 0.041666666666666664
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "r": {
+          "docs": {},
+          "e": {
+            "docs": {},
+            "q": {
+              "docs": {},
+              "u": {
+                "docs": {},
+                "i": {
+                  "docs": {},
+                  "r": {
+                    "docs": {},
+                    "e": {
+                      "docs": {},
+                      "(": {
+                        "docs": {},
+                        "\"": {
+                          "docs": {},
+                          "h": {
+                            "docs": {},
+                            "o": {
+                              "docs": {},
+                              "n": {
+                                "docs": {},
+                                "k": {
+                                  "docs": {},
+                                  "i": {
+                                    "docs": {},
+                                    "t": {
+                                      "docs": {},
+                                      "\"": {
+                                        "docs": {},
+                                        ")": {
+                                          "docs": {},
+                                          ";": {
+                                            "docs": {
+                                              "guide/getting-started.html": {
+                                                "ref": "guide/getting-started.html",
+                                                "tf": 0.047619047619047616
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "a": {
+            "docs": {},
+            "w": {
+              "docs": {
+                "guide/advanced/options.html": {
+                  "ref": "guide/advanced/options.html",
+                  "tf": 0.041666666666666664
+                }
+              }
+            }
+          }
+        },
+        "u": {
+          "docs": {},
+          "s": {
+            "docs": {},
+            "a": {
+              "docs": {},
+              "g": {
+                "docs": {
+                  "guide/getting-started.html": {
+                    "ref": "guide/getting-started.html",
+                    "tf": 0.047619047619047616
+                  }
+                }
+              }
+            }
+          }
+        },
+        "_": {
+          "docs": {},
+          "b": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "o": {
+                "docs": {},
+                "k": {
+                  "docs": {
+                    "guide/advanced/options.html": {
+                      "ref": "guide/advanced/options.html",
+                      "tf": 0.041666666666666664
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "k": {
+          "docs": {},
+          "e": {
+            "docs": {},
+            "p": {
+              "docs": {},
+              "t": {
+                "docs": {
+                  "guide/advanced/options.html": {
+                    "ref": "guide/advanced/options.html",
+                    "tf": 0.041666666666666664
+                  }
+                }
+              }
+            }
+          }
+        },
+        "p": {
+          "docs": {},
+          "a": {
+            "docs": {},
+            "g": {
+              "docs": {},
+              "e": {
+                "docs": {
+                  "guide/advanced/options.html": {
+                    "ref": "guide/advanced/options.html",
+                    "tf": 0.041666666666666664
+                  }
+                }
+              }
+            }
+          }
+        },
+        "q": {
+          "docs": {},
+          "u": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "e": {
+                  "docs": {},
+                  ".": {
+                    "docs": {
+                      "guide/advanced/options.html": {
+                        "ref": "guide/advanced/options.html",
+                        "tf": 0.041666666666666664
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "{": {
+          "docs": {},
+          "{": {
+            "docs": {
+              "guide/advanced/options.html": {
+                "ref": "guide/advanced/options.html",
+                "tf": 0.041666666666666664
+              }
+            }
+          }
+        },
+        "}": {
+          "docs": {},
+          "}": {
+            "docs": {
+              "guide/advanced/options.html": {
+                "ref": "guide/advanced/options.html",
+                "tf": 0.041666666666666664
+              }
+            }
+          }
+        },
+        "こ": {
+          "docs": {},
+          "れ": {
+            "docs": {},
+            "は": {
+              "docs": {},
+              "日": {
+                "docs": {},
+                "本": {
+                  "docs": {},
+                  "語": {
+                    "docs": {},
+                    "の": {
+                      "docs": {},
+                      "ペ": {
+                        "docs": {},
+                        "ー": {
+                          "docs": {},
+                          "ジ": {
+                            "docs": {},
+                            "で": {
+                              "docs": {},
+                              "す": {
+                                "docs": {},
+                                "。": {
+                                  "docs": {},
+                                  "は": {
+                                    "docs": {},
+                                    "じ": {
+                                      "docs": {},
+                                      "め": {
+                                        "docs": {},
+                                        "に": {
+                                          "docs": {},
+                                          "に": {
+                                            "docs": {},
+                                            "戻": {
+                                              "docs": {},
+                                              "る": {
+                                                "docs": {},
+                                                "。": {
+                                                  "docs": {
+                                                    "appendix/日本語.html": {
+                                                      "ref": "appendix/日本語.html",
+                                                      "tf": 0.25
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "日": {
+          "docs": {},
+          "本": {
+            "docs": {},
+            "語": {
+              "docs": {},
+              "の": {
+                "docs": {},
+                "ペ": {
+                  "docs": {},
+                  "ー": {
+                    "docs": {},
+                    "ジ": {
+                      "docs": {
+                        "appendix/日本語.html": {
+                          "ref": "appendix/日本語.html",
+                          "tf": 10.25
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "検": {
+          "docs": {},
+          "索": {
+            "docs": {},
+            "用": {
+              "docs": {},
+              "の": {
+                "docs": {},
+                "本": {
+                  "docs": {},
+                  "文": {
+                    "docs": {},
+                    "で": {
+                      "docs": {},
+                      "す": {
+                        "docs": {},
+                        "。": {
+                          "docs": {
+                            "appendix/日本語.html": {
+                              "ref": "appendix/日本語.html",
+                              "tf": 0.25
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "見": {
+          "docs": {},
+          "出": {
+            "docs": {},
+            "し": {
+              "docs": {
+                "appendix/日本語.html": {
+                  "ref": "appendix/日本語.html",
+                  "tf": 0.25
+                }
+              }
+            }
+          }
+        }
+      },
+      "length": 57
+    },
+    "corpusTokens": [
+      "=",
+      "_book",
+      "back",
+      "block.",
+      "book",
+      "book.product",
+      "build",
+      "built",
+      "command",
+      "const",
+      "contain",
+      "default.",
+      "descript",
+      "directori",
+      "download",
+      "escap",
+      "extern",
+      "file.",
+      "first",
+      "first.",
+      "fixtur",
+      "get",
+      "honkit",
+      "honkit.",
+      "insid",
+      "instal",
+      "integr",
+      "introduct",
+      "introduction.",
+      "kept",
+      "link",
+      "option",
+      "output",
+      "page",
+      "quote.",
+      "raw",
+      "require(\"honkit\");",
+      "sampl",
+      "second",
+      "see",
+      "serv",
+      "start",
+      "tag",
+      "templat",
+      "tests.",
+      "usag",
+      "{{",
+      "}}",
+      "これは日本語のページです。はじめにに戻る。",
+      "日本語のページ",
+      "検索用の本文です。",
+      "見出し"
+    ],
+    "pipeline": [
+      "stopWordFilter",
+      "stemmer"
+    ]
+  },
+  "store": {
+    "./": {
+      "url": "./",
+      "title": "Introduction",
+      "keywords": "",
+      "body": "Introduction\nThis book is a fixture for integration tests. It is built with HonKit.\n\nGetting started\nOptions\nExternal link\n\n\n"
+    },
+    "guide/getting-started.html": {
+      "url": "guide/getting-started.html",
+      "title": "Getting started",
+      "summary": "How to start using the fixture book",
+      "keywords": "",
+      "body": "Getting started\nBack to the introduction.\nInstall\nconst honkit = require(\"honkit\");\n\nUsage\n\n\n\nCommand\nDescription\n\n\n\n\nbuild\nBuild a book\n\n\nserve\nServe a book\n\n\n\nDownload the sample file.\n\n"
+    },
+    "guide/advanced/options.html": {
+      "url": "guide/advanced/options.html",
+      "title": "Options",
+      "keywords": "",
+      "body": "Options\nSee Install first.\nOutput\nThe output directory is _book by default.\n\nA page can contain a quote.\n\n\nFirst\nSecond\n\nEscaping\nA template tag like {{ book.product }} is kept inside a raw block.\n"
+    },
+    "appendix/日本語.html": {
+      "url": "appendix/日本語.html",
+      "title": "日本語のページ",
+      "keywords": "",
+      "body": "日本語のページ\nこれは日本語のページです。はじめにに戻る。\n見出し\n検索用の本文です。\n"
+    }
+  }
+}

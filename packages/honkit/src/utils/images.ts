@@ -3,7 +3,7 @@ import fs from "./fs";
 
 // Converts a inline data: to png file
 function convertInlinePNG(source, dest) {
-    if (!/^data:image\/png/.test(source)) return Promise.reject(new Error("Source is not a PNG data-uri"));
+    if (!source.startsWith("data:image/png")) return Promise.reject(new Error("Source is not a PNG data-uri"));
 
     const base64data = source.split("data:image/png;base64,")[1];
     const buf = Buffer.from(base64data, "base64");
