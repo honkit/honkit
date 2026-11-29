@@ -1,0 +1,441 @@
+
+<!DOCTYPE HTML>
+<html lang="en" >
+    <head>
+        <meta charset="UTF-8">
+        <title>Variables · Templating Fixture</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="Variables of book.json and of the page">
+        <meta name="generator" content="HonKit <VERSION>">
+        
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="include.html" />
+    
+    
+    <link rel="prev" href="./" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="Type to search" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    Introduction
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter active" data-level="1.2" data-path="variables.html">
+            
+                <a href="variables.html">
+            
+                    
+                    Variables
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="1.3" data-path="include.html">
+            
+                <a href="include.html">
+            
+                    
+                    Include
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="1.4" data-path="extends.html">
+            
+                <a href="extends.html">
+            
+                    
+                    Extends
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="1.5" data-path="raw.html">
+            
+                <a href="raw.html">
+            
+                    
+                    Raw
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="1.6" data-path="chapter/">
+            
+                <a href="chapter/">
+            
+                    
+                    Chapter
+            
+                </a>
+            
+
+            
+            <ul class="articles">
+                
+    
+        <li class="chapter " data-level="1.6.1" data-path="chapter/nested.html">
+            
+                <a href="chapter/nested.html">
+            
+                    
+                    Nested include
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+            </ul>
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            Published with HonKit
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+<div class="fixture-layout-override" data-page="variables.md">Layout of the book: Templating Fixture</div>
+
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >Variables</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="variables">Variables</h1>
+<ul>
+<li>book.product: HonKit</li>
+<li>book.version: 1.2.3</li>
+<li>book.links.home: <a href="https://honkit.netlify.app/" target="_blank">https://honkit.netlify.app/</a></li>
+<li>page.title: Variables</li>
+<li>page.description: Variables of book.json and of the page</li>
+<li>page.custom: a value from the front matter</li>
+<li>file.path: variables.md</li>
+<li>config.title: Templating Fixture</li>
+<li>undefined variable: ""</li>
+</ul>
+<h2 id="loop-and-condition">Loop and condition</h2>
+<ul>
+<li><p>feature 1: INCLUDE</p>
+</li>
+<li><p>feature 2: EXTENDS</p>
+</li>
+<li><p>feature 3: RAW</p>
+</li>
+</ul>
+<p>The version matches.</p>
+<p>Local: a variable set in the page</p>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="./" class="navigation navigation-prev " aria-label="Previous page: Introduction">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="include.html" class="navigation navigation-next " aria-label="Next page: Include">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">
+{
+  "page": {
+    "description": "Variables of book.json and of the page",
+    "custom": "a value from the front matter",
+    "title": "Variables",
+    "level": "1.2",
+    "depth": 1,
+    "next": {
+      "title": "Include",
+      "level": "1.3",
+      "depth": 1,
+      "path": "include.md",
+      "ref": "include.md",
+      "articles": []
+    },
+    "previous": {
+      "title": "Introduction",
+      "level": "1.1",
+      "depth": 1,
+      "path": "README.md",
+      "ref": "README.md",
+      "articles": []
+    },
+    "dir": "ltr"
+  },
+  "config": {
+    "plugins": [],
+    "styles": {
+      "website": "styles/website.css",
+      "pdf": "styles/pdf.css",
+      "epub": "styles/epub.css",
+      "mobi": "styles/mobi.css",
+      "ebook": "styles/ebook.css",
+      "print": "styles/print.css"
+    },
+    "pluginsConfig": {
+      "highlight": {},
+      "search": {},
+      "lunr": {
+        "maxIndexSize": 1000000,
+        "ignoreSpecialCharacters": false
+      },
+      "fontsettings": {
+        "theme": "white",
+        "family": "sans",
+        "size": 2
+      },
+      "theme-default": {
+        "styles": {
+          "website": "styles/website.css",
+          "pdf": "styles/pdf.css",
+          "epub": "styles/epub.css",
+          "mobi": "styles/mobi.css",
+          "ebook": "styles/ebook.css",
+          "print": "styles/print.css"
+        },
+        "showLevel": false
+      }
+    },
+    "theme": "default",
+    "pdf": {
+      "pageNumbers": true,
+      "fontSize": 12,
+      "fontFamily": "Arial",
+      "paperSize": "a4",
+      "chapterMark": "pagebreak",
+      "pageBreaksBefore": "/",
+      "margin": {
+        "right": 62,
+        "left": 62,
+        "top": 56,
+        "bottom": 56
+      },
+      "embedFonts": false
+    },
+    "structure": {
+      "langs": "LANGS.md",
+      "readme": "README.md",
+      "glossary": "GLOSSARY.md",
+      "summary": "SUMMARY.md"
+    },
+    "variables": {
+      "product": "HonKit",
+      "version": "1.2.3",
+      "features": [
+        "include",
+        "extends",
+        "raw"
+      ],
+      "links": {
+        "home": "https://honkit.netlify.app/"
+      }
+    },
+    "title": "Templating Fixture",
+    "language": "en",
+    "gitbook": "*",
+    "description": "Templates in pages and in the theme layout"
+  },
+  "file": {
+    "path": "variables.md",
+    "mtime": "<MTIME>",
+    "type": "markdown"
+  },
+  "gitbook": {
+    "version": "<VERSION>",
+    "time": "<TIME>"
+  },
+  "basePath": ".",
+  "book": {
+    "language": ""
+  }
+}
+</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
+</html>
+

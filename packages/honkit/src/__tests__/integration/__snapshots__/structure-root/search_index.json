@@ -1,0 +1,191 @@
+{
+  "index": {
+    "corpusTokens": [
+      "book",
+      "chapter",
+      "content",
+      "docs/.",
+      "introduct"
+    ],
+    "documentStore": {
+      "length": 2,
+      "store": {
+        "./": [
+          "book",
+          "chapter",
+          "content",
+          "docs/.",
+          "introduct"
+        ],
+        "chapter/page.html": [
+          "chapter"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "boost": 10,
+        "name": "title"
+      },
+      {
+        "boost": 15,
+        "name": "keywords"
+      },
+      {
+        "boost": 1,
+        "name": "body"
+      }
+    ],
+    "pipeline": [
+      "stopWordFilter",
+      "stemmer"
+    ],
+    "ref": "url",
+    "tokenStore": {
+      "length": 6,
+      "root": {
+        "b": {
+          "docs": {},
+          "o": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "k": {
+                "docs": {
+                  "./": {
+                    "ref": "./",
+                    "tf": 0.2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "c": {
+          "docs": {},
+          "h": {
+            "a": {
+              "docs": {},
+              "p": {
+                "docs": {},
+                "t": {
+                  "docs": {},
+                  "e": {
+                    "docs": {},
+                    "r": {
+                      "docs": {
+                        "./": {
+                          "ref": "./",
+                          "tf": 0.2
+                        },
+                        "chapter/page.html": {
+                          "ref": "chapter/page.html",
+                          "tf": 11
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "docs": {}
+          },
+          "o": {
+            "docs": {},
+            "n": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "e": {
+                  "docs": {},
+                  "n": {
+                    "docs": {},
+                    "t": {
+                      "docs": {
+                        "./": {
+                          "ref": "./",
+                          "tf": 0.2
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "d": {
+          "docs": {},
+          "o": {
+            "c": {
+              "docs": {},
+              "s": {
+                "/": {
+                  ".": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.2
+                      }
+                    }
+                  },
+                  "docs": {}
+                },
+                "docs": {}
+              }
+            },
+            "docs": {}
+          }
+        },
+        "docs": {},
+        "i": {
+          "docs": {},
+          "n": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "r": {
+                "docs": {},
+                "o": {
+                  "d": {
+                    "docs": {},
+                    "u": {
+                      "c": {
+                        "docs": {},
+                        "t": {
+                          "docs": {
+                            "./": {
+                              "ref": "./",
+                              "tf": 10.2
+                            }
+                          }
+                        }
+                      },
+                      "docs": {}
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "version": "0.5.12"
+  },
+  "store": {
+    "./": {
+      "body": "Introduction\nThe content of the book is in docs/.\nChapter\n",
+      "keywords": "",
+      "title": "Introduction",
+      "url": "./"
+    },
+    "chapter/page.html": {
+      "body": "Chapter\n\n",
+      "keywords": "",
+      "title": "Chapter",
+      "url": "chapter/page.html"
+    }
+  }
+}

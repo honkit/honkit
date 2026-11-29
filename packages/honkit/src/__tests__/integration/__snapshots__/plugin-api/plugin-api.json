@@ -1,0 +1,1062 @@
+{
+  "blocks": [
+    {
+      "argument": {
+        "args": [
+          "positional"
+        ],
+        "blocks": [],
+        "body": "\nThe **body** of the block.\n",
+        "kwargs": {
+          "__keywords": true,
+          "key": "value"
+        },
+        "name": null
+      },
+      "name": "record",
+      "this": {
+        "keys": {
+          "book": "[Object]",
+          "config": "[Object]",
+          "contentLink": "[Function]",
+          "ctx": "[Object]",
+          "generator": "website",
+          "getPageByPath": "[Function]",
+          "gitbook": "[Object]",
+          "honkit": "[Object]",
+          "isLanguageBook": "[Function]",
+          "isMultilingual": "[Function]",
+          "isSubBook": "[Function]",
+          "log": "[Object]",
+          "navigation": "[Object]",
+          "options": "[Object]",
+          "output": "[Object]",
+          "readFile": "[Function]",
+          "readFileAsString": "[Function]",
+          "renderBlock": "[Function]",
+          "renderInline": "[Function]",
+          "resolve": "[Function]",
+          "summary": "[Object]",
+          "template": "[Object]"
+        },
+        "templateContext": {
+          "book": {
+            "language": "[undefined]",
+            "product": "HonKit"
+          },
+          "config": {
+            "gitbook": "*",
+            "pdf": {
+              "chapterMark": "pagebreak",
+              "embedFonts": false,
+              "fontFamily": "Arial",
+              "fontSize": 12,
+              "margin": {
+                "bottom": 56,
+                "left": 62,
+                "right": 62,
+                "top": 56
+              },
+              "pageBreaksBefore": "/",
+              "pageNumbers": true,
+              "paperSize": "a4"
+            },
+            "plugins": [
+              "recorder"
+            ],
+            "pluginsConfig": {
+              "fontsettings": {
+                "family": "sans",
+                "size": 2,
+                "theme": "white"
+              },
+              "highlight": {},
+              "lunr": {
+                "ignoreSpecialCharacters": false,
+                "maxIndexSize": 1000000
+              },
+              "recorder": {
+                "greeting": "hello"
+              },
+              "search": {},
+              "theme-default": {
+                "showLevel": false,
+                "styles": {
+                  "ebook": "styles/ebook.css",
+                  "epub": "styles/epub.css",
+                  "mobi": "styles/mobi.css",
+                  "pdf": "styles/pdf.css",
+                  "print": "styles/print.css",
+                  "website": "styles/website.css"
+                }
+              }
+            },
+            "structure": {
+              "glossary": "GLOSSARY.md",
+              "langs": "LANGS.md",
+              "readme": "README.md",
+              "summary": "SUMMARY.md"
+            },
+            "styles": {
+              "ebook": "styles/ebook.css",
+              "epub": "styles/epub.css",
+              "mobi": "styles/mobi.css",
+              "pdf": "styles/pdf.css",
+              "print": "styles/print.css",
+              "website": "styles/website.css"
+            },
+            "theme": "default",
+            "title": "Plugin API Fixture",
+            "variables": {
+              "product": "HonKit"
+            }
+          },
+          "file": {
+            "mtime": "<MTIME>",
+            "path": "README.md",
+            "type": "markdown"
+          },
+          "gitbook": {
+            "time": "<TIME>",
+            "version": "<VERSION>"
+          },
+          "glossary": {
+            "entries": {},
+            "file": "[undefined]"
+          },
+          "honkit": {
+            "time": "<TIME>",
+            "version": "<VERSION>"
+          },
+          "languages": "[undefined]",
+          "options": {
+            "directoryIndex": true,
+            "prefix": "website",
+            "root": "<OUTPUT>"
+          },
+          "output": {
+            "name": "website"
+          },
+          "page": {
+            "content": "# Introduction\n\nA filter: {{ \"filtered\" | shout(\"!\") }}\n\n{% record \"positional\", key=\"value\" %}\nThe **body** of the block.\n{% endrecord %}\n",
+            "depth": 1,
+            "dir": "ltr",
+            "level": "1.1",
+            "next": {
+              "anchor": "[undefined]",
+              "articles": [
+                {
+                  "anchor": "[undefined]",
+                  "articles": [],
+                  "depth": 2,
+                  "level": "1.2.1",
+                  "path": "chapter/section.md",
+                  "ref": "chapter/section.md",
+                  "title": "Section",
+                  "url": "[undefined]"
+                }
+              ],
+              "depth": 1,
+              "level": "1.2",
+              "path": "chapter/README.md",
+              "ref": "chapter/README.md",
+              "title": "Chapter",
+              "url": "[undefined]"
+            },
+            "title": "Introduction"
+          },
+          "readme": {
+            "file": {
+              "mtime": "<MTIME>",
+              "path": "README.md",
+              "type": "markdown"
+            }
+          },
+          "summary": {
+            "file": {
+              "mtime": "<MTIME>",
+              "path": "SUMMARY.md",
+              "type": "markdown"
+            },
+            "parts": [
+              {
+                "articles": [
+                  {
+                    "anchor": "[undefined]",
+                    "articles": [],
+                    "depth": 1,
+                    "level": "1.1",
+                    "path": "README.md",
+                    "ref": "README.md",
+                    "title": "Introduction",
+                    "url": "[undefined]"
+                  },
+                  {
+                    "anchor": "[undefined]",
+                    "articles": [
+                      {
+                        "anchor": "[undefined]",
+                        "articles": [],
+                        "depth": 2,
+                        "level": "1.2.1",
+                        "path": "chapter/section.md",
+                        "ref": "chapter/section.md",
+                        "title": "Section",
+                        "url": "[undefined]"
+                      }
+                    ],
+                    "depth": 1,
+                    "level": "1.2",
+                    "path": "chapter/README.md",
+                    "ref": "chapter/README.md",
+                    "title": "Chapter",
+                    "url": "[undefined]"
+                  }
+                ],
+                "title": ""
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "filters": [
+    {
+      "arguments": [
+        "filtered",
+        "!"
+      ],
+      "name": "shout",
+      "this": {
+        "keys": {
+          "book": "[Getter]",
+          "config": "[Object]",
+          "contentLink": "[Function]",
+          "generator": "[Getter]",
+          "getPageByPath": "[Function]",
+          "gitbook": "[Object]",
+          "honkit": "[Object]",
+          "isLanguageBook": "[Function]",
+          "isMultilingual": "[Function]",
+          "isSubBook": "[Function]",
+          "log": "[Object]",
+          "navigation": "[Getter]",
+          "options": "[Getter]",
+          "output": "[Object]",
+          "readFile": "[Function]",
+          "readFileAsString": "[Function]",
+          "renderBlock": "[Function]",
+          "renderInline": "[Function]",
+          "resolve": "[Function]",
+          "summary": "[Object]",
+          "template": "[Object]"
+        },
+        "templateContext": "[undefined]"
+      }
+    }
+  ],
+  "hooks": [
+    {
+      "name": "init",
+      "this": {
+        "book": "[Getter]",
+        "config": {
+          "get": "[Function]",
+          "options": "[Getter]",
+          "set": "[Function]",
+          "values": {
+            "generator": "[Getter]",
+            "gitbook": "*",
+            "output": "[Getter]",
+            "pdf": {
+              "chapterMark": "pagebreak",
+              "embedFonts": false,
+              "fontFamily": "Arial",
+              "fontSize": 12,
+              "margin": {
+                "bottom": 56,
+                "left": 62,
+                "right": 62,
+                "top": 56
+              },
+              "pageBreaksBefore": "/",
+              "pageNumbers": true,
+              "paperSize": "a4"
+            },
+            "plugins": [
+              "recorder"
+            ],
+            "pluginsConfig": {
+              "fontsettings": {
+                "family": "sans",
+                "size": 2,
+                "theme": "white"
+              },
+              "highlight": {},
+              "lunr": {
+                "ignoreSpecialCharacters": false,
+                "maxIndexSize": 1000000
+              },
+              "recorder": {
+                "greeting": "hello"
+              },
+              "search": {},
+              "theme-default": {
+                "showLevel": false,
+                "styles": {
+                  "ebook": "styles/ebook.css",
+                  "epub": "styles/epub.css",
+                  "mobi": "styles/mobi.css",
+                  "pdf": "styles/pdf.css",
+                  "print": "styles/print.css",
+                  "website": "styles/website.css"
+                }
+              }
+            },
+            "structure": {
+              "glossary": "GLOSSARY.md",
+              "langs": "LANGS.md",
+              "readme": "README.md",
+              "summary": "SUMMARY.md"
+            },
+            "styles": {
+              "ebook": "styles/ebook.css",
+              "epub": "styles/epub.css",
+              "mobi": "styles/mobi.css",
+              "pdf": "styles/pdf.css",
+              "print": "styles/print.css",
+              "website": "styles/website.css"
+            },
+            "theme": "default",
+            "title": "Plugin API Fixture",
+            "variables": {
+              "product": "HonKit"
+            }
+          }
+        },
+        "contentLink": "[Function]",
+        "generator": "[Getter]",
+        "getPageByPath": "[Function]",
+        "gitbook": {
+          "version": "<VERSION>"
+        },
+        "honkit": {
+          "version": "<VERSION>"
+        },
+        "isLanguageBook": "[Function]",
+        "isMultilingual": "[Function]",
+        "isSubBook": "[Function]",
+        "log": {
+          "_write": "[Function]",
+          "debug": "[Function]",
+          "error": "[Function]",
+          "info": "[Function]",
+          "lastChar": "\n",
+          "logLevel": 3,
+          "warn": "[Function]"
+        },
+        "navigation": "[Getter]",
+        "options": "[Getter]",
+        "output": {
+          "copyFile": "[Function]",
+          "hasFile": "[Function]",
+          "name": "website",
+          "resolve": "[Function]",
+          "root": "[Function]",
+          "toURL": "[Function]",
+          "writeFile": "[Function]"
+        },
+        "readFile": "[Function]",
+        "readFileAsString": "[Function]",
+        "renderBlock": "[Function]",
+        "renderInline": "[Function]",
+        "resolve": "[Function]",
+        "summary": {
+          "getArticleByLevel": "[Function]",
+          "getArticleByPath": "[Function]",
+          "walk": "[Function]"
+        },
+        "template": {
+          "applyBlock": "[Function]"
+        }
+      }
+    },
+    {
+      "argument": {
+        "content": "# Introduction\n\nA filter: {{ \"filtered\" | shout(\"!\") }}\n\n{% record \"positional\", key=\"value\" %}\nThe **body** of the block.\n{% endrecord %}\n",
+        "depth": 1,
+        "dir": "ltr",
+        "level": "1.1",
+        "next": {
+          "anchor": "[undefined]",
+          "articles": [
+            {
+              "anchor": "[undefined]",
+              "articles": [],
+              "depth": 2,
+              "level": "1.2.1",
+              "path": "chapter/section.md",
+              "ref": "chapter/section.md",
+              "title": "Section",
+              "url": "[undefined]"
+            }
+          ],
+          "depth": 1,
+          "level": "1.2",
+          "path": "chapter/README.md",
+          "ref": "chapter/README.md",
+          "title": "Chapter",
+          "url": "[undefined]"
+        },
+        "path": "README.md",
+        "progress": "[Getter]",
+        "rawPath": "<BOOK>/README.md",
+        "sections": "[Getter]",
+        "title": "Introduction",
+        "type": "markdown"
+      },
+      "name": "page:before"
+    },
+    {
+      "argument": {
+        "articles": [
+          {
+            "anchor": "[undefined]",
+            "articles": [],
+            "depth": 2,
+            "level": "1.2.1",
+            "path": "chapter/section.md",
+            "ref": "chapter/section.md",
+            "title": "Section",
+            "url": "[undefined]"
+          }
+        ],
+        "content": "\n# Chapter\n\nSee the [section](section.md).\n",
+        "custom": "front matter value",
+        "depth": 1,
+        "description": "The description of the chapter",
+        "dir": "ltr",
+        "level": "1.2",
+        "next": {
+          "anchor": "[undefined]",
+          "articles": [],
+          "depth": 2,
+          "level": "1.2.1",
+          "path": "chapter/section.md",
+          "ref": "chapter/section.md",
+          "title": "Section",
+          "url": "[undefined]"
+        },
+        "path": "chapter/README.md",
+        "previous": {
+          "anchor": "[undefined]",
+          "articles": [],
+          "depth": 1,
+          "level": "1.1",
+          "path": "README.md",
+          "ref": "README.md",
+          "title": "Introduction",
+          "url": "[undefined]"
+        },
+        "progress": "[Getter]",
+        "rawPath": "<BOOK>/chapter/README.md",
+        "sections": "[Getter]",
+        "title": "Chapter",
+        "type": "markdown"
+      },
+      "name": "page:before"
+    },
+    {
+      "argument": {
+        "content": "# Section\n\nThe last page.\n",
+        "depth": 2,
+        "dir": "ltr",
+        "level": "1.2.1",
+        "path": "chapter/section.md",
+        "previous": {
+          "anchor": "[undefined]",
+          "articles": [
+            {
+              "anchor": "[undefined]",
+              "articles": [],
+              "depth": 2,
+              "level": "1.2.1",
+              "path": "chapter/section.md",
+              "ref": "chapter/section.md",
+              "title": "Section",
+              "url": "[undefined]"
+            }
+          ],
+          "depth": 1,
+          "level": "1.2",
+          "path": "chapter/README.md",
+          "ref": "chapter/README.md",
+          "title": "Chapter",
+          "url": "[undefined]"
+        },
+        "progress": "[Getter]",
+        "rawPath": "<BOOK>/chapter/section.md",
+        "sections": "[Getter]",
+        "title": "Section",
+        "type": "markdown"
+      },
+      "name": "page:before"
+    },
+    {
+      "argument": {
+        "content": "<h1>Introduction</h1>\n<p>A filter: FILTERED!</p>\n<p><div class=\"recorded\">The **body** of the block.</div></p>\n<p>Added by the page:before hook.</p>\n",
+        "depth": 1,
+        "dir": "ltr",
+        "level": "1.1",
+        "next": {
+          "anchor": "[undefined]",
+          "articles": [
+            {
+              "anchor": "[undefined]",
+              "articles": [],
+              "depth": 2,
+              "level": "1.2.1",
+              "path": "chapter/section.md",
+              "ref": "chapter/section.md",
+              "title": "Section",
+              "url": "[undefined]"
+            }
+          ],
+          "depth": 1,
+          "level": "1.2",
+          "path": "chapter/README.md",
+          "ref": "chapter/README.md",
+          "title": "Chapter",
+          "url": "[undefined]"
+        },
+        "path": "README.md",
+        "progress": "[Getter]",
+        "rawPath": "<BOOK>/README.md",
+        "sections": "[Getter]",
+        "title": "Introduction",
+        "type": "markdown"
+      },
+      "deprecated": {
+        "progress": {
+          "chapters": [
+            {
+              "done": true,
+              "index": 0,
+              "introduction": true,
+              "level": "1.1",
+              "next": {
+                "exists": true,
+                "external": false,
+                "level": "1.2",
+                "path": "chapter/README.md",
+                "title": "Chapter"
+              },
+              "path": "README.md",
+              "percent": 0,
+              "prev": {
+                "exists": true,
+                "external": false,
+                "level": "1.2.1",
+                "path": "chapter/section.md",
+                "title": "Section"
+              },
+              "title": "Introduction"
+            },
+            {
+              "done": false,
+              "index": 1,
+              "introduction": false,
+              "level": "1.2",
+              "next": {
+                "exists": true,
+                "external": false,
+                "level": "1.2.1",
+                "path": "chapter/section.md",
+                "title": "Section"
+              },
+              "path": "chapter/README.md",
+              "percent": 50,
+              "prev": {
+                "exists": true,
+                "external": false,
+                "level": "1.1",
+                "path": "README.md",
+                "title": "Introduction"
+              },
+              "title": "Chapter"
+            },
+            {
+              "done": false,
+              "index": 2,
+              "introduction": false,
+              "level": "1.2.1",
+              "next": "[undefined]",
+              "path": "chapter/section.md",
+              "percent": 100,
+              "prev": {
+                "exists": true,
+                "external": false,
+                "level": "1.2",
+                "path": "chapter/README.md",
+                "title": "Chapter"
+              },
+              "title": "Section"
+            }
+          ],
+          "current": {
+            "done": true,
+            "index": 0,
+            "introduction": true,
+            "level": "1.1",
+            "next": {
+              "exists": true,
+              "external": false,
+              "level": "1.2",
+              "path": "chapter/README.md",
+              "title": "Chapter"
+            },
+            "path": "README.md",
+            "percent": 0,
+            "prev": {
+              "exists": true,
+              "external": false,
+              "level": "1.2.1",
+              "path": "chapter/section.md",
+              "title": "Section"
+            },
+            "title": "Introduction"
+          },
+          "percent": 0,
+          "prevPercent": 0
+        },
+        "sections": [
+          {
+            "content": "<h1>Introduction</h1>\n<p>A filter: FILTERED!</p>\n<p><div class=\"recorded\">The **body** of the block.</div></p>\n<p>Added by the page:before hook.</p>\n",
+            "type": "normal"
+          }
+        ]
+      },
+      "name": "page"
+    },
+    {
+      "argument": {
+        "articles": [
+          {
+            "anchor": "[undefined]",
+            "articles": [],
+            "depth": 2,
+            "level": "1.2.1",
+            "path": "chapter/section.md",
+            "ref": "chapter/section.md",
+            "title": "Section",
+            "url": "[undefined]"
+          }
+        ],
+        "content": "<h1>Chapter</h1>\n<p>See the <a href=\"section.md\">section</a>.</p>\n<p>Added by the page:before hook.</p>\n",
+        "custom": "front matter value",
+        "depth": 1,
+        "description": "The description of the chapter",
+        "dir": "ltr",
+        "level": "1.2",
+        "next": {
+          "anchor": "[undefined]",
+          "articles": [],
+          "depth": 2,
+          "level": "1.2.1",
+          "path": "chapter/section.md",
+          "ref": "chapter/section.md",
+          "title": "Section",
+          "url": "[undefined]"
+        },
+        "path": "chapter/README.md",
+        "previous": {
+          "anchor": "[undefined]",
+          "articles": [],
+          "depth": 1,
+          "level": "1.1",
+          "path": "README.md",
+          "ref": "README.md",
+          "title": "Introduction",
+          "url": "[undefined]"
+        },
+        "progress": "[Getter]",
+        "rawPath": "<BOOK>/chapter/README.md",
+        "sections": "[Getter]",
+        "title": "Chapter",
+        "type": "markdown"
+      },
+      "deprecated": {
+        "progress": {
+          "chapters": [
+            {
+              "done": true,
+              "index": 0,
+              "introduction": true,
+              "level": "1.1",
+              "next": {
+                "exists": true,
+                "external": false,
+                "level": "1.2",
+                "path": "chapter/README.md",
+                "title": "Chapter"
+              },
+              "path": "README.md",
+              "percent": 0,
+              "prev": {
+                "exists": true,
+                "external": false,
+                "level": "1.2.1",
+                "path": "chapter/section.md",
+                "title": "Section"
+              },
+              "title": "Introduction"
+            },
+            {
+              "done": true,
+              "index": 1,
+              "introduction": false,
+              "level": "1.2",
+              "next": {
+                "exists": true,
+                "external": false,
+                "level": "1.2.1",
+                "path": "chapter/section.md",
+                "title": "Section"
+              },
+              "path": "chapter/README.md",
+              "percent": 50,
+              "prev": {
+                "exists": true,
+                "external": false,
+                "level": "1.1",
+                "path": "README.md",
+                "title": "Introduction"
+              },
+              "title": "Chapter"
+            },
+            {
+              "done": false,
+              "index": 2,
+              "introduction": false,
+              "level": "1.2.1",
+              "next": "[undefined]",
+              "path": "chapter/section.md",
+              "percent": 100,
+              "prev": {
+                "exists": true,
+                "external": false,
+                "level": "1.2",
+                "path": "chapter/README.md",
+                "title": "Chapter"
+              },
+              "title": "Section"
+            }
+          ],
+          "current": {
+            "done": true,
+            "index": 1,
+            "introduction": false,
+            "level": "1.2",
+            "next": {
+              "exists": true,
+              "external": false,
+              "level": "1.2.1",
+              "path": "chapter/section.md",
+              "title": "Section"
+            },
+            "path": "chapter/README.md",
+            "percent": 50,
+            "prev": {
+              "exists": true,
+              "external": false,
+              "level": "1.1",
+              "path": "README.md",
+              "title": "Introduction"
+            },
+            "title": "Chapter"
+          },
+          "percent": 50,
+          "prevPercent": 0
+        },
+        "sections": [
+          {
+            "content": "<h1>Chapter</h1>\n<p>See the <a href=\"section.md\">section</a>.</p>\n<p>Added by the page:before hook.</p>\n",
+            "type": "normal"
+          }
+        ]
+      },
+      "name": "page"
+    },
+    {
+      "argument": {
+        "content": "<h1>Section</h1>\n<p>The last page.</p>\n<p>Added by the page:before hook.</p>\n",
+        "depth": 2,
+        "dir": "ltr",
+        "level": "1.2.1",
+        "path": "chapter/section.md",
+        "previous": {
+          "anchor": "[undefined]",
+          "articles": [
+            {
+              "anchor": "[undefined]",
+              "articles": [],
+              "depth": 2,
+              "level": "1.2.1",
+              "path": "chapter/section.md",
+              "ref": "chapter/section.md",
+              "title": "Section",
+              "url": "[undefined]"
+            }
+          ],
+          "depth": 1,
+          "level": "1.2",
+          "path": "chapter/README.md",
+          "ref": "chapter/README.md",
+          "title": "Chapter",
+          "url": "[undefined]"
+        },
+        "progress": "[Getter]",
+        "rawPath": "<BOOK>/chapter/section.md",
+        "sections": "[Getter]",
+        "title": "Section",
+        "type": "markdown"
+      },
+      "deprecated": {
+        "progress": {
+          "chapters": [
+            {
+              "done": true,
+              "index": 0,
+              "introduction": true,
+              "level": "1.1",
+              "next": {
+                "exists": true,
+                "external": false,
+                "level": "1.2",
+                "path": "chapter/README.md",
+                "title": "Chapter"
+              },
+              "path": "README.md",
+              "percent": 0,
+              "prev": {
+                "exists": true,
+                "external": false,
+                "level": "1.2.1",
+                "path": "chapter/section.md",
+                "title": "Section"
+              },
+              "title": "Introduction"
+            },
+            {
+              "done": true,
+              "index": 1,
+              "introduction": false,
+              "level": "1.2",
+              "next": {
+                "exists": true,
+                "external": false,
+                "level": "1.2.1",
+                "path": "chapter/section.md",
+                "title": "Section"
+              },
+              "path": "chapter/README.md",
+              "percent": 50,
+              "prev": {
+                "exists": true,
+                "external": false,
+                "level": "1.1",
+                "path": "README.md",
+                "title": "Introduction"
+              },
+              "title": "Chapter"
+            },
+            {
+              "done": true,
+              "index": 2,
+              "introduction": false,
+              "level": "1.2.1",
+              "next": "[undefined]",
+              "path": "chapter/section.md",
+              "percent": 100,
+              "prev": {
+                "exists": true,
+                "external": false,
+                "level": "1.2",
+                "path": "chapter/README.md",
+                "title": "Chapter"
+              },
+              "title": "Section"
+            }
+          ],
+          "current": {
+            "done": true,
+            "index": 2,
+            "introduction": false,
+            "level": "1.2.1",
+            "next": "[undefined]",
+            "path": "chapter/section.md",
+            "percent": 100,
+            "prev": {
+              "exists": true,
+              "external": false,
+              "level": "1.2",
+              "path": "chapter/README.md",
+              "title": "Chapter"
+            },
+            "title": "Section"
+          },
+          "percent": 100,
+          "prevPercent": 50
+        },
+        "sections": [
+          {
+            "content": "<h1>Section</h1>\n<p>The last page.</p>\n<p>Added by the page:before hook.</p>\n",
+            "type": "normal"
+          }
+        ]
+      },
+      "name": "page"
+    },
+    {
+      "api": {
+        "config.get(\"not.found\", \"default\")": "default",
+        "config.get(\"pluginsConfig.recorder\")": {
+          "greeting": "hello"
+        },
+        "config.get(\"title\")": "Plugin API Fixture",
+        "getPageByPath(\"chapter/README.md\")": {
+          "articles": [
+            {
+              "anchor": "[undefined]",
+              "articles": [],
+              "depth": 2,
+              "level": "1.2.1",
+              "path": "chapter/section.md",
+              "ref": "chapter/section.md",
+              "title": "Section",
+              "url": "[undefined]"
+            }
+          ],
+          "content": "\n# Chapter\n\nSee the [section](section.md).\n",
+          "custom": "front matter value",
+          "depth": 1,
+          "description": "The description of the chapter",
+          "dir": "ltr",
+          "level": "1.2",
+          "next": {
+            "anchor": "[undefined]",
+            "articles": [],
+            "depth": 2,
+            "level": "1.2.1",
+            "path": "chapter/section.md",
+            "ref": "chapter/section.md",
+            "title": "Section",
+            "url": "[undefined]"
+          },
+          "path": "chapter/README.md",
+          "previous": {
+            "anchor": "[undefined]",
+            "articles": [],
+            "depth": 1,
+            "level": "1.1",
+            "path": "README.md",
+            "ref": "README.md",
+            "title": "Introduction",
+            "url": "[undefined]"
+          },
+          "progress": "[Getter]",
+          "rawPath": "<BOOK>/chapter/README.md",
+          "sections": "[Getter]",
+          "title": "Chapter",
+          "type": "markdown"
+        },
+        "getPageByPath(\"not-found.md\")": "[undefined]",
+        "isLanguageBook()": false,
+        "isMultilingual()": false,
+        "output.hasFile(\"not-found.txt\")": false,
+        "output.hasFile(\"written-by-plugin.txt\")": true,
+        "output.name": "website",
+        "output.resolve(\"a/b.html\")": "<OUTPUT>/a/b.html",
+        "output.root()": "<OUTPUT>",
+        "output.toURL(\"chapter/README.md\")": "chapter/",
+        "output.toURL(\"chapter/section.md\")": "chapter/section.html",
+        "readFile(\"SUMMARY.md\")": "[Buffer: # Summary\n\n- [Introduction](README.md)\n- [Chapter](chapter/README.md)\n    - [Section](chapter/section.md)\n]",
+        "readFileAsString(\"SUMMARY.md\")": "# Summary\n\n- [Introduction](README.md)\n- [Chapter](chapter/README.md)\n    - [Section](chapter/section.md)\n",
+        "renderBlock(\"markdown\", \"**bold**\")": "<p><strong>bold</strong></p>\n",
+        "renderInline(\"markdown\", \"**bold**\")": "<strong>bold</strong>",
+        "resolve(\"README.md\")": "<BOOK>/README.md"
+      },
+      "deprecatedApi": {
+        "book === this": true,
+        "config.options === config.values": true,
+        "config.values.generator": "website",
+        "config.values.output": "<OUTPUT>",
+        "contentLink(\"chapter/README.md\")": "chapter/",
+        "generator": "website",
+        "isSubBook()": false,
+        "navigation": {
+          "README.md": {
+            "index": 0,
+            "introduction": true,
+            "level": "1.1",
+            "next": {
+              "exists": true,
+              "external": false,
+              "level": "1.2",
+              "path": "chapter/README.md",
+              "title": "Chapter"
+            },
+            "prev": {
+              "exists": true,
+              "external": false,
+              "level": "1.2.1",
+              "path": "chapter/section.md",
+              "title": "Section"
+            },
+            "title": "Introduction"
+          },
+          "chapter/README.md": {
+            "index": 1,
+            "introduction": false,
+            "level": "1.2",
+            "next": {
+              "exists": true,
+              "external": false,
+              "level": "1.2.1",
+              "path": "chapter/section.md",
+              "title": "Section"
+            },
+            "prev": {
+              "exists": true,
+              "external": false,
+              "level": "1.1",
+              "path": "README.md",
+              "title": "Introduction"
+            },
+            "title": "Chapter"
+          },
+          "chapter/section.md": {
+            "index": 2,
+            "introduction": false,
+            "level": "1.2.1",
+            "next": "[undefined]",
+            "prev": {
+              "exists": true,
+              "external": false,
+              "level": "1.2",
+              "path": "chapter/README.md",
+              "title": "Chapter"
+            },
+            "title": "Section"
+          }
+        },
+        "options === config.values": true
+      },
+      "name": "finish:before"
+    },
+    {
+      "name": "finish"
+    }
+  ]
+}
