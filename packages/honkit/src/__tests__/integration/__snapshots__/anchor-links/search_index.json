@@ -1,22 +1,30 @@
 {
   "index": {
-    "version": "0.5.12",
-    "fields": [
-      {
-        "name": "title",
-        "boost": 10
-      },
-      {
-        "name": "keywords",
-        "boost": 15
-      },
-      {
-        "name": "body",
-        "boost": 1
-      }
+    "corpusTokens": [
+      "anchor",
+      "anoth",
+      "break",
+      "file",
+      "head",
+      "html",
+      "id",
+      "introduct",
+      "line",
+      "link",
+      "make",
+      "multi",
+      "newlin",
+      "newlines.",
+      "page",
+      "path",
+      "plugin",
+      "sever",
+      "space",
+      "text,",
+      "written"
     ],
-    "ref": "url",
     "documentStore": {
+      "length": 2,
       "store": {
         "./": [
           "anchor",
@@ -45,16 +53,33 @@
           "head",
           "page"
         ]
-      },
-      "length": 2
+      }
     },
+    "fields": [
+      {
+        "boost": 10,
+        "name": "title"
+      },
+      {
+        "boost": 15,
+        "name": "keywords"
+      },
+      {
+        "boost": 1,
+        "name": "body"
+      }
+    ],
+    "pipeline": [
+      "stopWordFilter",
+      "stemmer"
+    ],
+    "ref": "url",
     "tokenStore": {
+      "length": 23,
       "root": {
-        "docs": {},
         "a": {
           "docs": {},
           "n": {
-            "docs": {},
             "c": {
               "docs": {},
               "h": {
@@ -72,6 +97,7 @@
                 }
               }
             },
+            "docs": {},
             "o": {
               "docs": {},
               "t": {
@@ -93,7 +119,6 @@
           "r": {
             "docs": {},
             "e": {
-              "docs": {},
               "a": {
                 "docs": {},
                 "k": {
@@ -104,10 +129,12 @@
                     }
                   }
                 }
-              }
+              },
+              "docs": {}
             }
           }
         },
+        "docs": {},
         "f": {
           "docs": {},
           "i": {
@@ -128,9 +155,7 @@
         "h": {
           "docs": {},
           "e": {
-            "docs": {},
             "a": {
-              "docs": {},
               "d": {
                 "docs": {
                   "./": {
@@ -142,8 +167,10 @@
                     "tf": 0.5
                   }
                 }
-              }
-            }
+              },
+              "docs": {}
+            },
+            "docs": {}
           },
           "t": {
             "docs": {},
@@ -161,7 +188,6 @@
           }
         },
         "i": {
-          "docs": {},
           "d": {
             "docs": {
               "./": {
@@ -170,6 +196,7 @@
               }
             }
           },
+          "docs": {},
           "n": {
             "docs": {},
             "t": {
@@ -177,11 +204,9 @@
               "r": {
                 "docs": {},
                 "o": {
-                  "docs": {},
                   "d": {
                     "docs": {},
                     "u": {
-                      "docs": {},
                       "c": {
                         "docs": {},
                         "t": {
@@ -192,9 +217,11 @@
                             }
                           }
                         }
-                      }
+                      },
+                      "docs": {}
                     }
-                  }
+                  },
+                  "docs": {}
                 }
               }
             }
@@ -226,7 +253,6 @@
           }
         },
         "m": {
-          "docs": {},
           "a": {
             "docs": {},
             "k": {
@@ -241,6 +267,7 @@
               }
             }
           },
+          "docs": {},
           "u": {
             "docs": {},
             "l": {
@@ -279,7 +306,6 @@
                     "e": {
                       "docs": {},
                       "s": {
-                        "docs": {},
                         ".": {
                           "docs": {
                             "./": {
@@ -287,7 +313,8 @@
                               "tf": 0.034482758620689655
                             }
                           }
-                        }
+                        },
+                        "docs": {}
                       }
                     }
                   }
@@ -297,7 +324,6 @@
           }
         },
         "p": {
-          "docs": {},
           "a": {
             "docs": {},
             "g": {
@@ -327,6 +353,7 @@
               }
             }
           },
+          "docs": {},
           "l": {
             "docs": {},
             "u": {
@@ -368,9 +395,7 @@
             }
           },
           "p": {
-            "docs": {},
             "a": {
-              "docs": {},
               "c": {
                 "docs": {},
                 "e": {
@@ -381,8 +406,10 @@
                     }
                   }
                 }
-              }
-            }
+              },
+              "docs": {}
+            },
+            "docs": {}
           }
         },
         "t": {
@@ -392,7 +419,6 @@
             "x": {
               "docs": {},
               "t": {
-                "docs": {},
                 ",": {
                   "docs": {
                     "./": {
@@ -400,7 +426,8 @@
                       "tf": 0.034482758620689655
                     }
                   }
-                }
+                },
+                "docs": {}
               }
             }
           }
@@ -431,49 +458,22 @@
             }
           }
         }
-      },
-      "length": 23
+      }
     },
-    "corpusTokens": [
-      "anchor",
-      "anoth",
-      "break",
-      "file",
-      "head",
-      "html",
-      "id",
-      "introduct",
-      "line",
-      "link",
-      "make",
-      "multi",
-      "newlin",
-      "newlines.",
-      "page",
-      "path",
-      "plugin",
-      "sever",
-      "space",
-      "text,",
-      "written"
-    ],
-    "pipeline": [
-      "stopWordFilter",
-      "stemmer"
-    ]
+    "version": "0.5.12"
   },
   "store": {
     "./": {
-      "url": "./",
-      "title": "Introduction",
+      "body": "Introduction\nThe anchors plugin makes the id of a heading written in HTML on several lines from its text, so the id has newlines.\n\n    Multi-line heading\n\n\nLink with newlines\nLink to a heading in another page\nLink with a space\nLink to a file with a line break in the path\n",
       "keywords": "",
-      "body": "Introduction\nThe anchors plugin makes the id of a heading written in HTML on several lines from its text, so the id has newlines.\n\n    Multi-line heading\n\n\nLink with newlines\nLink to a heading in another page\nLink with a space\nLink to a file with a line break in the path\n"
+      "title": "Introduction",
+      "url": "./"
     },
     "other.html": {
-      "url": "other.html",
-      "title": "Other page",
+      "body": "Other page\nOther heading\n",
       "keywords": "",
-      "body": "Other page\nOther heading\n"
+      "title": "Other page",
+      "url": "other.html"
     }
   }
 }
