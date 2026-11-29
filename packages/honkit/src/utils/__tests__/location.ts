@@ -13,6 +13,7 @@ describe("LocationUtils", () => {
         expect(LocationUtils.isExternal("mailto:user@example.com")).toBe(true);
         expect(LocationUtils.isExternal("HTTPS://example.com")).toBe(true);
         expect(LocationUtils.isExternal(" https://example.com")).toBe(true);
+        expect(LocationUtils.isExternal("\u3000https://example.com")).toBe(false);
         expect(LocationUtils.isExternal("C:\\folder\\test.md")).toBe(true);
     });
 
@@ -49,6 +50,9 @@ describe("LocationUtils", () => {
         expect(LocationUtils.isAnchor("https://google.fr#test")).toBe(false);
         expect(LocationUtils.isAnchor("test.md#test")).toBe(false);
         expect(LocationUtils.isAnchor("#")).toBe(true);
+        expect(LocationUtils.isAnchor("\t#test\n")).toBe(true);
+        // Browsers read U+3000 as a part of the URL, not as a space around it
+        expect(LocationUtils.isAnchor("\u3000#test")).toBe(false);
         expect(LocationUtils.isAnchor("?q=1#test")).toBe(false);
         expect(LocationUtils.isAnchor("")).toBe(false);
         expect(LocationUtils.isAnchor(undefined)).toBe(false);

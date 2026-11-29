@@ -1,6 +1,14 @@
 import path from "path";
 
 /**
+ * Remove the spaces around a URL as browsers do for `href=" #anchor "`.
+ * Only C0 controls and the space (U+0000 to U+0020) are removed: U+3000 is a part of the URL.
+ */
+function trimSpaces(href: string): string {
+    return href.replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, "");
+}
+
+/**
  * Return the scheme of a URL in lower case: "https://example.com" -> "https"
  * Return undefined when the href has no scheme (relative path, anchor, "//example.com").
  *
@@ -12,7 +20,7 @@ function getScheme(href: unknown): string | undefined {
     if (typeof href !== "string") {
         return undefined;
     }
-    const match = /^\s*([a-z][a-z0-9+.-]*):/i.exec(href);
+    const match = /^([a-z][a-z0-9+.-]*):/i.exec(trimSpaces(href));
     return match ? match[1].toLowerCase() : undefined;
 }
 
@@ -34,7 +42,7 @@ function isRelative(href) {
 
 // Return true if the link is an achor
 function isAnchor(href) {
-    return typeof href === "string" && href.trimStart().startsWith("#");
+    return typeof href === "string" && trimSpaces(href).startsWith("#");
 }
 
 // Normalize a path to be a link
@@ -134,6 +142,7 @@ export default {
     isExternal: isExternal,
     isRelative: isRelative,
     isAnchor: isAnchor,
+    trimSpaces: trimSpaces,
     normalize: normalize,
     toAbsolute: toAbsolute,
     relative: relative,
