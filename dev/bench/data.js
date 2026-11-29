@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795929719596,
+  "lastUpdate": 1795930791639,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -14539,6 +14539,37 @@ window.BENCHMARK_DATA = {
             "range": "±1.23%",
             "unit": "ops/sec",
             "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2ebfb760845b7e45f5c0c7c632e9773a91622ee1",
+          "message": "feat(deps): update immutable to v4 (#611)\n\n<!-- claude-projects-attribution: {\"github_login\":\"azu\"} -->\n_Requested by **azu** · [project\nthread](https://claude.ai/code/project/chan_01FvVoMEtg1FrLMj68qGru4t?thread=cmsg_01FvVoMEtg1FrLMj68qGru4tBhuE8yBVd9BnDbCNrka13o)_\n\nCloses #231\n\nSupersedes #527. Re-lands #606 (reverted by #608 for the v7.1.0 release)\ntogether with the fixes that were in #607.\n\n## Summary\n\nThis updates `immutable` in `packages/honkit` from 3.8.4 to 4.3.9. It is\nthe first step of the staged upgrade (3.8.4 → v4 → v5). The build output\nstays the same: no website/ebook/json output snapshot changed.\n\nMost of the diff is types. v4 has stricter typings, so the model\n`Record` defaults now name their value types (for example\n`Immutable.List<string>()`). The runtime default values are the same.\n\nv4 also changed some runtime behavior. Each place below was found by a\nfailing test, and is changed so that it behaves like v3:\n\n| v4 change | Where it broke | Fix |\n| --- | --- | --- |\n| `merge()` no longer converts plain arrays to `List` | `preparePlugins`\nstored the plugin array as is, then `listSearchPaths` called\n`plugins.valueSeq()` | `Immutable.List(plugins)` |\n| `toArray()` on a keyed collection returns `[key, value]` entries |\n`generatePages` (pages `OrderedMap`) and multilingual `generateBook` |\n`valueSeq().toArray()` |\n| `Record` is no longer a collection (no `size`, `forEach`, ...) |\n`honkit parse` printed `undefined languages` (with v3, `languages.size`\nwas the number of record fields, 2) | `languages.getCount()` |\n| `Iterable` is renamed to `Collection` | `utils/promise.ts`,\n`models/page.ts`, `models/parser.ts` | `isCollection`,\n`Collection.Keyed/Indexed` |\n| A record field named like a `Record` method prints a warning |\n`Glossary` field `entries` printed `Cannot define Glossary with property\n\"entries\"...` on stderr on every build | rename the field (see below) |\n| `fromJS()` converts a plain object with a numeric `length` (e.g. front\nmatter `length: 0`) to a `List` | the JSON page became `[]` and lost its\ncontent | `utils/immutableCompat.ts#fromJS` with the v3 rule, used for\nfront matter, book.json and plugin config |\n| `mergeDeep()` concatenates Lists instead of merging by index | a\nlanguage book's array in book.json was appended to the parent's array;\nplugin defaults stayed in front of user values |\n`utils/immutableCompat.ts#mergeDeep` |\n| `toJS()` also deep-copies plain objects and arrays |\n`.map(encodeX).toJS()` in `json/` and `api/` copied every encoded\nsummary article again at each level, and broke the sharing of\n`encodeSummaryArticleWithCache` | `toArray()` / `toObject()`, which give\nthe same shallow result as v3 |\n\n### v3 crashes that this fixes\n\nThe new `user-data` fixture covers two inputs that stopped the build\nwith v3 (v7.1.0), checked with the v7.1.0 build:\n\n- A language book.json that overrides an inherited `variables` object\nwith an array: v3 threw `TypeError: Expected [K, V] tuple`. Now the\narray replaces the object. An inherited array is still merged by index,\nlike v3.\n- Front matter with a `constructor` key: v3 left the attributes\nunconverted and threw `attributes.toJS is not a function`. Now the page\nbuilds. Immutable.js drops the `constructor` key when it converts the\nattributes to an object (a guard against prototype pollution), so\n`page.constructor` is not set.\n\n### Changes visible from outside\n\n- The `Glossary` model's field `entries` is renamed to\n`glossaryEntries`. `getEntries()` and the plugin API (`glossary.entries`\nin the encoded JSON) are unchanged. Only code that calls `new\nGlossary().get(\"entries\")` on the exported model sees the change. This\nis the one line changed in `exports.integration.test.ts.snap`.\n- With v4, a `Record` created with an explicit `undefined` value returns\nthe field's default. I traced every such case in the test suite with a\npatched immutable build: `SummaryPart.title` / `SummaryArticle.title`\n(now `\"\"` instead of `undefined` when the SUMMARY has no part title) and\n`TemplateEngine.loader` / `context` in unit tests only. The theme checks\n`part.title` by truthiness, so the HTML does not change.\n\n### Not changed\n\n`@honkit/markup-it` stays on immutable 3.8.4. HonKit does not depend on\nit (only `@honkit/markdown` does), and its parser hits the `undefined` →\ndefault change in thousands of `Token` constructions, so it needs its\nown change.\n\n## Performance\n\n`scripts/perf/bench.mjs`, synthetic 200-page book, cold builds\n(`--reload`), Node.js 22, 4 CPUs, base and head built in sibling\nworktrees.\n\n| | base (master) | head |\n| --- | ---: | ---: |\n| average user CPU time (6 builds each) | 7.84s | 7.81s |\n| immutable.js self time in a `--cpu-prof` build (3 builds each) |\n372–443ms | 319–368ms |\n| render step `context` (`--profile`) | 383ms | 343ms |\n\nThe wall-clock median moved between -10% and +13% from run to run,\nincluding an A/A run of the same commit, so I used the CPU time. Before\nthe `toJS()` change, the `context` step was about 2x slower with v4\n(441ms → 854ms).\n\n## Test\n\n- `pnpm run build`, `vitest run` in `packages/honkit`: 93 files, 583\npassed, 3 skipped\n- New tests: `src/utils/__tests__/immutableCompat.ts`,\n`src/__tests__/integration/user-data.integration.test.ts`\n- `tsc --noEmit` with no errors\n- `@honkit/markup-it`, `@honkit/markdown`, `@honkit/asciidoc` tests pass\n(unchanged dependency)\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T05:38:59Z",
+          "tree_id": "862665137668965e34865c106d40e8dc6c848427",
+          "url": "https://github.com/honkit/honkit/commit/2ebfb760845b7e45f5c0c7c632e9773a91622ee1"
+        },
+        "date": 1795930790618,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.42,
+            "range": "±1.38%",
+            "unit": "ops/sec",
+            "extra": "6 samples"
           }
         ]
       }
