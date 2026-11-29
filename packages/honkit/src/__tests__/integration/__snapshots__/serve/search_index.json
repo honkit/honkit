@@ -1,22 +1,25 @@
 {
   "index": {
-    "version": "0.5.12",
-    "fields": [
-      {
-        "name": "title",
-        "boost": 10
-      },
-      {
-        "name": "keywords",
-        "boost": 15
-      },
-      {
-        "name": "body",
-        "boost": 1
-      }
+    "corpusTokens": [
+      "book.",
+      "chapter",
+      "chapter.",
+      "directory.",
+      "first",
+      "fixtur",
+      "guid",
+      "index",
+      "introduct",
+      "origin",
+      "page",
+      "serv",
+      "set",
+      "setup",
+      "text",
+      "up."
     ],
-    "ref": "url",
     "documentStore": {
+      "length": 4,
       "store": {
         "./": [
           "book.",
@@ -43,12 +46,30 @@
           "setup",
           "up."
         ]
-      },
-      "length": 4
+      }
     },
+    "fields": [
+      {
+        "boost": 10,
+        "name": "title"
+      },
+      {
+        "boost": 15,
+        "name": "keywords"
+      },
+      {
+        "boost": 1,
+        "name": "body"
+      }
+    ],
+    "pipeline": [
+      "stopWordFilter",
+      "stemmer"
+    ],
+    "ref": "url",
     "tokenStore": {
+      "length": 17,
       "root": {
-        "docs": {},
         "b": {
           "docs": {},
           "o": {
@@ -56,7 +77,6 @@
             "o": {
               "docs": {},
               "k": {
-                "docs": {},
                 ".": {
                   "docs": {
                     "./": {
@@ -64,11 +84,82 @@
                       "tf": 0.2
                     }
                   }
-                }
+                },
+                "docs": {}
               }
             }
           }
         },
+        "c": {
+          "docs": {},
+          "h": {
+            "a": {
+              "docs": {},
+              "p": {
+                "docs": {},
+                "t": {
+                  "docs": {},
+                  "e": {
+                    "docs": {},
+                    "r": {
+                      ".": {
+                        "docs": {
+                          "chapter.html": {
+                            "ref": "chapter.html",
+                            "tf": 0.25
+                          }
+                        }
+                      },
+                      "docs": {
+                        "chapter.html": {
+                          "ref": "chapter.html",
+                          "tf": 10.25
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "docs": {}
+          }
+        },
+        "d": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "e": {
+                "c": {
+                  "docs": {},
+                  "t": {
+                    "docs": {},
+                    "o": {
+                      "docs": {},
+                      "r": {
+                        "docs": {},
+                        "y": {
+                          ".": {
+                            "docs": {
+                              "guide/": {
+                                "ref": "guide/",
+                                "tf": 0.25
+                              }
+                            }
+                          },
+                          "docs": {}
+                        }
+                      }
+                    }
+                  }
+                },
+                "docs": {}
+              }
+            }
+          }
+        },
+        "docs": {},
         "f": {
           "docs": {},
           "i": {
@@ -106,36 +197,26 @@
             }
           }
         },
+        "g": {
+          "docs": {},
+          "u": {
+            "docs": {},
+            "i": {
+              "d": {
+                "docs": {
+                  "guide/": {
+                    "ref": "guide/",
+                    "tf": 10.25
+                  }
+                }
+              },
+              "docs": {}
+            }
+          }
+        },
         "i": {
           "docs": {},
           "n": {
-            "docs": {},
-            "t": {
-              "docs": {},
-              "r": {
-                "docs": {},
-                "o": {
-                  "docs": {},
-                  "d": {
-                    "docs": {},
-                    "u": {
-                      "docs": {},
-                      "c": {
-                        "docs": {},
-                        "t": {
-                          "docs": {
-                            "./": {
-                              "ref": "./",
-                              "tf": 10
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
             "d": {
               "docs": {},
               "e": {
@@ -149,11 +230,60 @@
                   }
                 }
               }
+            },
+            "docs": {},
+            "t": {
+              "docs": {},
+              "r": {
+                "docs": {},
+                "o": {
+                  "d": {
+                    "docs": {},
+                    "u": {
+                      "c": {
+                        "docs": {},
+                        "t": {
+                          "docs": {
+                            "./": {
+                              "ref": "./",
+                              "tf": 10
+                            }
+                          }
+                        }
+                      },
+                      "docs": {}
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "o": {
+          "docs": {},
+          "r": {
+            "docs": {},
+            "i": {
+              "docs": {},
+              "g": {
+                "docs": {},
+                "i": {
+                  "docs": {},
+                  "n": {
+                    "docs": {
+                      "chapter.html": {
+                        "ref": "chapter.html",
+                        "tf": 0.25
+                      }
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "p": {
-          "docs": {},
           "a": {
             "docs": {},
             "g": {
@@ -171,7 +301,8 @@
                 }
               }
             }
-          }
+          },
+          "docs": {}
         },
         "s": {
           "docs": {},
@@ -209,63 +340,6 @@
             }
           }
         },
-        "c": {
-          "docs": {},
-          "h": {
-            "docs": {},
-            "a": {
-              "docs": {},
-              "p": {
-                "docs": {},
-                "t": {
-                  "docs": {},
-                  "e": {
-                    "docs": {},
-                    "r": {
-                      "docs": {
-                        "chapter.html": {
-                          "ref": "chapter.html",
-                          "tf": 10.25
-                        }
-                      },
-                      ".": {
-                        "docs": {
-                          "chapter.html": {
-                            "ref": "chapter.html",
-                            "tf": 0.25
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "o": {
-          "docs": {},
-          "r": {
-            "docs": {},
-            "i": {
-              "docs": {},
-              "g": {
-                "docs": {},
-                "i": {
-                  "docs": {},
-                  "n": {
-                    "docs": {
-                      "chapter.html": {
-                        "ref": "chapter.html",
-                        "tf": 0.25
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
         "t": {
           "docs": {},
           "e": {
@@ -283,62 +357,9 @@
             }
           }
         },
-        "d": {
-          "docs": {},
-          "i": {
-            "docs": {},
-            "r": {
-              "docs": {},
-              "e": {
-                "docs": {},
-                "c": {
-                  "docs": {},
-                  "t": {
-                    "docs": {},
-                    "o": {
-                      "docs": {},
-                      "r": {
-                        "docs": {},
-                        "y": {
-                          "docs": {},
-                          ".": {
-                            "docs": {
-                              "guide/": {
-                                "ref": "guide/",
-                                "tf": 0.25
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "g": {
-          "docs": {},
-          "u": {
-            "docs": {},
-            "i": {
-              "docs": {},
-              "d": {
-                "docs": {
-                  "guide/": {
-                    "ref": "guide/",
-                    "tf": 10.25
-                  }
-                }
-              }
-            }
-          }
-        },
         "u": {
           "docs": {},
           "p": {
-            "docs": {},
             ".": {
               "docs": {
                 "guide/setup.html": {
@@ -346,59 +367,38 @@
                   "tf": 0.3333333333333333
                 }
               }
-            }
+            },
+            "docs": {}
           }
         }
-      },
-      "length": 17
+      }
     },
-    "corpusTokens": [
-      "book.",
-      "chapter",
-      "chapter.",
-      "directory.",
-      "first",
-      "fixtur",
-      "guid",
-      "index",
-      "introduct",
-      "origin",
-      "page",
-      "serv",
-      "set",
-      "setup",
-      "text",
-      "up."
-    ],
-    "pipeline": [
-      "stopWordFilter",
-      "stemmer"
-    ]
+    "version": "0.5.12"
   },
   "store": {
     "./": {
-      "url": "./",
-      "title": "Introduction",
+      "body": "Serve fixture\nThe first page of the book.\n",
       "keywords": "",
-      "body": "Serve fixture\nThe first page of the book.\n"
+      "title": "Introduction",
+      "url": "./"
     },
     "chapter.html": {
-      "url": "chapter.html",
-      "title": "Chapter",
+      "body": "Chapter\nThe original text of the chapter.\n",
       "keywords": "",
-      "body": "Chapter\nThe original text of the chapter.\n"
+      "title": "Chapter",
+      "url": "chapter.html"
     },
     "guide/": {
-      "url": "guide/",
-      "title": "Guide",
+      "body": "Guide\nThe index page of a directory.\n",
       "keywords": "",
-      "body": "Guide\nThe index page of a directory.\n"
+      "title": "Guide",
+      "url": "guide/"
     },
     "guide/setup.html": {
-      "url": "guide/setup.html",
-      "title": "Setup",
+      "body": "Setup\nHow to set up.\n",
       "keywords": "",
-      "body": "Setup\nHow to set up.\n"
+      "title": "Setup",
+      "url": "guide/setup.html"
     }
   }
 }
