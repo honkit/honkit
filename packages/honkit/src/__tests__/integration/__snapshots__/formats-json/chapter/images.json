@@ -1,0 +1,99 @@
+{
+  "summary": {
+    "file": {
+      "path": "SUMMARY.md",
+      "mtime": "<MTIME>",
+      "type": "markdown"
+    },
+    "parts": [
+      {
+        "title": "",
+        "articles": [
+          {
+            "title": "Introduction",
+            "level": "1.1",
+            "depth": 1,
+            "path": "README.md",
+            "ref": "README.md",
+            "articles": []
+          },
+          {
+            "title": "Images",
+            "level": "1.2",
+            "depth": 1,
+            "path": "chapter/images.md",
+            "ref": "chapter/images.md",
+            "articles": [
+              {
+                "title": "Code",
+                "level": "1.2.1",
+                "depth": 2,
+                "path": "chapter/code.md",
+                "ref": "chapter/code.md",
+                "articles": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "glossary": {
+    "entries": {}
+  },
+  "readme": {
+    "file": {
+      "path": "README.md",
+      "mtime": "<MTIME>",
+      "type": "markdown"
+    }
+  },
+  "gitbook": {
+    "version": "<VERSION>",
+    "time": "<TIME>"
+  },
+  "honkit": {
+    "version": "<VERSION>",
+    "time": "<TIME>"
+  },
+  "book": {},
+  "page": {
+    "title": "Images",
+    "level": "1.2",
+    "depth": 1,
+    "next": {
+      "title": "Code",
+      "level": "1.2.1",
+      "depth": 2,
+      "path": "chapter/code.md",
+      "ref": "chapter/code.md",
+      "articles": []
+    },
+    "previous": {
+      "title": "Introduction",
+      "level": "1.1",
+      "depth": 1,
+      "path": "README.md",
+      "ref": "README.md",
+      "articles": []
+    },
+    "articles": [
+      {
+        "title": "Code",
+        "level": "1.2.1",
+        "depth": 2,
+        "path": "chapter/code.md",
+        "ref": "chapter/code.md",
+        "articles": []
+      }
+    ],
+    "content": "<h1 id=\"images\">Images</h1>\n<p>The ebook format inlines the images of a page.</p>\n<h2 id=\"svg-file\">SVG file</h2>\n<p><img src=\"../images/logo.svg\" alt=\"logo\"></img></p>\n<h2 id=\"png-file\">PNG file</h2>\n<p><img src=\"../images/pixel.png\" alt=\"pixel\"></img></p>\n<h2 id=\"inline-svg\">Inline SVG</h2>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewbox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"8\" fill=\"#c04040\"></circle></svg>\n\n<h2 id=\"data-uri-png\">Data URI PNG</h2>\n<p><img alt=\"dot\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"></img></p>\n",
+    "dir": "ltr"
+  },
+  "file": {
+    "path": "chapter/images.md",
+    "mtime": "<MTIME>",
+    "type": "markdown"
+  },
+  "version": "3"
+}

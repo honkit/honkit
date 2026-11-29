@@ -10,6 +10,7 @@ import prepareAssets from "./prepareAssets";
 import generateAssets from "./generateAssets";
 import generatePages from "./generatePages";
 import type { Generator } from "./Generator";
+import { profileAsync } from "../utils/profile";
 
 const updateBookConfig = callHook.bind(
     null,
@@ -72,66 +73,82 @@ const generateMultipleLanguages = (generator: Generator, output: Output) => {
  * @return {Promise<Output>}
  */
 function processOutput(generator, output) {
+    // Wrap a step to measure it with `--profile`
+    const phase = (name: string, step: (output) => unknown) => (output) =>
+        profileAsync("phase", name, () => step(output));
     return Promise(output)
-        .then(preparePlugins)
-        .then(preparePages)
-        .then(prepareAssets)
-        .then(updateBookConfig)
+        .then(phase("output.preparePlugins", preparePlugins))
+        .then(phase("output.preparePages", preparePages))
+        .then(phase("output.prepareAssets", prepareAssets))
+        .then(phase("hook.config", updateBookConfig))
         .then(
-            callHook.bind(
-                null,
-                "init",
-                (output) => {
-                    return {};
-                },
-                (output) => {
-                    return output;
-                }
+            phase(
+                "hook.init",
+                callHook.bind(
+                    null,
+                    "init",
+                    (output) => {
+                        return {};
+                    },
+                    (output) => {
+                        return output;
+                    }
+                )
             )
         )
 
-        .then((output) => {
-            if (!generator.onInit) {
-                return output;
-            }
+        .then(
+            phase("generator.init", (output) => {
+                if (!generator.onInit) {
+                    return output;
+                }
 
-            return generator.onInit(output);
-        })
+                return generator.onInit(output);
+            })
+        )
 
-        .then((output) => generateAssets(generator, output))
-        .then((output) => generatePages(generator, output))
+        .then(phase("output.generateAssets", (output) => generateAssets(generator, output)))
+        .then(phase("output.generatePages", (output) => generatePages(generator, output)))
         .tap((output) => generateMultipleLanguages(generator, output))
         .then(
-            callHook.bind(
-                null,
-                "finish:before",
-                (output) => {
-                    return {};
-                },
-                (output) => {
-                    return output;
-                }
+            phase(
+                "hook.finish:before",
+                callHook.bind(
+                    null,
+                    "finish:before",
+                    (output) => {
+                        return {};
+                    },
+                    (output) => {
+                        return output;
+                    }
+                )
             )
         )
 
-        .then((output) => {
-            if (!generator.onFinish) {
-                return output;
-            }
-
-            return generator.onFinish(output);
-        })
-
         .then(
-            callHook.bind(
-                null,
-                "finish",
-                (output) => {
-                    return {};
-                },
-                (output) => {
+            phase("generator.finish", (output) => {
+                if (!generator.onFinish) {
                     return output;
                 }
+
+                return generator.onFinish(output);
+            })
+        )
+
+        .then(
+            phase(
+                "hook.finish",
+                callHook.bind(
+                    null,
+                    "finish",
+                    (output) => {
+                        return {};
+                    },
+                    (output) => {
+                        return output;
+                    }
+                )
             )
         );
 }

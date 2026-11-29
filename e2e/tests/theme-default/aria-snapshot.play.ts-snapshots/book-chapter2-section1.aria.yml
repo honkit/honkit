@@ -1,0 +1,71 @@
+- search:
+  - textbox "Type to search"
+- navigation:
+  - list:
+    - listitem:
+      - link "External Sidebar Link":
+        - /url: https://example.com/
+    - listitem
+    - listitem:
+      - link "Introduction":
+        - /url: ../
+    - listitem: Part I
+    - listitem:
+      - link "Chapter 1":
+        - /url: ../chapter1/
+      - list:
+        - listitem:
+          - link "Section 1.1":
+            - /url: ../chapter1/section1.html
+        - listitem:
+          - link "Section 1.2":
+            - /url: ../chapter1/section2.html
+    - listitem:
+      - link "Long Page":
+        - /url: ../long.html
+      - list:
+        - listitem:
+          - 'link "Long Page: Alpha"':
+            - /url: ../long.html#alpha
+        - listitem:
+          - 'link "Long Page: Beta"':
+            - /url: ../long.html#beta
+        - listitem:
+          - 'link "Long Page: Gamma"':
+            - /url: ../long.html#gamma
+    - listitem: Part II
+    - listitem:
+      - text: Chapter 2 without link
+      - list:
+        - listitem:
+          - link "Section 2.1":
+            - /url: section1.html
+    - listitem:
+      - link "Last Page":
+        - /url: ../last.html
+    - listitem: Downloads
+    - listitem:
+      - link "Download PDF":
+        - /url: ../download/handbook.pdf
+    - listitem
+    - listitem:
+      - link "Published with HonKit":
+        - /url: https://github.com/honkit/honkit
+- navigation:
+  - link "":
+    - /url: "#"
+  - link "Font Settings":
+    - /url: "#"
+    - text: 
+  - heading "Section 2.1" [level=1]:
+    - link "Section 2.1":
+      - /url: ..
+- main:
+  - heading "Section 2.1" [level=1]
+  - paragraph: Section 2.1 content under a chapter without link.
+- 'link "Previous page: Long Page"':
+  - /url: ../long.html
+  - text: 
+- 'link "Next page: Last Page"':
+  - /url: ../last.html
+  - text: 
