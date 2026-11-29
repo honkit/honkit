@@ -1,0 +1,10 @@
+{
+    "name": "honkit-plugin-promise-a",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Record the order of hooks and the promises that HonKit returns to a plugin",
+    "main": "index.js",
+    "engines": {
+        "honkit": "*"
+    }
+}

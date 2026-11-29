@@ -1,0 +1,19 @@
+{
+    "name": "honkit-plugin-promise-fail",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Fail in a hook or a block, as set by pluginsConfig",
+    "main": "index.js",
+    "engines": {
+        "honkit": "*"
+    },
+    "honkit": {
+        "properties": {
+            "mode": {
+                "type": "string",
+                "default": "none",
+                "description": "Where to fail: hook-throw, hook-reject, block-throw or post-reject"
+            }
+        }
+    }
+}

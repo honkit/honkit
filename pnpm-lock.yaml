@@ -367,6 +367,15 @@ importers:
       '@vitest/utils':
         specifier: ^4.1.12
         version: 4.1.12
+      honkit-plugin-promise-a:
+        specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-a
+        version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-a
+      honkit-plugin-promise-b:
+        specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-b
+        version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-b
+      honkit-plugin-promise-fail:
+        specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-fail
+        version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-fail
       honkit-plugin-recorder:
         specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder
         version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-recorder

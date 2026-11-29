@@ -22,6 +22,10 @@ Do not import internal modules in these tests, so that they keep working when th
 `plugin-api` is the contract of the plugin API.
 The plugin of the fixture (`honkit-plugin-recorder`) records the values that hooks, blocks and filters receive, and writes them to `plugin-api.json` in the output directory.
 
+`plugin-promise` is the contract of how HonKit handles promises with plugins.
+Its plugins (`honkit-plugin-promise-a` and `honkit-plugin-promise-b`) record the order of async hooks and block `post()` callbacks, the page that each hook receives, and the Q-style methods (`fail`, `fin`, `spread`, `tap`, `thenResolve`, `progress`, `nodeify`) of the promises that HonKit returns to a plugin. They write the records to `plugin-promise.json`.
+`failures/plugin-*` use `honkit-plugin-promise-fail` to check that a plugin error stops the build with its message.
+
 `exports.integration.test.ts` records the names that `require("honkit").default` exposes.
 
 ## Tests of `honkit serve`

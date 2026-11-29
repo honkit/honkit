@@ -1,0 +1,4 @@
+{
+    "title": "Plugin Promise Fixture",
+    "plugins": ["promise-a", "promise-b"]
+}

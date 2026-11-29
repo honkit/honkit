@@ -1,0 +1,9 @@
+{
+    "title": "Plugin failure: block-throw",
+    "plugins": ["promise-fail"],
+    "pluginsConfig": {
+        "promise-fail": {
+            "mode": "block-throw"
+        }
+    }
+}

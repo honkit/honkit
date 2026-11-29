@@ -1,0 +1,9 @@
+{
+    "title": "Plugin failure: post-reject",
+    "plugins": ["promise-fail"],
+    "pluginsConfig": {
+        "promise-fail": {
+            "mode": "post-reject"
+        }
+    }
+}
