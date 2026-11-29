@@ -9,7 +9,9 @@ class File extends Immutable.Record({
     path: String(),
 
     // Time when file data last modified
-    mtime: Date()
+    // NOTE: `Date()` (without `new`) returns a string. Kept as-is to preserve
+    // the existing default value; real files always set a Date via createFromStat.
+    mtime: Date() as unknown as Date
 }) {
     getPath(): string {
         return this.get("path");

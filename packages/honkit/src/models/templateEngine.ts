@@ -8,26 +8,26 @@ type Extensions = Immutable.Map<any, any>;
 class TemplateEngine extends Immutable.Record(
     {
         // Map of {TemplateBlock}
-        blocks: Immutable.Map(),
+        blocks: Immutable.Map() as Immutable.Collection<unknown, TemplateBlock>,
 
         // Map of Extension
-        extensions: Immutable.Map(),
+        extensions: Immutable.Map<string, any>(),
 
         // Map of filters: {string} name -> {Function} fn
-        filters: Immutable.Map(),
+        filters: Immutable.Map<string, Function>(),
 
         // Map of globals: {string} name -> {Mixed}
-        globals: Immutable.Map(),
+        globals: Immutable.Map<string, any>(),
 
         // Context for filters / blocks
         context: Object(),
 
         // Nunjucks loader
-        loader: new nunjucks.FileSystemLoader("views")
+        loader: new nunjucks.FileSystemLoader("views") as nunjucks.ILoaderAny | nunjucks.Loader
     },
     "TemplateEngine"
 ) {
-    getBlocks(): TemplateBlock {
+    getBlocks(): Immutable.Collection<unknown, TemplateBlock> {
         return this.get("blocks");
     }
 
@@ -40,10 +40,12 @@ class TemplateEngine extends Immutable.Record(
     }
 
     getShortcuts() {
-        return this.get("shortcuts");
+        // "shortcuts" is not a field of this record, so this always returns undefined.
+        // Kept for backward compatibility of the public model API.
+        return (this as Immutable.Record<any>).get("shortcuts");
     }
 
-    getLoader(): nunjucks.FileSystemLoader {
+    getLoader(): nunjucks.ILoaderAny | nunjucks.Loader {
         return this.get("loader");
     }
 
@@ -79,7 +81,7 @@ class TemplateEngine extends Immutable.Record(
         const extensions = this.getExtensions();
         const context = this.getContext();
 
-        const env = new nunjucks.Environment(loader, {
+        const env = new nunjucks.Environment(loader as nunjucks.ILoaderAny, {
             // Escaping is done after by the asciidoc/markdown parser
             autoescape: false,
 
@@ -104,6 +106,7 @@ class TemplateEngine extends Immutable.Record(
             const extName = block.getExtensionName();
             const Ext = block.toNunjucksExt(context, blocksOutput);
 
+            // @ts-expect-error: toNunjucksExt returns an extension class (constructor), typed as an instance
             env.addExtension(extName, new Ext());
         });
 
@@ -128,7 +131,7 @@ class TemplateEngine extends Immutable.Record(
      */
     static create(def: any): TemplateEngine {
         return new TemplateEngine({
-            blocks: Immutable.List(def.blocks || []),
+            blocks: Immutable.List<TemplateBlock>(def.blocks || []),
             extensions: Immutable.Map(def.extensions || {}),
             filters: Immutable.Map(def.filters || {}),
             globals: Immutable.Map(def.globals || {}),

@@ -15,7 +15,7 @@ class SummaryArticle extends Immutable.Record(
         level: String(),
         title: String(),
         ref: String(),
-        articles: Immutable.List()
+        articles: Immutable.List<SummaryArticle>()
     },
     "SummaryArticle"
 ) {
