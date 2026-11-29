@@ -1,7 +1,7 @@
 {
   "name": "@honkit/honkit-plugin-highlight",
   "description": "Default code highlighter for HonKit",
-  "version": "7.3.0",
+  "version": "8.0.0",
   "homepage": "https://github.com/honkit/honkit",
   "repository": {
     "type": "git",
