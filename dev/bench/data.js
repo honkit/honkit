@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795920280538,
+  "lastUpdate": 1795920704959,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -13979,6 +13979,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.32,
             "range": "±0.70%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d633954eb16e5cf400e66bb6f8eb6cd7f90a46bf",
+          "message": "test: add integration tests for templating and book structure (#591)\n\n<!-- claude-projects-attribution: {\"github_login\":\"azu\"} -->\n_Requested by **azu** · [project\nthread](https://claude.ai/code/project/chan_01FvVoMEtg1FrLMj68qGru4t?thread=cmsg_01FvVoMEtg1FrLMj68qGru4tJj13rFdcrLSrp2beAXbaso)_\n\nStep T6 of the test plan for the optimization program. It adds\nintegration tests for the template syntax in pages and for the layout of\na book, on top of the harness from #583. There is no issue to close for\nthis PR.\n\n## Fixtures\n\n| fixture | what it checks |\n| --- | --- |\n| `templating` | `include` (relative, from the book root, from a sub\nfolder, with a variable of the caller), `extends` with `block` and\n`super()`, `book.*` from `variables`, `page.*` from front matter,\n`file.path`, `config.title`, `for` / `if` / `set`, `raw`, and a\n`_layouts/website/page.html` of the book that extends the theme |\n| `templating-errors/unclosed-tag` | the build fails, and the error\nnames `broken.md` and the reason from the template engine |\n| `templating-errors/missing-include` | the build fails, and the error\nnames the file that does not exist |\n| `structure` | `structure.readme` / `structure.summary` with other\nnames, `.bookignore` (a folder and a glob), front matter `title` /\n`description`, pages and assets whose paths have Japanese and spaces |\n| `structure-root` | `root: \"./docs\"`: files outside `docs/` are not in\nthe output, and only the `.bookignore` next to `book.json` is read |\n\nThe error cases have no snapshot. The test checks the rejected error.\nThe template engine prints its whole state with `console.log` when a\npage fails, so the error test mutes `console.log` and `console.error` to\nkeep the output small.\n\n## Change to the harness\n\n`normalizeJson` in `@honkit/internal-test-utils` now sorts the keys of\nJSON objects. The order of arrays is kept.\n\nThe pages are rendered in parallel, so the key order of\n`search_index.json` changes between builds. The `templating` snapshot\nfailed about 1 in 6 runs with only reordered keys. The key order of a\nJSON object has no meaning, so it is not a part of the snapshot now.\nBecause of this, `__snapshots__/basic/search_index.json` changes in this\nPR: only the order of the keys changed, and the values are the same.\nAfter merging master (#589), the `formats-json` snapshots also change in\nkey order only. The masking of `mtime`, `version` and `time` from #589\nis kept.\n\n## Behavior found while writing the fixtures (not changed here)\n\n- A SUMMARY entry with a percent-encoded path, like\n`[A](with%20space.md)`, is not linked to the page `with space.md`. The\npage is copied as a `.md` file. A raw space (`[A](with space.md)`) and\nangle brackets (`[A](`` &lt;with space.md&gt; ``)`) work, so the fixture\nuses them. Links inside pages are decoded since #564 and #566, so\nSUMMARY behaves differently from pages.\n- `.bookignore` itself is copied to the output.\n- The front matter `title` does not change the title of the page. The\ntitle comes from SUMMARY. `description` is used for `<meta\nname=\"description\">`.\n- `{% raw %}` inside inline code and code blocks is shown as it is,\nbecause code is not rendered as a template.\n- The files under `_parts/` that are included by pages are also copied\nto the output as `.md` files.\n\nThe snapshot records the current output for all of them. A fix would\nchange the snapshot on purpose.\n\n## Checked that the tests fail when the target is broken\n\nEach change below was made to `src`, the integration tests were run, and\nthe change was reverted.\n\n| broken on purpose | failed test |\n| --- | --- |\n| `lookupStructureFile` ignores `structure.*` | `structure` |\n| `parseIgnore` does not read `.bookignore` | `structure`,\n`structure-root` |\n| `Book#getContentFS` ignores `root` | `structure-root` |\n| `ConrefsLoader#resolve` drops the leading `/` of an include |\n`templating` |\n| `encodeBook` drops `variables` | `templating`, `basic` |\n| `listSearchPaths` drops the `_layouts` of the book | `templating` |\n| `renderTemplate` swallows a render error | both `templating-errors`\ncases |\n\n## Tests\n\n- `jest src/__tests__/integration`: 6 passed, 12 runs in a row with no\nfailure after the key sort\n- `jest src` in `packages/honkit`: 405 passed, 3 skipped\n- The 4 new integration tests take about 1.5 seconds in total\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T02:50:12Z",
+          "tree_id": "c5e231c2ec895dfc03ad821f6b35a4e65db279cc",
+          "url": "https://github.com/honkit/honkit/commit/d633954eb16e5cf400e66bb6f8eb6cd7f90a46bf"
+        },
+        "date": 1795920703722,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.23,
+            "range": "±0.76%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
