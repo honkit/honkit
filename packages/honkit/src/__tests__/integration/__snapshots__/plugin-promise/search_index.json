@@ -1,0 +1,370 @@
+{
+  "index": {
+    "corpusTokens": [
+      "[text]",
+      "ad",
+      "b",
+      "chapter",
+      "filter:",
+      "first",
+      "introduct",
+      "nativ",
+      "page.",
+      "promis",
+      "second",
+      "string",
+      "thenabl"
+    ],
+    "documentStore": {
+      "length": 2,
+      "store": {
+        "./": [
+          "[text]",
+          "ad",
+          "b",
+          "filter:",
+          "introduct",
+          "nativ",
+          "page.",
+          "promis",
+          "string",
+          "thenabl"
+        ],
+        "chapter/": [
+          "ad",
+          "b",
+          "chapter",
+          "first",
+          "page.",
+          "promis",
+          "second"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "boost": 10,
+        "name": "title"
+      },
+      {
+        "boost": 15,
+        "name": "keywords"
+      },
+      {
+        "boost": 1,
+        "name": "body"
+      }
+    ],
+    "pipeline": [
+      "stopWordFilter",
+      "stemmer"
+    ],
+    "ref": "url",
+    "tokenStore": {
+      "length": 17,
+      "root": {
+        "[": {
+          "docs": {},
+          "t": {
+            "docs": {},
+            "e": {
+              "docs": {},
+              "x": {
+                "docs": {},
+                "t": {
+                  "]": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.07692307692307693
+                      }
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "a": {
+          "d": {
+            "docs": {
+              "./": {
+                "ref": "./",
+                "tf": 0.15384615384615385
+              },
+              "chapter/": {
+                "ref": "chapter/",
+                "tf": 0.2
+              }
+            }
+          },
+          "docs": {}
+        },
+        "b": {
+          "docs": {
+            "./": {
+              "ref": "./",
+              "tf": 0.07692307692307693
+            },
+            "chapter/": {
+              "ref": "chapter/",
+              "tf": 0.1
+            }
+          }
+        },
+        "c": {
+          "docs": {},
+          "h": {
+            "a": {
+              "docs": {},
+              "p": {
+                "docs": {},
+                "t": {
+                  "docs": {},
+                  "e": {
+                    "docs": {},
+                    "r": {
+                      "docs": {
+                        "chapter/": {
+                          "ref": "chapter/",
+                          "tf": 10.1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "docs": {}
+          }
+        },
+        "docs": {},
+        "f": {
+          "docs": {},
+          "i": {
+            "docs": {},
+            "l": {
+              "docs": {},
+              "t": {
+                "docs": {},
+                "e": {
+                  "docs": {},
+                  "r": {
+                    ":": {
+                      "docs": {
+                        "./": {
+                          "ref": "./",
+                          "tf": 0.07692307692307693
+                        }
+                      }
+                    },
+                    "docs": {}
+                  }
+                }
+              }
+            },
+            "r": {
+              "docs": {},
+              "s": {
+                "docs": {},
+                "t": {
+                  "docs": {
+                    "chapter/": {
+                      "ref": "chapter/",
+                      "tf": 0.1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "i": {
+          "docs": {},
+          "n": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "r": {
+                "docs": {},
+                "o": {
+                  "d": {
+                    "docs": {},
+                    "u": {
+                      "c": {
+                        "docs": {},
+                        "t": {
+                          "docs": {
+                            "./": {
+                              "ref": "./",
+                              "tf": 10.076923076923077
+                            }
+                          }
+                        }
+                      },
+                      "docs": {}
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            }
+          }
+        },
+        "n": {
+          "a": {
+            "docs": {},
+            "t": {
+              "docs": {},
+              "i": {
+                "docs": {},
+                "v": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.07692307692307693
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "docs": {}
+        },
+        "p": {
+          "a": {
+            "docs": {},
+            "g": {
+              "docs": {},
+              "e": {
+                ".": {
+                  "docs": {
+                    "./": {
+                      "ref": "./",
+                      "tf": 0.15384615384615385
+                    },
+                    "chapter/": {
+                      "ref": "chapter/",
+                      "tf": 0.2
+                    }
+                  }
+                },
+                "docs": {}
+              }
+            }
+          },
+          "docs": {},
+          "r": {
+            "docs": {},
+            "o": {
+              "docs": {},
+              "m": {
+                "docs": {},
+                "i": {
+                  "docs": {},
+                  "s": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.15384615384615385
+                      },
+                      "chapter/": {
+                        "ref": "chapter/",
+                        "tf": 0.2
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "s": {
+          "docs": {},
+          "e": {
+            "c": {
+              "docs": {},
+              "o": {
+                "docs": {},
+                "n": {
+                  "d": {
+                    "docs": {
+                      "chapter/": {
+                        "ref": "chapter/",
+                        "tf": 0.1
+                      }
+                    }
+                  },
+                  "docs": {}
+                }
+              }
+            },
+            "docs": {}
+          },
+          "t": {
+            "docs": {},
+            "r": {
+              "docs": {},
+              "i": {
+                "docs": {},
+                "n": {
+                  "docs": {},
+                  "g": {
+                    "docs": {
+                      "./": {
+                        "ref": "./",
+                        "tf": 0.07692307692307693
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "t": {
+          "docs": {},
+          "h": {
+            "docs": {},
+            "e": {
+              "docs": {},
+              "n": {
+                "a": {
+                  "b": {
+                    "docs": {},
+                    "l": {
+                      "docs": {
+                        "./": {
+                          "ref": "./",
+                          "tf": 0.07692307692307693
+                        }
+                      }
+                    }
+                  },
+                  "docs": {}
+                },
+                "docs": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "version": "0.5.12"
+  },
+  "store": {
+    "./": {
+      "body": "Introduction\nnative\nthenable\nstring\nFilter: [text]\n\nAdded by promise-a in page.\nAdded by promise-b in page.",
+      "keywords": "",
+      "title": "Introduction",
+      "url": "./"
+    },
+    "chapter/": {
+      "body": "Chapter\nfirst\nsecond\n\nAdded by promise-a in page.\nAdded by promise-b in page.",
+      "keywords": "",
+      "title": "Chapter",
+      "url": "chapter/"
+    }
+  }
+}

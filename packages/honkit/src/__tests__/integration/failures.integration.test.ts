@@ -92,6 +92,68 @@ describe("failures", () => {
         timeout
     );
 
+    // A plugin error stops the build with its message, and does not become an unhandled rejection
+    it(
+        "when a plugin hook throws, the build fails with the error of the plugin",
+        async () => {
+            const result = await runBuildCommand("failures/plugin-hook-throw");
+            try {
+                expect(result.exitCode).toBe(1);
+                expect(getErrorSummary(result, "failures/plugin-hook-throw")).toBe("Error: promise-fail: the page:before hook threw");
+                expect(result.stderr).not.toMatch(/unhandled/i);
+            } finally {
+                result.cleanup();
+            }
+        },
+        timeout
+    );
+
+    it(
+        "when a plugin hook returns a rejected promise, the build fails with the error of the plugin",
+        async () => {
+            const result = await runBuildCommand("failures/plugin-hook-reject");
+            try {
+                expect(result.exitCode).toBe(1);
+                expect(getErrorSummary(result, "failures/plugin-hook-reject")).toBe("Error: promise-fail: the page:before hook rejected");
+                expect(result.stderr).not.toMatch(/unhandled/i);
+            } finally {
+                result.cleanup();
+            }
+        },
+        timeout
+    );
+
+    it(
+        "when the process of a plugin block throws, the build fails with the error of the plugin",
+        async () => {
+            const result = await runBuildCommand("failures/plugin-block-throw");
+            try {
+                expect(result.exitCode).toBe(1);
+                expect(getErrorSummary(result, "failures/plugin-block-throw")).toBe("rendering error: Template render error: (<fixture>/README.md)");
+                expect(result.stderr).toContain("Error: promise-fail: the block process threw");
+                expect(result.stderr).not.toMatch(/unhandled/i);
+            } finally {
+                result.cleanup();
+            }
+        },
+        timeout
+    );
+
+    it(
+        "when the post() of a plugin block returns a rejected promise, the build fails with the error of the plugin",
+        async () => {
+            const result = await runBuildCommand("failures/plugin-post-reject");
+            try {
+                expect(result.exitCode).toBe(1);
+                expect(getErrorSummary(result, "failures/plugin-post-reject")).toBe("Error: promise-fail: the block post rejected");
+                expect(result.stderr).not.toMatch(/unhandled/i);
+            } finally {
+                result.cleanup();
+            }
+        },
+        timeout
+    );
+
     // This is not a failure: a page that is listed in SUMMARY.md but does not exist is skipped
     it(
         "when SUMMARY.md links to a missing page, the build succeeds without the page",

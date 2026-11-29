@@ -1,0 +1,348 @@
+{
+  "hooks": [
+    "init: a",
+    "init: b",
+    "finish:before: a",
+    "finish:before: b",
+    "finish: a",
+    "finish: b"
+  ],
+  "pages": {
+    "README.md": [
+      "page:before: a",
+      "page:before: b (received the page of a: true)",
+      "block process: native",
+      "block process: thenable",
+      "block process: string",
+      "block post start: native",
+      "block post end: native",
+      "block post start: thenable",
+      "block post end: thenable",
+      "page: a",
+      "page: b (received the page of a: true)"
+    ],
+    "[not in a page: a filter or template.applyBlock()]": [
+      "filter",
+      "block process: native"
+    ],
+    "chapter/README.md": [
+      "page:before: a",
+      "page:before: b (received the page of a: true)",
+      "block process: native",
+      "block process: native",
+      "block post start: native",
+      "block post end: native",
+      "block post start: native",
+      "block post end: native",
+      "page: a",
+      "page: b (received the page of a: true)"
+    ]
+  },
+  "promiseApi": {
+    "behavior": {
+      "fin() is called": {
+        "onFailure": true,
+        "onSuccess": true
+      },
+      "output.hasFile().thenResolve()": "resolved value",
+      "readFile(missing).fail()": "failed: ENOENT",
+      "readFile(missing).fin() keeps the error": "rejected: ENOENT",
+      "readFile(missing).nodeify(callback)": {
+        "error": "ENOENT",
+        "returned": "undefined",
+        "value": null
+      },
+      "readFileAsString().fin() keeps the value": "# Introduction",
+      "renderBlock().then().spread()": "<p><em>spread</em></p> + second",
+      "renderInline().nodeify(callback)": {
+        "error": null,
+        "returned": "undefined",
+        "value": "<strong>nodeify</strong>"
+      },
+      "renderInline().progress() returns a promise": "function",
+      "renderInline().tap() keeps the value": "<strong>tap</strong>"
+    },
+    "surface": {
+      "output.copyFile": {
+        "catch()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "returned": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "then()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        }
+      },
+      "output.hasFile": {
+        "catch()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "returned": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "then()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        }
+      },
+      "output.writeFile": {
+        "catch()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "returned": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "then()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        }
+      },
+      "readFile": {
+        "catch()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "returned": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "then()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        }
+      },
+      "readFileAsString": {
+        "catch()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "returned": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "then()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        }
+      },
+      "renderBlock": {
+        "catch()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "returned": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "then()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        }
+      },
+      "renderInline": {
+        "catch()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "returned": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "then()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        }
+      },
+      "template.applyBlock": {
+        "catch()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "returned": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        },
+        "then()": {
+          "catch": "function",
+          "fail": "function",
+          "fin": "function",
+          "nodeify": "function",
+          "progress": "function",
+          "spread": "function",
+          "tap": "function",
+          "then": "function",
+          "thenResolve": "function"
+        }
+      }
+    }
+  }
+}
