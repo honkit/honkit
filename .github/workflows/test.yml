@@ -5,6 +5,10 @@ on:
       - master
       - main
   pull_request:
+# Cancel the older run when a pull request gets a new push. Runs on master are not cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   CI: true
   NODE_VERSION: 24
