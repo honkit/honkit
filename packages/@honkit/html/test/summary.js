@@ -7,7 +7,7 @@ describe("Summary parsing", () => {
     let LEXED, PART;
     let LEXED_EMPTY;
     
-    before(() => {
+    beforeAll(() => {
         const CONTENT = fs.readFileSync(
             path.join(__dirname, "./fixtures/SUMMARY.html"), "utf8");
         LEXED = html.summary(CONTENT);

@@ -7,7 +7,7 @@
         "browser": true,
         "node": true,
         "es2022": true,
-        "jest": true,
+        "vitest": true,
         "mocha": true
     },
     "globals": {

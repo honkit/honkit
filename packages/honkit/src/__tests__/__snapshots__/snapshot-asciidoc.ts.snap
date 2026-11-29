@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`asciidoc snapshot: chapter-1/content1.html 1`] = `
+exports[`asciidoc snapshot > chapter-1/content1.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -280,7 +280,7 @@ exports[`asciidoc snapshot: chapter-1/content1.html 1`] = `
 }
 `;
 
-exports[`asciidoc snapshot: chapter-1/index.html 1`] = `
+exports[`asciidoc snapshot > chapter-1/index.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -538,7 +538,7 @@ exports[`asciidoc snapshot: chapter-1/index.html 1`] = `
 }
 `;
 
-exports[`asciidoc snapshot: index.html 1`] = `
+exports[`asciidoc snapshot > index.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>

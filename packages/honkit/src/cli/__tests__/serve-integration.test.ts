@@ -13,7 +13,7 @@ import { createTmpDirWithRealPath } from "../../fs/tmpdir";
  * This is a black-box test that starts serve, modifies files, and checks output.
  */
 
-jest.setTimeout(60000);
+vi.setConfig({ testTimeout: 60000 });
 
 describe("serve integration", () => {
     let tempDir: string;

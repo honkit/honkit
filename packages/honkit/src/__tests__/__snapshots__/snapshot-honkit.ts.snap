@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`HonKit snapshots: GLOSSARY.html 1`] = `
+exports[`HonKit snapshots > GLOSSARY.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -743,7 +743,7 @@ exports[`HonKit snapshots: GLOSSARY.html 1`] = `
 }
 `;
 
-exports[`HonKit snapshots: config.html 1`] = `
+exports[`HonKit snapshots > config.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -1641,7 +1641,7 @@ These files must be at the root of your book (or the root of every language book
 }
 `;
 
-exports[`HonKit snapshots: ebook.html 1`] = `
+exports[`HonKit snapshots > ebook.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -2414,7 +2414,7 @@ $ honkit mobi ./ ./mybook.mobi
 }
 `;
 
-exports[`HonKit snapshots: encoding.html 1`] = `
+exports[`HonKit snapshots > encoding.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -3188,7 +3188,7 @@ exports[`HonKit snapshots: encoding.html 1`] = `
 }
 `;
 
-exports[`HonKit snapshots: faq.html 1`] = `
+exports[`HonKit snapshots > faq.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -3967,7 +3967,7 @@ In some case, <a href="GLOSSARY.html#honkit" class="glossary-term" title="Honkit
 }
 `;
 
-exports[`HonKit snapshots: index.html 1`] = `
+exports[`HonKit snapshots > index.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -4720,7 +4720,7 @@ exports[`HonKit snapshots: index.html 1`] = `
 }
 `;
 
-exports[`HonKit snapshots: languages.html 1`] = `
+exports[`HonKit snapshots > languages.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -5478,7 +5478,7 @@ exports[`HonKit snapshots: languages.html 1`] = `
 }
 `;
 
-exports[`HonKit snapshots: lexicon.html 1`] = `
+exports[`HonKit snapshots > lexicon.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -6235,7 +6235,7 @@ and all other kinds of inline markup ...
 }
 `;
 
-exports[`HonKit snapshots: pages.html 1`] = `
+exports[`HonKit snapshots > pages.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -7056,7 +7056,7 @@ Markdown will dictates <span class="hljs-emphasis">_most_</span> of your <span c
 }
 `;
 
-exports[`HonKit snapshots: plugins/api.html 1`] = `
+exports[`HonKit snapshots > plugins/api.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -7880,7 +7880,7 @@ page.<span class="hljs-property">type</span> (<span class="hljs-string">'markdow
 }
 `;
 
-exports[`HonKit snapshots: plugins/blocks.html 1`] = `
+exports[`HonKit snapshots > plugins/blocks.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -8669,7 +8669,7 @@ This is the body of the block.
 }
 `;
 
-exports[`HonKit snapshots: plugins/create.html 1`] = `
+exports[`HonKit snapshots > plugins/create.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -9473,7 +9473,7 @@ exports[`HonKit snapshots: plugins/create.html 1`] = `
 }
 `;
 
-exports[`HonKit snapshots: plugins/filters.html 1`] = `
+exports[`HonKit snapshots > plugins/filters.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -10256,7 +10256,7 @@ Refer to <a href="api.html">Context and APIs</a> to learn more about <code>this<
 }
 `;
 
-exports[`HonKit snapshots: plugins/hooks.html 1`] = `
+exports[`HonKit snapshots > plugins/hooks.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -11109,7 +11109,7 @@ exports[`HonKit snapshots: plugins/hooks.html 1`] = `
 }
 `;
 
-exports[`HonKit snapshots: plugins/index.html 1`] = `
+exports[`HonKit snapshots > plugins/index.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -11869,7 +11869,7 @@ exports[`HonKit snapshots: plugins/index.html 1`] = `
 }
 `;
 
-exports[`HonKit snapshots: plugins/testing.html 1`] = `
+exports[`HonKit snapshots > plugins/testing.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -12625,7 +12625,7 @@ exports[`HonKit snapshots: plugins/testing.html 1`] = `
 }
 `;
 
-exports[`HonKit snapshots: setup.html 1`] = `
+exports[`HonKit snapshots > setup.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -13414,7 +13414,7 @@ npm run serve
 }
 `;
 
-exports[`HonKit snapshots: structure.html 1`] = `
+exports[`HonKit snapshots > structure.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -14224,7 +14224,7 @@ bin/*
 }
 `;
 
-exports[`HonKit snapshots: syntax/asciidoc.html 1`] = `
+exports[`HonKit snapshots > syntax/asciidoc.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -15016,7 +15016,7 @@ but now stands for "PHP: Hypertext Preprocessor").
 }
 `;
 
-exports[`HonKit snapshots: syntax/markdown.html 1`] = `
+exports[`HonKit snapshots > syntax/markdown.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -15898,7 +15898,7 @@ Asterisks
 }
 `;
 
-exports[`HonKit snapshots: templating/builtin.html 1`] = `
+exports[`HonKit snapshots > templating/builtin.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -16656,7 +16656,7 @@ Render inline asciidoc</p>
 }
 `;
 
-exports[`HonKit snapshots: templating/conrefs.html 1`] = `
+exports[`HonKit snapshots > templating/conrefs.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -17431,7 +17431,7 @@ This is the default content
 }
 `;
 
-exports[`HonKit snapshots: templating/index.html 1`] = `
+exports[`HonKit snapshots > templating/index.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -18238,7 +18238,7 @@ Current version is </span><span class="hljs-template-variable">{{ softwareVersio
 }
 `;
 
-exports[`HonKit snapshots: templating/variables.html 1`] = `
+exports[`HonKit snapshots > templating/variables.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
@@ -19209,7 +19209,7 @@ exports[`HonKit snapshots: templating/variables.html 1`] = `
 }
 `;
 
-exports[`HonKit snapshots: themes/index.html 1`] = `
+exports[`HonKit snapshots > themes/index.html 1`] = `
 {
   "contents": "
 <!DOCTYPE HTML>
