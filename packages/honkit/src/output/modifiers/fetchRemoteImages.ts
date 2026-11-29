@@ -29,12 +29,18 @@ function fetchRemoteImages(rootFolder: string, currentFile: string, $: cheerio.C
             .assertFile(filePath, () => {
                 return fs.download(src, filePath);
             })
-            .then(() => {
-                // Convert to relative
-                src = LocationUtils.relative(currentDirectory, fileName);
+            .then(
+                () => {
+                    // Convert to relative
+                    src = LocationUtils.relative(currentDirectory, fileName);
 
-                $img.replaceWith(`<img src="${src}" />`);
-            });
+                    $img.replaceWith(`<img src="${src}" />`);
+                },
+                () => {
+                    // Keep the remote URL when the image can not be downloaded (e.g. 404).
+                    // A failed download must not break the build.
+                }
+            );
     });
 }
 

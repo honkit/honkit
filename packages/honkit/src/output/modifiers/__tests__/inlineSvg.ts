@@ -40,4 +40,11 @@ describe("inlineSvg", () => {
                 expect($("svg").length).toBe(0);
             });
     });
+
+    test("should keep external svg that could not be downloaded", async () => {
+        const url = "https://images.example.org/logo.svg";
+        const $ = loadHtml(`<img src="${url}"/>`);
+        await inlineSvg(dir, "index.html", $);
+        expect($("img").attr("src")).toBe(url);
+    });
 });

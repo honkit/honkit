@@ -103,27 +103,26 @@ function genTmpDir() {
 
 // https://stackoverflow.com/questions/11944932/how-to-download-a-file-with-node-js-without-using-third-party-libraries
 const downloadStream = (url: string, dest: string, cb: (error: Error | null) => void) => {
-    const file = fs.createWriteStream(dest);
     const protocol = url.startsWith("https") ? https : http;
-    const request = protocol.get(url, (response) => {
-        // check if response is success
-        // TODO: this condition is always false, so non-2xx responses are written to dest.
-        // Fixing it changes download behavior, so it is handled in a separate PR.
-        // oxlint-disable-next-line oxc/const-comparisons
-        if (response.statusCode < 200 && response.statusCode > 300) {
-            return cb(new Error("Response status was " + response.statusCode));
+    // Some image hosts reject requests without User-Agent
+    const request = protocol.get(url, { headers: { "User-Agent": "HonKit" } }, (response) => {
+        const statusCode = response.statusCode ?? 0;
+        // Do not write error pages (404, 403, ...) or redirect bodies as the downloaded file.
+        // Redirects are not followed on purpose: a public host could redirect to a private network service.
+        if (statusCode < 200 || statusCode >= 300) {
+            response.resume();
+            return cb(new Error(`Response status was ${statusCode}: ${url}`));
         }
+        const file = fs.createWriteStream(dest);
+        // close() is async, call cb after close completes
+        file.on("finish", () => file.close(() => cb(null)));
+        file.on("error", (err) => {
+            fs.unlink(dest, () => cb(err)); // delete the (partial) file and then return the error
+        });
         response.pipe(file);
     });
-    // close() is async, call cb after close completes
-    file.on("finish", () => file.close(() => cb(null)));
-    // check for request error too
     request.on("error", (err) => {
-        fs.unlink(dest, () => cb(err)); // delete the (partial) file and then return the error
-    });
-    file.on("error", (err) => {
-        // Handle errors
-        fs.unlink(dest, () => cb(err)); // delete the (partial) file and then return the error
+        fs.unlink(dest, () => cb(err)); // delete the (partial) file if any and then return the error
     });
 };
 

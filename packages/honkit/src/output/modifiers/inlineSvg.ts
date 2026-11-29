@@ -20,6 +20,10 @@ function inlineSvg(rootFolder, currentFile, $) {
         if (path.extname(src) !== ".svg") {
             return;
         }
+        // A remote SVG stays external when fetchRemoteImages could not download it
+        if (LocationUtils.isExternal(src)) {
+            return;
+        }
 
         // Calcul absolute path for this
         src = LocationUtils.toAbsolute(src, currentDirectory, ".");
