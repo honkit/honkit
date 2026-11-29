@@ -2,9 +2,9 @@ import path from "path";
 import Immutable from "immutable";
 import stream from "stream";
 import File from "./file";
-import Promise from "../utils/promise";
 import error from "../utils/error";
 import PathUtil from "../utils/path";
+import { reduceSeries } from "../utils/async";
 
 class FS extends Immutable.Record({
     root: String(),
@@ -59,7 +59,7 @@ class FS extends Immutable.Record({
     }
 
     /**
-     Check if a file exists, run a Promise(true) if that's the case, Promise(false) otherwise
+     Check if a file exists, run a Promise.resolve(true) if that's the case, Promise.resolve(false) otherwise
 
      @param {string} filename
      @return {Promise<Boolean>}
@@ -67,7 +67,7 @@ class FS extends Immutable.Record({
     exists(filename: string): Promise<boolean> {
         const that = this;
 
-        return Promise().then(() => {
+        return Promise.resolve().then(() => {
             filename = that.resolve(filename);
             const exists = that.get("fsExists");
 
@@ -84,7 +84,7 @@ class FS extends Immutable.Record({
     read(filename: string): Promise<Buffer> {
         const that = this;
 
-        return Promise().then(() => {
+        return Promise.resolve().then(() => {
             filename = that.resolve(filename);
             const read = that.get("fsReadFile");
 
@@ -114,7 +114,7 @@ class FS extends Immutable.Record({
         const fsReadAsStream = this.get("fsReadAsStream");
 
         if (fsReadAsStream) {
-            return Promise(fsReadAsStream(filepath));
+            return Promise.resolve(fsReadAsStream(filepath));
         }
 
         return this.read(filename).then((buf) => {
@@ -134,7 +134,7 @@ class FS extends Immutable.Record({
     statFile(filename: string): Promise<File> {
         const that = this;
 
-        return Promise()
+        return Promise.resolve()
             .then(() => {
                 const filepath = that.resolve(filename);
                 const stat = that.get("fsStatFile");
@@ -156,7 +156,7 @@ class FS extends Immutable.Record({
     readDir(dirname: string) {
         const that = this;
 
-        return Promise()
+        return Promise.resolve()
             .then(() => {
                 const dirpath = that.resolve(dirname);
                 const readDir = that.get("fsReadDir");
@@ -164,7 +164,7 @@ class FS extends Immutable.Record({
                 return readDir(dirpath);
             })
             .then((files) => {
-                return Immutable.List(files);
+                return Immutable.List<string>(files);
             });
     }
 
@@ -193,7 +193,7 @@ class FS extends Immutable.Record({
         dirName = dirName || ".";
 
         return this.readDir(dirName).then((files) => {
-            return Promise.reduce(
+            return reduceSeries(
                 files,
                 (out, file) => {
                     const isDirectory = pathIsFolder(file);
@@ -211,7 +211,7 @@ class FS extends Immutable.Record({
                         return out.concat(inner);
                     });
                 },
-                Immutable.List()
+                Immutable.List<string>()
             );
         });
     }

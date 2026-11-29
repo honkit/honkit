@@ -2,14 +2,14 @@ import fs from "fs";
 import path from "path";
 import os from "os";
 import crypto from "crypto";
-import Promise from "./promise";
 import { pipeline } from "stream/promises";
 import http from "http";
 import https from "https";
+import { fromCallback, withResolvers } from "./async";
 
 // Write a stream to a file
 function writeStream(filename, st) {
-    const d = Promise.defer();
+    const d = withResolvers();
 
     const wstream = fs.createWriteStream(filename);
     const cleanup = function () {
@@ -38,7 +38,7 @@ function writeStream(filename, st) {
 
 // Return a promise resolved with a boolean
 function fileExists(filename) {
-    const d = Promise.defer();
+    const d = withResolvers<boolean>();
 
     fs.stat(filename, (error) => {
         if (error) {
@@ -61,7 +61,7 @@ function getTmpDir() {
 
 // Generate temporary file
 function genTmpFile() {
-    return Promise(
+    return Promise.resolve(
         (async () => {
             const tmpDir = getTmpDir();
             for (let i = 0; i < 10; i++) {
@@ -95,7 +95,7 @@ function genTmpFile() {
  * @deprecated use tmpdir.ts
  */
 function genTmpDir() {
-    return Promise(fs.promises.mkdtemp(path.join(getTmpDir(), "honkit-")));
+    return Promise.resolve(fs.promises.mkdtemp(path.join(getTmpDir(), "honkit-")));
 }
 
 // https://stackoverflow.com/questions/11944932/how-to-download-a-file-with-node-js-without-using-third-party-libraries
@@ -128,7 +128,7 @@ async function download(uri: string, destFilePath: string) {
     // create dest dir if not exists
     const destDir = path.dirname(destFilePath);
     await fs.promises.mkdir(destDir, { recursive: true });
-    const d = Promise.defer();
+    const d = withResolvers();
     downloadStream(uri, destFilePath, (err) => {
         if (err) {
             d.reject(err);
@@ -141,7 +141,7 @@ async function download(uri: string, destFilePath: string) {
 
 // Create a directory and its parents if needed
 function mkdirp(dir: string) {
-    return Promise(fs.promises.mkdir(dir, { recursive: true }));
+    return Promise.resolve(fs.promises.mkdir(dir, { recursive: true }));
 }
 
 // Write the bytes of src into dest with streams, as the previous "cp" and "cpr" did.
@@ -154,7 +154,7 @@ function streamCopy(src: string, dest: string, mode?: number) {
 
 // Copy a file, overwriting the destination if it exists
 function copyFile(src: string, dest: string) {
-    return Promise(streamCopy(src, dest));
+    return Promise.resolve(streamCopy(src, dest));
 }
 
 // How many files copyDir copies at the same time.
@@ -216,7 +216,7 @@ async function copyDirRecursive(src: string, dest: string): globalThis.Promise<v
 
 // The third argument is accepted for compatibility with the "cpr" options and ignored.
 function copyDir(src: string, dest: string, _options?: unknown) {
-    return Promise(copyDirRecursive(src, dest));
+    return Promise.resolve(copyDirRecursive(src, dest));
 }
 
 // Find a filename available in a folder
@@ -233,7 +233,7 @@ function uniqueFilename(base, filename) {
         i = i + 1;
     }
 
-    return Promise(path.relative(base, _filename));
+    return Promise.resolve(path.relative(base, _filename));
 }
 
 // Create all required folder to create a file
@@ -245,7 +245,7 @@ function ensureFile(filename) {
 
 // Remove a folder
 function rmDir(base) {
-    return Promise.nfcall(fs.rm, base, {
+    return fromCallback(fs.rm, base, {
         recursive: true
     });
 }
@@ -290,7 +290,7 @@ function pickFile(rootFolder, fileName) {
 function ensureFolder(rootFolder) {
     return rmDir(rootFolder)
         .catch(() => {
-            return Promise();
+            return Promise.resolve();
         })
         .then(() => {
             return mkdirp(rootFolder);
@@ -302,9 +302,9 @@ export default {
     existsSync: fs.existsSync,
     mkdirp: mkdirp,
 
-    readFile: Promise.nfbind(fs.readFile),
+    readFile: (...args: unknown[]) => fromCallback(fs.readFile, ...args),
     writeFile: (filePath, content) => {
-        const d = Promise.defer();
+        const d = withResolvers();
         fs.writeFile(filePath, content, (error) => {
             if (error) {
                 d.reject(error);
@@ -317,10 +317,10 @@ export default {
     assertFile: assertFile,
     pickFile: pickFile,
 
-    stat: Promise.nfbind(fs.lstat),
+    stat: (...args: unknown[]) => fromCallback(fs.lstat, ...args),
     statSync: fs.lstatSync,
 
-    readdir: Promise.nfbind(fs.readdir),
+    readdir: (...args: unknown[]) => fromCallback(fs.readdir, ...args),
     writeStream: writeStream,
     readStream: fs.createReadStream,
 

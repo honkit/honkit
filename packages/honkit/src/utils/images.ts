@@ -1,4 +1,3 @@
-import Promise from "./promise";
 import fs from "./fs";
 
 // Converts a inline data: to png file

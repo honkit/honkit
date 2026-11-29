@@ -1,5 +1,5 @@
 import childProcess from "child_process";
-import Promise from "./promise";
+import { withResolvers } from "./async";
 
 /**
  Execute a command
@@ -17,7 +17,7 @@ function exec(
     } & childProcess.ExecOptions = {}
 ) {
     const { onData, ...execOptions } = options;
-    const d = Promise.defer();
+    const d = withResolvers();
 
     const child = childProcess.exec(command, execOptions, (err, stdout, stderr) => {
         if (!err) {

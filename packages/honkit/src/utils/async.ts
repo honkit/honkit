@@ -18,6 +18,12 @@ import Immutable from "immutable";
  */
 export type SeriesInput<T> = Immutable.Collection<unknown, T> | ArrayLike<T> | Iterable<T>;
 
+/**
+ * The item type that the iterator receives. Most callers pass a collection of `unknown` (untyped models),
+ * so an `unknown` item becomes `any` to keep those callers working.
+ */
+type Item<T> = unknown extends T ? any : T;
+
 function toEntries<T>(items: SeriesInput<T>): [unknown, T][] {
     if (Immutable.isCollection(items)) {
         return (items as Immutable.Collection<unknown, T>).entrySeq().toArray() as [unknown, T][];
@@ -28,7 +34,10 @@ function toEntries<T>(items: SeriesInput<T>): [unknown, T][] {
 /**
  * Run `iterator` for each item in order, and wait for the promise that it returns before the next item.
  */
-export async function forEachSeries<T>(items: SeriesInput<T>, iterator: (item: T, key: any) => unknown): Promise<void> {
+export async function forEachSeries<T>(
+    items: SeriesInput<T>,
+    iterator: (item: Item<T>, key: any) => unknown
+): Promise<void> {
     await undefined;
     for (const [key, item] of toEntries(items)) {
         await iterator(item, key);
@@ -40,7 +49,7 @@ export async function forEachSeries<T>(items: SeriesInput<T>, iterator: (item: T
  */
 export async function reduceSeries<T, A>(
     items: SeriesInput<T>,
-    iterator: (accumulator: A, item: T, key: any) => A | PromiseLike<A>,
+    iterator: (accumulator: A, item: Item<T>, key: any) => A | PromiseLike<A>,
     initialValue: A | PromiseLike<A>
 ): Promise<A> {
     let accumulator = await initialValue;
@@ -55,7 +64,7 @@ export async function reduceSeries<T, A>(
  */
 export async function mapSeries<T, R>(
     items: SeriesInput<T>,
-    iterator: (item: T, key: any) => R | PromiseLike<R>
+    iterator: (item: Item<T>, key: any) => R | PromiseLike<R>
 ): Promise<R[]> {
     await undefined;
     const results: R[] = [];
@@ -74,7 +83,7 @@ export async function mapSeries<T, R>(
  */
 export async function findMapSeries<T, R>(
     items: SeriesInput<T>,
-    iterator: (item: T, key: any) => R | PromiseLike<R>
+    iterator: (item: Item<T>, key: any) => R | PromiseLike<R>
 ): Promise<R | undefined> {
     await undefined;
     let result: R | undefined;

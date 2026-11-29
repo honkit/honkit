@@ -1,8 +1,8 @@
 import Immutable from "immutable";
-import Promise from "../utils/promise";
 import genKey from "../utils/genKey";
 import TemplateShortcut from "./templateShortcut";
 import nunjucks from "nunjucks";
+import { isThenable } from "../utils/async";
 
 const NODE_ENDARGS = "%%endargs%%";
 
@@ -165,7 +165,7 @@ class TemplateBlock extends Immutable.Record(
                 const mainBlock = blocks.shift();
                 mainBlock.blocks = blocks;
 
-                Promise()
+                Promise.resolve()
                     .then(() => {
                         const ctx = {
                             ctx: context,
@@ -208,7 +208,7 @@ class TemplateBlock extends Immutable.Record(
 
         const r = processFn.call(context, inner);
 
-        if (Promise.isPromiseAlike(r)) {
+        if (isThenable(r)) {
             return r.then(this.normalizeBlockResult.bind(this));
         } else {
             return this.normalizeBlockResult(r);

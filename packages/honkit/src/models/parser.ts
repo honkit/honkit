@@ -1,5 +1,4 @@
 import Immutable from "immutable";
-import Promise from "../utils/promise";
 import { Parsers } from "@honkit/html";
 export type ParserOptions = {
     baseDirectory: string;
@@ -31,46 +30,46 @@ class Parser extends Immutable.Record({
     parseReadme(content: string, options: ParserOptions) {
         const readme = this.get("readme");
 
-        return Promise(readme(content, options));
+        return Promise.resolve(readme(content, options));
     }
 
     parseSummary(content: string, options: ParserOptions) {
         const summary = this.get("summary");
 
-        return Promise(summary(content));
+        return Promise.resolve(summary(content));
     }
 
     parseGlossary(content: string, options: ParserOptions) {
         const glossary = this.get("glossary");
 
-        return Promise(glossary(content, options));
+        return Promise.resolve(glossary(content, options));
     }
 
     preparePage(content: string) {
         const page = this.get("page");
         if (!page.prepare) {
-            return Promise(content);
+            return Promise.resolve(content);
         }
 
-        return Promise(page.prepare(content));
+        return Promise.resolve(page.prepare(content));
     }
 
     parsePage(content: string, options: ParserOptions) {
         const page = this.get("page");
 
-        return Promise(page(content, options));
+        return Promise.resolve(page(content, options));
     }
 
     parseInline(content: string, options: ParserOptions) {
         const inline = this.get("inline");
 
-        return Promise(inline(content, options));
+        return Promise.resolve(inline(content, options));
     }
 
     parseLanguages(content: string, options: ParserOptions) {
         const langs = this.get("langs");
 
-        return Promise(langs(content, options));
+        return Promise.resolve(langs(content, options));
     }
 
     // TO TEXT
@@ -78,19 +77,19 @@ class Parser extends Immutable.Record({
     renderLanguages(content: any) {
         const langs = this.get("langs");
 
-        return Promise(langs.toText(content));
+        return Promise.resolve(langs.toText(content));
     }
 
     renderSummary(content: any) {
         const summary = this.get("summary");
 
-        return Promise(summary.toText(content));
+        return Promise.resolve(summary.toText(content));
     }
 
     renderGlossary(content: any) {
         const glossary = this.get("glossary");
 
-        return Promise(glossary.toText(content));
+        return Promise.resolve(glossary.toText(content));
     }
 
     /**
