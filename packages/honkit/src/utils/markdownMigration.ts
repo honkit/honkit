@@ -25,7 +25,9 @@ export type MarkdownMigrationIssue = {
 };
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-const LIST_ITEM = /^(\s*(?:[-*+]|\d{1,9}[.)]))(?:\s|$)/;
+const LIST_ITEM = /^(\s*(?:[-*+]|\d{1,9}[.)]))(?:([ \t]+)\S|[ \t]*$)/;
+// a heading is a block of one line
+const HEADING = /^ {0,3}#/;
 const INDENTED = /^(?: {4}|\t)/;
 // "#Title", "##Title##". "#" followed by a space (also a full-width space) is a heading in CommonMark too.
 const HEADING_WITHOUT_SPACE = /^( {0,3}#{1,6})(?=[^#\s])/;
@@ -33,16 +35,18 @@ const HEADING_WITHOUT_SPACE = /^( {0,3}#{1,6})(?=[^#\s])/;
 // An address with a quote, a parenthesis or an angle bracket is skipped: it may have a title, or it is already fine.
 const LINK_WITH_SPACES =
     /(!?\[(?:\\.|[^[\]\\]|\[[^[\]]*\])*\]\([ \t]*)([^\s()<>"'][^()<>"']*?[ \t][^()<>"']*?[^\s()<>"'])([ \t]*\))/g;
-// Inline code and template tags are not read as Markdown. They are hidden in the whole source before the search,
-// because both can go over several lines. Inline code ends at an empty line at the latest.
-const INLINE_CODE = /(`+)(?:(?!\1)(?!\n[ \t]*\r?\n)[^])*?\1/g;
-const TEMPLATE_TAG = /\{%[^]*?%\}|\{\{[^]*?\}\}/g;
+// Inline code and template tags are not read as Markdown. They are hidden before the search.
+// A template tag can be anywhere in the source and can go over several lines.
+// Inline code on one line is matched in the same pass, so that "{{" in inline code does not open a template tag.
+const TEMPLATE_TAG_OR_INLINE_CODE = /(`+)(?:(?!\1)[^\n])*?\1|\{%[^]*?%\}|\{\{[^]*?\}\}/g;
+// Inline code can go over several lines, but only in one block (a paragraph, a list item).
+const INLINE_CODE = /(`+)(?:(?!\1)[^])*?\1/g;
 
 /**
  * Replace the matches with "x". Line breaks stay, so that the positions and the line numbers are the same.
  */
-function hide(source: string, pattern: RegExp): string {
-    return source.replace(pattern, (match) => match.replace(/[^\r\n]/g, "x"));
+function hide(source: string, pattern: RegExp, shouldHide: (match: string) => boolean = () => true): string {
+    return source.replace(pattern, (match) => (shouldHide(match) ? match.replace(/[^\r\n]/g, "x") : match));
 }
 
 function getIndentWidth(line: string): number {
@@ -52,7 +56,24 @@ function getIndentWidth(line: string): number {
 export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIssue[] {
     const issues: MarkdownMigrationIssue[] = [];
     const lines = source.split("\n");
-    const searchableLines = hide(hide(source, TEMPLATE_TAG), INLINE_CODE).split("\n");
+    // template tags are hidden here, inline code is hidden block by block
+    const searchableLines = hide(source, TEMPLATE_TAG_OR_INLINE_CODE, (match) => !match.startsWith("`")).split("\n");
+    // lines of the current block, which are searched when the block ends
+    let block: { index: number; lineStart: number; line: string }[] = [];
+    const endBlock = () => {
+        if (block.length === 0) {
+            return;
+        }
+        const hidden = hide(
+            block.map(({ index }) => searchableLines[index].replace(/\r$/, "")).join("\n"),
+            INLINE_CODE
+        );
+        hidden.split("\n").forEach((searchable, blockIndex) => {
+            const { index, lineStart, line } = block[blockIndex];
+            searchLine(index, lineStart, line, searchable);
+        });
+        block = [];
+    };
 
     let offset = 0;
     let fence: string | null = null;
@@ -73,7 +94,7 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
             if (index > 0 && /^(?:---|\.\.\.)\s*$/.test(line)) {
                 inFrontMatter = false;
             }
-            return;
+            return endBlock();
         }
 
         // fenced code block
@@ -83,27 +104,27 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
                 fence = null;
             }
             previousIsBlank = false;
-            return;
+            return endBlock();
         }
         if (fenceMatch) {
             fence = fenceMatch[1];
             previousIsBlank = false;
-            return;
+            return endBlock();
         }
 
         // HTML comment over several lines
         if (inComment) {
             inComment = !line.includes("-->");
-            return;
+            return endBlock();
         }
         if (/^\s*<!--/.test(line) && !line.includes("-->")) {
             inComment = true;
-            return;
+            return endBlock();
         }
 
         if (line.trim() === "") {
             previousIsBlank = true;
-            return;
+            return endBlock();
         }
 
         // An indented line after an empty line is code.
@@ -113,20 +134,32 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
         if (isCodeIndented && (previousIsBlank || inIndentedCode)) {
             inIndentedCode = true;
             previousIsBlank = false;
-            return;
+            return endBlock();
         }
         inIndentedCode = false;
         const listItem = LIST_ITEM.exec(line);
         if (listItem) {
             inList = true;
-            listContentIndent = getIndentWidth(line) + listItem[1].trimStart().length + 1;
+            // The text starts after the spaces of the marker. With 5 or more spaces, it starts after one space.
+            const padding = (listItem[2] ?? " ").replace(/\t/g, "    ").length;
+            listContentIndent = getIndentWidth(line) + listItem[1].trimStart().length + (padding > 4 ? 1 : padding);
+            endBlock();
         } else if (!isIndented && previousIsBlank) {
             inList = false;
         }
         previousIsBlank = false;
 
-        const searchable = (searchableLines[index] ?? "").replace(/\r$/, "");
+        if (HEADING.test(line)) {
+            endBlock();
+            block.push({ index, lineStart, line });
+            endBlock();
+            return;
+        }
+        block.push({ index, lineStart, line });
+    });
+    endBlock();
 
+    function searchLine(index: number, lineStart: number, line: string, searchable: string) {
         // links of the line, with the position in the line
         const links: { start: number; end: number; replacement: string }[] = [];
         LINK_WITH_SPACES.lastIndex = 0;
@@ -175,7 +208,7 @@ export function findMarkdownMigrationIssues(source: string): MarkdownMigrationIs
                 end: lineStart + end
             });
         }
-    });
+    }
 
     return issues;
 }

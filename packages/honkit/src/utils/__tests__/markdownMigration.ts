@@ -142,6 +142,27 @@ describe("applyMarkdownMigration", () => {
             ]);
         });
 
+        it("does not pair a backtick of a heading with inline code of the next line", () => {
+            expect(find("# Backtick (`)\n`[a](my page.md)`\n")).toEqual([]);
+        });
+
+        it("reports a link between two fenced code blocks", () => {
+            expect(fix("```\na\n\nb\n```\n[a](my page.md)\n```\nc\n```\n")).toBe(
+                "```\na\n\nb\n```\n[a](<my page.md>)\n```\nc\n```\n"
+            );
+        });
+
+        it("reports a link between template delimiters in inline code", () => {
+            expect(fix("Use `{{` and [a](my page.md) before `}}`.\n")).toBe(
+                "Use `{{` and [a](<my page.md>) before `}}`.\n"
+            );
+        });
+
+        it("reads the text column of a list item with several spaces after the marker", () => {
+            expect(fix("-   Example\n\n      [a](my page.md)\n")).toBe("-   Example\n\n      [a](<my page.md>)\n");
+            expect(find("-   Example\n\n        [a](my page.md)\n")).toEqual([]);
+        });
+
         it("does not report a template tag over several lines", () => {
             expect(find('{% set x = [\n"[a](my page.md)",\n"#Title"\n] %}\n')).toEqual([]);
             expect(find('{{ "\n#Title [a](b c.md)" }}\n')).toEqual([]);

@@ -31,7 +31,7 @@ async function listMarkdownFiles(book) {
 
 function isInside(filePath: string, rootPath: string): boolean {
     const relative = path.relative(rootPath, filePath);
-    return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative);
+    return relative !== "" && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
 async function migrateBook(book): Promise<number> {
