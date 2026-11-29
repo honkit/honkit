@@ -6,15 +6,43 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full contributor guide.
 ## Commands
 
 ```sh
-pnpm install          # install dependencies
-pnpm run build        # build all packages (TypeScript)
-pnpm test             # unit and integration tests
-pnpm run lint         # oxlint
-pnpm run format       # oxfmt
-pnpm run test:e2e     # Playwright E2E tests of the default theme (see e2e/README.md)
+pnpm install              # install dependencies
+pnpm run build            # build all packages (TypeScript)
+pnpm test                 # unit and integration tests
+pnpm run test:unit        # unit tests only
+pnpm run test:integration # integration tests only (build books and compare the output)
+pnpm run updateSnapshot   # update snapshots
+pnpm run lint             # oxlint
+pnpm run format           # oxfmt
+pnpm run test:e2e         # Playwright E2E tests of the default theme (see e2e/README.md)
 ```
 
 The pre-commit hook runs oxlint and oxfmt on staged files through lint-staged.
+
+## Tests
+
+Choose the type of a test by what it protects. When in doubt, write an integration test:
+it keeps working when an internal module or a dependency is replaced.
+
+- Integration test: `packages/honkit/src/__tests__/integration/*.integration.test.ts`.
+  It builds a fixture book and compares the whole output directory with `__snapshots__/<fixture>/`.
+  Do not import internal modules. See [the README](./packages/honkit/src/__tests__/integration/README.md).
+- Unit test: any other `*.test.ts` or file in `__tests__/`. Add one only for logic with many branches
+  that an integration test cannot cover well.
+- E2E test: `e2e/` (Playwright). Use it for behavior that needs a browser (theme, search).
+
+The file name decides the CI job: `*.integration.test.ts` runs in the `integration` job, everything else in the `unit` job.
+
+Rules:
+
+- A change under `__snapshots__/` is a change of the output for users. Explain the reason in the pull request.
+  A refactoring or a dependency replacement must not change any snapshot.
+- Before replacing code or removing a dependency, make sure an integration test runs that code.
+  If none does, add the test in a separate pull request first.
+- A new test must fail when the code it protects is broken. Break the code on purpose, check that the test fails,
+  and write it in the pull request.
+- CI limits: each job finishes within 3 minutes. When a change makes a job slower than that,
+  split the job with `--shard` in the matrix of `.github/workflows/test.yml`.
 
 ## Performance check
 
