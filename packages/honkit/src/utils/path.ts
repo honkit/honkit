@@ -63,9 +63,9 @@ function isPureRelative(filename) {
  * if `packageName` is found, return resolved absolute path.
  * if `packageName` is not found, return `undefined`
  **/
-function tryResolve(packageName: string): string | undefined {
+function tryResolve(packageName: string, paths?: string[]): string | undefined {
     try {
-        return require.resolve(packageName);
+        return require.resolve(packageName, paths && paths.length > 0 ? { paths } : undefined);
     } catch {
         return undefined;
     }

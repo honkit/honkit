@@ -38,12 +38,14 @@ const BUILTIN_PLUGIN_DIRECTORY = {
 
 export class PluginResolver {
     baseDirectory: string;
+    paths?: string[];
 
-    constructor(config: { baseDirectory?: string } = {}) {
+    constructor(config: { baseDirectory?: string; paths?: string[] } = {}) {
         /**
          * @type {string} baseDirectory for resolving
          */
         this.baseDirectory = config && config.baseDirectory ? config.baseDirectory : "";
+        this.paths = config && config.paths ? config.paths : undefined;
     }
 
     /**
@@ -56,6 +58,16 @@ export class PluginResolver {
             return BUILTIN_PLUGIN_DIRECTORY[packageName];
         }
         const baseDir = this.baseDirectory;
+        // When resolving by package name (no explicit baseDirectory), search from the caller's
+        // paths (or cwd) first so locally installed plugins work when HonKit runs globally/in Docker,
+        // then fall back to HonKit's own module directory for bundled default plugins.
+        const resolvePaths = baseDir
+            ? undefined
+            : Array.from(new Set([...(this.paths ?? [process.cwd()]), __dirname].filter(Boolean)));
+        const resolvePackageJson = (pkgName: string): string | undefined => {
+            const target = baseDir ? path.join(baseDir, pkgName, "/package.json") : `${pkgName}/package.json`;
+            return PathUtils.tryResolve(target, resolvePaths);
+        };
         const honkitFullPackageName = util.createFullPackageName("honkit-plugin-", packageName);
         // honkit > gitbook > normal
         const gitbookFullPackageName = util.createFullPackageName("gitbook-plugin-", packageName);
@@ -71,17 +83,17 @@ export class PluginResolver {
         // A full name ("gitbook-plugin-search") is a plugin, so the installed package of that name wins.
         const isFullName = shortName !== packageName;
         const pkgPath =
-            PathUtils.tryResolve(path.join(baseDir, honkitFullPackageName, "/package.json")) ||
-            PathUtils.tryResolve(path.join(baseDir, gitbookFullPackageName, "/package.json")) ||
-            (isFullName && PathUtils.tryResolve(path.join(baseDir, packageName, "/package.json"))) ||
-            (SPECIAL_PACKAGE_NAME.includes(shortName) &&
-                PathUtils.tryResolve(path.join(baseDir, honkitScopePackageName, "/package.json"))) ||
-            PathUtils.tryResolve(path.join(baseDir, packageName, "/package.json"));
+            resolvePackageJson(honkitFullPackageName) ||
+            resolvePackageJson(gitbookFullPackageName) ||
+            (isFullName && resolvePackageJson(packageName)) ||
+            (SPECIAL_PACKAGE_NAME.includes(shortName) && resolvePackageJson(honkitScopePackageName)) ||
+            resolvePackageJson(packageName);
         if (!pkgPath) {
+            const pathsInfo = resolvePaths ? `\npaths: ${resolvePaths.join(", ")}` : "";
             throw new ReferenceError(`Failed to load HonKit's plugin module: "${packageName}" is not found.
 
 cwd: ${process.cwd()}
-baseDir: ${baseDir}
+baseDir: ${baseDir}${pathsInfo}
 
 `);
         }

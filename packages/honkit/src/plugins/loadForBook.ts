@@ -18,7 +18,10 @@ function loadForBook(book) {
      */
     const requirements = listDepsForBook(book);
 
-    const pluginResolver = new PluginResolver();
+    const bookRoot = typeof book.getRoot === "function" ? book.getRoot() : "";
+    const pluginResolver = new PluginResolver({
+        paths: bookRoot ? [bookRoot, process.cwd()] : [process.cwd()]
+    });
     const resolvedPaths = new Set<string>();
     const installedPlugins = requirements
         .map((dep) => {
