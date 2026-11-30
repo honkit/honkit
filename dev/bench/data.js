@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796000001381,
+  "lastUpdate": 1796045787906,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -15653,6 +15653,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.27,
             "range": "±2.44%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "19167e447c3edd4397cf901adb80fcfbb1593737",
+          "message": "docs(docker): install plugins from package.json of the book (#648)",
+          "timestamp": "2026-11-30T22:35:14+09:00",
+          "tree_id": "0b91cbf5ad50b98472097b1115019ebf474c425e",
+          "url": "https://github.com/honkit/honkit/commit/19167e447c3edd4397cf901adb80fcfbb1593737"
+        },
+        "date": 1796045786686,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.26,
+            "range": "±1.94%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
