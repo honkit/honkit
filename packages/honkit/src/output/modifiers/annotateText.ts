@@ -63,11 +63,22 @@ function replaceText($: cheerio.CheerioAPI, el, search, replace) {
  * @param {HTMLDom} $
  */
 function annotateText(entries, glossaryFilePath, $) {
+    // The elements to annotate do not change while annotating:
+    // a replacement only adds `a` elements, which are ignored, and text nodes.
+    // So find them once instead of once for each glossary entry.
+    let elements;
+    // The whole text of the page, to skip the entries that the page does not contain.
+    let pageText;
+
     entries.forEach((entry) => {
         const entryId = entry.getID();
         const name = entry.getName();
         const nameLowerCase = `${name}`.toLowerCase();
         const quotedName = pregQuote(nameLowerCase);
+        // Without word boundaries, this matches wherever the regexp below matches in a text node.
+        pageText ??= $.root().text();
+        if (!new RegExp(quotedName, "i").test(pageText)) return;
+
         const nameCleaned = nameLowerCase.replace(/[^\w\s]/, "");
         const searchRegex =
             nameLowerCase === nameCleaned
@@ -76,17 +87,18 @@ function annotateText(entries, glossaryFilePath, $) {
 
         const description = entry.getDescription();
 
-        $("*").each(function () {
-            const $this = $(this);
-
-            if ($this.is(ANNOTATION_IGNORE) || $this.parents(ANNOTATION_IGNORE).length > 0) return;
-
-            replaceText($, this, searchRegex, (match, matchedTerm) => {
-                return (
-                    `<a href="/${glossaryFilePath}#${entryId}" ` +
-                    `class="glossary-term" title="${escape(description)}">${escape(matchedTerm)}</a>`
-                );
+        elements ??= $("*")
+            .toArray()
+            .filter((el) => {
+                const $el = $(el);
+                return !$el.is(ANNOTATION_IGNORE) && $el.parents(ANNOTATION_IGNORE).length === 0;
             });
+
+        replaceText($, elements, searchRegex, (match, matchedTerm) => {
+            return (
+                `<a href="/${glossaryFilePath}#${entryId}" ` +
+                `class="glossary-term" title="${escape(description)}">${escape(matchedTerm)}</a>`
+            );
         });
     });
 }
