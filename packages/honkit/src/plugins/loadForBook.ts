@@ -18,7 +18,9 @@ function loadForBook(book) {
      */
     const requirements = listDepsForBook(book);
 
-    const pluginResolver = new PluginResolver();
+    // The plugins belong to the book, so look for them from the book first: HonKit can be installed
+    // in another place (`npm install -g`, the Docker image, `npx`). Then from HonKit, for the default plugins.
+    const pluginResolver = new PluginResolver({ paths: [book.getRoot(), __dirname] });
     const resolvedPaths = new Set<string>();
     const installedPlugins = requirements
         .map((dep) => {

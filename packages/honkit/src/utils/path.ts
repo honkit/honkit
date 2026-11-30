@@ -62,10 +62,11 @@ function isPureRelative(filename) {
  * Try to resolve package name
  * if `packageName` is found, return resolved absolute path.
  * if `packageName` is not found, return `undefined`
+ * `paths` are the directories to look from, instead of the directory of HonKit.
  **/
-function tryResolve(packageName: string): string | undefined {
+function tryResolve(packageName: string, paths?: string[]): string | undefined {
     try {
-        return require.resolve(packageName);
+        return require.resolve(packageName, paths && { paths });
     } catch {
         return undefined;
     }
