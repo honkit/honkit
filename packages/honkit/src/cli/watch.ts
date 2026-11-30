@@ -61,7 +61,14 @@ function watch(options: WatchOptions): FSWatcher {
     const watcher = chokidar.watch(toWatch, {
         cwd: dir,
         ignored: ignored,
-        ignoreInitial: true
+        ignoreInitial: true,
+        // Report a change when the size of the file has not changed for a moment.
+        // A file can be saved in two writes: some editors and fs.writeFileSync on Windows empty the file first.
+        // Without this, the build read the empty file and failed, and the second write did not start another build.
+        awaitWriteFinish: {
+            stabilityThreshold: 100,
+            pollInterval: 20
+        }
     });
 
     watcher.on("all", (eventType: WatchEventType, filepath) => {
