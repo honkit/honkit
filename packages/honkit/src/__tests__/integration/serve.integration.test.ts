@@ -232,6 +232,24 @@ describe("honkit serve: rebuild on changes", () => {
         });
     });
 
+    it("when book.json is saved in two writes, the book is built with the whole file", async () => {
+        serve = await startServe(FIXTURE);
+
+        // Some editors and fs.writeFileSync on Windows empty the file first and write the content after,
+        // and the watcher reports the first write. The build must not read the empty file.
+        // https://github.com/honkit/honkit/actions/runs/46321519421/job/141530487097
+        const from = serve.logs().length;
+        const file = bookFile("book.json");
+        fs.writeFileSync(file, "");
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        fs.writeFileSync(file, JSON.stringify({ title: "Saved in two writes" }));
+        await serve.waitForLog("generation finished with success", from);
+        await eventually(() => {
+            expect(readOutputFile("chapter.html")).toContain("<title>Chapter · Saved in two writes</title>");
+        });
+        expect(serve.logs().slice(from).some((line) => line.includes("Rebuild failed"))).toBe(false);
+    });
+
     it("when a new page fails to build and is repaired, the page is built by the next change", async () => {
         serve = await startServe(FIXTURE);
         // The page is in SUMMARY.md, but its file does not exist yet
