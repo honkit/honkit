@@ -28,11 +28,21 @@ Serve on port 4000
 
 ### Plugins
 
-Install the plugins of your book in the directory of the book.
-HonKit loads plugins from the `node_modules` of the book.
+You can create new image includes the plugins of your book based on honkit image.
 
-    $ docker run -v `pwd`:`pwd` -w `pwd` --rm -it ghcr.io/honkit/honkit npm install gitbook-plugin-hints
-    $ docker run -v `pwd`:`pwd` -w `pwd` --rm -it ghcr.io/honkit/honkit honkit build
+```
+FROM ghcr.io/honkit/honkit:latest
+
+# Install the plugins listed in book.json
+RUN npm install -g gitbook-plugin-hints
+```
+
+Build the image and use it instead of `ghcr.io/honkit/honkit`.
+
+    $ docker build -t my-honkit .
+    $ docker run -v `pwd`:`pwd` -w `pwd` --rm -it my-honkit honkit build
+
+HonKit also loads the plugins that are already installed in the `node_modules` of your book.
 
 ### Custom Font
 
