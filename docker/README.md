@@ -42,7 +42,8 @@ Build the image and use it instead of `ghcr.io/honkit/honkit`.
     $ docker build -t my-honkit .
     $ docker run -v `pwd`:`pwd` -w `pwd` --rm -it my-honkit honkit build
 
-HonKit also loads the plugins that are already installed in the `node_modules` of your book.
+The honkit image installs HonKit globally, and HonKit looks for plugins from the place where it is installed.
+So it does not load the plugins in the `node_modules` of your book.
 
 ### Custom Font
 

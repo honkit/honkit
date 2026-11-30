@@ -38,19 +38,12 @@ const BUILTIN_PLUGIN_DIRECTORY = {
 
 export class PluginResolver {
     baseDirectory: string;
-    /**
-     * The directories to look for plugins from, in order.
-     * Node.js looks in `node_modules` of each directory and of its parent directories.
-     * Without it, plugins are looked for from the directory of HonKit.
-     */
-    paths?: string[];
 
-    constructor(config: { baseDirectory?: string; paths?: string[] } = {}) {
+    constructor(config: { baseDirectory?: string } = {}) {
         /**
          * @type {string} baseDirectory for resolving
          */
         this.baseDirectory = config && config.baseDirectory ? config.baseDirectory : "";
-        this.paths = config.paths;
     }
 
     /**
@@ -77,14 +70,13 @@ export class PluginResolver {
         // also a regular library (a dependency of the plugin) and is not a HonKit plugin.
         // A full name ("gitbook-plugin-search") is a plugin, so the installed package of that name wins.
         const isFullName = shortName !== packageName;
-        const resolvePackage = (name: string) =>
-            PathUtils.tryResolve(path.join(baseDir, name, "/package.json"), this.paths);
         const pkgPath =
-            resolvePackage(honkitFullPackageName) ||
-            resolvePackage(gitbookFullPackageName) ||
-            (isFullName && resolvePackage(packageName)) ||
-            (SPECIAL_PACKAGE_NAME.includes(shortName) && resolvePackage(honkitScopePackageName)) ||
-            resolvePackage(packageName);
+            PathUtils.tryResolve(path.join(baseDir, honkitFullPackageName, "/package.json")) ||
+            PathUtils.tryResolve(path.join(baseDir, gitbookFullPackageName, "/package.json")) ||
+            (isFullName && PathUtils.tryResolve(path.join(baseDir, packageName, "/package.json"))) ||
+            (SPECIAL_PACKAGE_NAME.includes(shortName) &&
+                PathUtils.tryResolve(path.join(baseDir, honkitScopePackageName, "/package.json"))) ||
+            PathUtils.tryResolve(path.join(baseDir, packageName, "/package.json"));
         if (!pkgPath) {
             throw new ReferenceError(`Failed to load HonKit's plugin module: "${packageName}" is not found.
 
