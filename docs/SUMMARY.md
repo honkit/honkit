@@ -4,6 +4,7 @@
 
 * [About this documentation](README.md)
 * [Installation and Setup](setup.md)
+* [Publishing](publishing.md)
 
 ### Your Content
 
