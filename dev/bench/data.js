@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796046160171,
+  "lastUpdate": 1796543424371,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -15715,6 +15715,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.3,
             "range": "±1.24%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "874cc5c18dfc584f59940dc9039b565d789f69df",
+          "message": "chore(deps-dev): bump ws from 8.18.0 to 8.23.0 (#650)\n\nBumps [ws](https://github.com/websockets/ws) from 8.18.0 to 8.23.0.\n<details>\n<summary>Release notes</summary>\n<p><em>Sourced from <a\nhref=\"https://github.com/websockets/ws/releases\">ws's\nreleases</a>.</em></p>\n<blockquote>\n<h2>8.23.0</h2>\n<h1>Features</h1>\n<ul>\n<li>Introduced the <code>maxPendingAutoPongs</code> option\n(ace7248f).</li>\n</ul>\n<h1>Bug fixes</h1>\n<ul>\n<li>Fixed a remote memory exhaustion DoS vulnerability (ace7248f).</li>\n</ul>\n<p>A malicious peer can flood the other peer with Ping frames while\nstopping reads,\nforcing it to buffer Pong frames that are automatically sent in response\nuntil\nmemory is exhausted, leading to process termination due to OOM.</p>\n<pre lang=\"js\"><code>import { WebSocket, WebSocketServer } from 'ws';\n<p>const wss = new WebSocketServer({ port: 0 }, function () {\nconst data = Buffer.alloc(125);\nconst { port } = wss.address();\nconst ws = new WebSocket(<code>ws://localhost:${port}</code>);</p>\n<p>ws.on('open', function () {\nws.pause();</p>\n<pre><code>(function ping() {\n  ws.ping(data, function (err) {\n    if (err) return;\n    ping();\n  });\n})();\n</code></pre>\n<p>});</p>\n<p>ws.on('error', console.error);\nws.on('close', function (code, reason) {\nconsole.log(<code>client close - code: ${code} reason:\n${reason.toString()}</code>);\n});\n});</p>\n<p>wss.on('connection', function (ws) {\nws.on('error', console.error);\nws.on('close', function (code, reason) {\nconsole.log(<code>server close - code: ${code} reason:\n${reason.toString()}</code>);\n});\n});\n</code></pre></p>\n<p>The vulnerability was responsibly disclosed by multiple\nreporters:</p>\n<ul>\n<li><a href=\"https://github.com/koyokr\">Younghun Ko</a></li>\n<li><a href=\"https://github.com/kigma00\">G0r4ni8</a></li>\n</ul>\n<!-- raw HTML omitted -->\n</blockquote>\n<p>... (truncated)</p>\n</details>\n<details>\n<summary>Commits</summary>\n<ul>\n<li><a\nhref=\"https://github.com/websockets/ws/commit/d3872194f8f82e30732e6fbd89ea8cd4014b3474\"><code>d387219</code></a>\n[dist] 8.23.0</li>\n<li><a\nhref=\"https://github.com/websockets/ws/commit/ace7248f685b10a87eff882e66c5b37fbee03d63\"><code>ace7248</code></a>\n[security] Limit automatically sent pending pongs</li>\n<li><a\nhref=\"https://github.com/websockets/ws/commit/73d283c2e7c91fe4721d0eadfaf876d94d14e55b\"><code>73d283c</code></a>\n[test] Ensure <code>DuplexSocket</code>s automatically emit the\n<code>'close'</code> event</li>\n<li><a\nhref=\"https://github.com/websockets/ws/commit/2582a67a73c040df7859cabbd44d2ddb0e21bb97\"><code>2582a67</code></a>\n[dist] 8.22.2</li>\n<li><a\nhref=\"https://github.com/websockets/ws/commit/3eec2525ab30fe300676d9028d24a3d6028e4fd7\"><code>3eec252</code></a>\n[perf] Do not retain the read buffer via the close reason (<a\nhref=\"https://redirect.github.com/websockets/ws/issues/2354\">#2354</a>)</li>\n<li><a\nhref=\"https://github.com/websockets/ws/commit/9757c6987c081780d64c0d115f00dc01fd17b16b\"><code>9757c69</code></a>\n[fix] Do not modify the <code>url.URL</code> object (<a\nhref=\"https://redirect.github.com/websockets/ws/issues/2353\">#2353</a>)</li>\n<li><a\nhref=\"https://github.com/websockets/ws/commit/e23d55eebd8ebdbde84be0f9a903b7c4b1880a3b\"><code>e23d55e</code></a>\n[fix] Percent-decode the userinfo of the URL (<a\nhref=\"https://redirect.github.com/websockets/ws/issues/2352\">#2352</a>)</li>\n<li><a\nhref=\"https://github.com/websockets/ws/commit/335a610c216c982174e746ecec1db448c1a6ec1b\"><code>335a610</code></a>\n[perf] Do not retain the read buffer via the frame mask (<a\nhref=\"https://redirect.github.com/websockets/ws/issues/2350\">#2350</a>)</li>\n<li><a\nhref=\"https://github.com/websockets/ws/commit/f40ccfff97bbdea2eba574ecd6c1ba88156c73c3\"><code>f40ccff</code></a>\n[doc] Adjust Node.js version requirement in README (<a\nhref=\"https://redirect.github.com/websockets/ws/issues/2348\">#2348</a>)</li>\n<li><a\nhref=\"https://github.com/websockets/ws/commit/c18a80a10f2769688d90d69c2f96ec7828dfbe62\"><code>c18a80a</code></a>\n[dist] 8.22.1</li>\n<li>Additional commits viewable in <a\nhref=\"https://github.com/websockets/ws/compare/8.18.0...8.23.0\">compare\nview</a></li>\n</ul>\n</details>\n<br />\n\n\n[![Dependabot compatibility\nscore](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=ws&package-manager=npm_and_yarn&previous-version=8.18.0&new-version=8.23.0)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)\n\nDependabot will resolve any conflicts with this PR as long as you don't\nalter it yourself. You can also trigger a rebase manually by commenting\n`@dependabot rebase`.\n\n[//]: # (dependabot-automerge-start)\n[//]: # (dependabot-automerge-end)\n\n---\n\n<details>\n<summary>Dependabot commands and options</summary>\n<br />\n\nYou can trigger Dependabot actions by commenting on this PR:\n- `@dependabot rebase` will rebase this PR\n- `@dependabot recreate` will recreate this PR, overwriting any edits\nthat have been made to it\n- `@dependabot show <dependency name> ignore conditions` will show all\nof the ignore conditions of the specified dependency\n- `@dependabot ignore this major version` will close this PR and stop\nDependabot creating any more for this major version (unless you reopen\nthe PR or upgrade to it yourself)\n- `@dependabot ignore this minor version` will close this PR and stop\nDependabot creating any more for this minor version (unless you reopen\nthe PR or upgrade to it yourself)\n- `@dependabot ignore this dependency` will close this PR and stop\nDependabot creating any more for this dependency (unless you reopen the\nPR or upgrade to it yourself)\nYou can disable automated security fix PRs for this repo from the\n[Security Alerts page](https://github.com/honkit/honkit/network/alerts).\n\n</details>\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-06T16:49:28+09:00",
+          "tree_id": "8892bc321029236ea86fabd6e82047cd14c77ab6",
+          "url": "https://github.com/honkit/honkit/commit/874cc5c18dfc584f59940dc9039b565d789f69df"
+        },
+        "date": 1796543423331,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.34,
+            "range": "±1.41%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
