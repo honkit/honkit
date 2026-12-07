@@ -50,7 +50,7 @@ Or build the static website using:
 $ npx honkit build
 ```
 
-You can also define `build` and `serve` command in `package.json` as [npm-run-scripts](https://docs.npmjs.com/cli/run-script).
+You can also define `build` and `serve` command in `package.json` as [npm-run-scripts](https://docs.npmjs.com/cli/commands/npm-run).
 
 ```diff
   "scripts": {

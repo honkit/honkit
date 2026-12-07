@@ -14,7 +14,7 @@ Hooks is a method of augmenting or altering the behavior of the process, with cu
 
 ### Relative to the page pipeline
 
-> It is recommended using [templating](./templating.md) to extend page parsing.
+> It is recommended using [templating](../templating/README.md) to extend page parsing.
 
 | Name | Description | Arguments |
 | ---- | ----------- | --------- |
