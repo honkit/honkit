@@ -44,7 +44,7 @@ These files must be at the root of your book (or the root of every language book
 | `structure.readme` | Readme file name (defaults to `README.md`) |
 | `structure.summary` | Summary file name (defaults to `SUMMARY.md`) |
 | `structure.glossary` | Glossary file name (defaults to `GLOSSARY.md`) |
-| `structure.languages` | Languages file name (defaults to `LANGS.md`) |
+| `structure.langs` | Languages file name (defaults to `LANGS.md`) |
 
 ### Markdown
 
