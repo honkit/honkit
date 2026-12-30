@@ -89,6 +89,42 @@ describe("findMarkdownMigrationIssues", () => {
             ]);
         });
 
+        it("skips a fenced code block in a list item", () => {
+            const title = { kind: "heading", text: "#Title", replacement: "# Title" };
+            // The code has an empty line: without it, the fences are read as inline code over several lines.
+            expect(find("1. Item\n\n    ```c\n    int a;\n\n    a = a * 2 * 3;\n    ```\n\n#Title\n")).toEqual([
+                { ...title, line: 9 }
+            ]);
+            expect(find("- Item\n\n\t```cpp\n\tint a;\n\n\tauto f = [](int i) {};\n\t```\n\n#Title\n")).toEqual([
+                { ...title, line: 9 }
+            ]);
+            // in an item of an inner list, and in the outer item after the inner list
+            expect(
+                find("- A\n    - B\n\n        ```c\n        int a;\n\n        a = a * 2 * 3;\n        ```\n\n#Title\n")
+            ).toEqual([{ ...title, line: 10 }]);
+            expect(find("1. A\n    - B\n\n    ```c\n    int a;\n\n    a = a * 2 * 3;\n    ```\n\n#Title\n")).toEqual([
+                { ...title, line: 10 }
+            ]);
+            // on the line of the marker
+            expect(find("- ```c\n  int a;\n\n  #include\n  ```\n\n#Title\n")).toEqual([{ ...title, line: 7 }]);
+        });
+
+        it("does not read a fence with 4 more spaces than the text of its list item as the end of the code", () => {
+            expect(find("- Item\n\n  ```md\n  a\n\n      ```\n\n  ** b **\n  ```\n")).toEqual([]);
+        });
+
+        it("reads three backticks around text on one line as inline code", () => {
+            expect(find("```npm start```\n\n#Title\n\n```c\n#include\n```\n")).toEqual([
+                { kind: "heading", line: 3, text: "#Title", replacement: "# Title" }
+            ]);
+        });
+
+        it("ends a fenced code block at a line with the fence only", () => {
+            expect(find("```md\n```js\n#x\n```\n#Title\n")).toEqual([
+                { kind: "heading", line: 5, text: "#Title", replacement: "# Title" }
+            ]);
+        });
+
         it("skips indented code blocks, but not the lines of a list", () => {
             expect(find("Text\n\n    #include\n    [a](b c)\n\nText\n")).toEqual([]);
             expect(find("- item\n\n    [a](b c.md)\n")).toEqual([
@@ -99,6 +135,9 @@ describe("findMarkdownMigrationIssues", () => {
         it("skips the front matter and HTML comments", () => {
             expect(find("---\ntitle: x\n#comment\n---\n\n<!--\n#Hidden\n-->\n\n#Shown\n")).toEqual([
                 { kind: "heading", line: 10, text: "#Shown", replacement: "# Shown" }
+            ]);
+            expect(find("<!--\n```\n#Hidden\n``` -->\n\n#Shown\n")).toEqual([
+                { kind: "heading", line: 6, text: "#Shown", replacement: "# Shown" }
             ]);
         });
     });

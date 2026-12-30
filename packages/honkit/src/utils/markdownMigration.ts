@@ -37,7 +37,10 @@ export type MarkdownMigrationIssue = {
     usedLine?: number;
 };
 
-const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+// "```js" starts a fenced code block. "```code```" on one line is inline code.
+const FENCE = /^[ \t]*(`{3,}(?!.*`)|~{3,})/;
+// The line that ends a fenced code block has only the fence.
+const FENCE_END = /^[ \t]*(`{3,}|~{3,})[ \t]*$/;
 // The text of an item can start with a no-break space, which is not a space of Markdown
 const LIST_ITEM = /^([ \t]*(?:[-*+]|\d{1,9}[.)]))(?:([ \t]+)[^ \t]|[ \t]*$)/;
 // a heading is a block of one line
@@ -302,6 +305,8 @@ export function findMarkdownMigrationIssues(
     let fence: string | null = null;
     // number of block quotes around the fenced code block
     let fenceQuoteDepth = 0;
+    // column where the text of the list item with the fenced code block starts, or 0
+    let fenceItemIndent = 0;
     let inFrontMatter = /^---\r?$/.test(lines[0] ?? "");
     let inComment = false;
     let rawHtmlEnd: string | null = null;
@@ -336,17 +341,12 @@ export function findMarkdownMigrationIssues(
         const content = line.slice(quote.length);
 
         // fenced code block
-        const fenceMatch = FENCE.exec(content);
+        const indent = getIndentWidth(content);
         if (fence) {
-            if (fenceMatch && fenceMatch[1][0] === fence[0] && fenceMatch[1].length >= fence.length) {
+            const end = FENCE_END.exec(content);
+            if (end && end[1].startsWith(fence) && indent < fenceItemIndent + 4) {
                 fence = null;
             }
-            previousIsBlank = false;
-            return endBlock();
-        }
-        if (fenceMatch) {
-            fence = fenceMatch[1];
-            fenceQuoteDepth = quote.depth;
             previousIsBlank = false;
             return endBlock();
         }
@@ -381,6 +381,18 @@ export function findMarkdownMigrationIssues(
             return endBlock();
         }
 
+        // A fence can have up to 3 spaces before it. In a list item, they are counted from the text of the item.
+        const itemIndent = inList && !isQuoted ? listContentIndent : 0;
+        const fenceMatch = indent < itemIndent + 4 ? FENCE.exec(content) : null;
+        if (fenceMatch) {
+            fence = fenceMatch[1];
+            fenceQuoteDepth = quote.depth;
+            // The fence can belong to an outer item, whose text starts before the text of the last item.
+            fenceItemIndent = Math.min(itemIndent, indent);
+            previousIsBlank = false;
+            return endBlock();
+        }
+
         // An indented line after an empty line is code.
         // In a list it continues the item, unless it has 4 more spaces than the text of the item.
         const isIndented = INDENTED.test(content);
@@ -398,6 +410,15 @@ export function findMarkdownMigrationIssues(
             const padding = (listItem[2] ?? " ").replace(/\t/g, "    ").length;
             listContentIndent = getIndentWidth(line) + listItem[1].trimStart().length + (padding > 4 ? 1 : padding);
             endBlock();
+            // "- ```js": the code block starts on the line of the marker
+            const itemFence = padding > 4 ? null : FENCE.exec(line.slice(listItem[1].length));
+            if (itemFence) {
+                fence = itemFence[1];
+                fenceQuoteDepth = 0;
+                fenceItemIndent = listContentIndent;
+                previousIsBlank = false;
+                return;
+            }
         } else if (!isIndented && previousIsBlank) {
             inList = false;
         }
