@@ -58,4 +58,21 @@ describe("glossary book", () => {
         },
         60 * 1000
     );
+
+    it(
+        "when SUMMARY.md has a link to the glossary, the table of contents of an ebook has the link only once",
+        async () => {
+            const { outputDir, cleanup } = await buildFixture("glossary-in-summary", { args: ["--format", "ebook"] });
+            try {
+                const $summary = loadHtml(fs.readFileSync(path.join(outputDir, "SUMMARY.html"), "utf8"));
+                const hrefs = $summary(".toc a")
+                    .toArray()
+                    .map((link) => $summary(link).attr("href"));
+                expect(hrefs).toEqual(["index.html", "GLOSSARY.html"]);
+            } finally {
+                cleanup();
+            }
+        },
+        60 * 1000
+    );
 });

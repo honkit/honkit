@@ -28,11 +28,16 @@
     {% endfor %}
 {% endmacro %}
 
+{# Return a text that is not empty when the path is in the articles #}
+{% macro findPath(_articles, path) %}{% for article in _articles %}{% if article.path == path %}1{% endif %}{{ findPath(article.articles, path) }}{% endfor %}{% endmacro %}
+
 {% block page %}
 <div class="section toc">
     <h1>{{ "SUMMARY"|t }}</h1>
     <ol>
+        {%- set glossaryInSummary = "" %}
         {% for part in summary.parts %}
+            {%- set glossaryInSummary = glossaryInSummary + findPath(part.articles, glossary.file.path) %}
             {% if part.title %}
             <li class="part-title">
                 <h2>{{ part.title }}</h2>
@@ -45,7 +50,7 @@
             {% endif %}
         {% endfor %}
 
-        {% if glossary.file.path %}
+        {% if glossary.file.path and not glossaryInSummary %}
         <li>
             <span class="inner">
                 <a href="{{ glossary.file.path|contentURL }}">{{ "GLOSSARY"|t }}</a>
