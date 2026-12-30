@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { createTmpDirWithRealPath } from "../../fs/tmpdir";
 import { expectOutputToMatchSnapshot } from "./__helpers__/integration";
@@ -495,5 +496,33 @@ describe("honkit serve: options", () => {
         await serve.rebuildAfter(() => {
             writeBookFile("chapter.md", "# Chapter\n\nThe changed text of the chapter.\n");
         }, bookFile("chapter.md"));
+    });
+
+    // An IPv4 address of this machine on a network, such as "192.168.1.10". Undefined when the machine has no network.
+    const networkAddress = Object.values(os.networkInterfaces())
+        .flat()
+        .find((address) => address && address.family === "IPv4" && !address.internal)?.address;
+
+    it("when --host is not given, the servers listen on all network interfaces", async () => {
+        serve = await startServe(FIXTURE);
+
+        expect(serve.logs()).toContain(`Serving book on http://localhost:${serve.port}`);
+        expect(await isPortClosed(serve.port)).toBe(false);
+        if (networkAddress) {
+            expect(await isPortClosed(serve.port, networkAddress)).toBe(false);
+            expect(await isPortClosed(serve.lrport, networkAddress)).toBe(false);
+        }
+    });
+
+    it("when --host is 127.0.0.1, the servers are reachable only from this machine", async () => {
+        serve = await startServe(FIXTURE, { args: ["--host=127.0.0.1"] });
+
+        expect(serve.logs()).toContain(`Serving book on http://127.0.0.1:${serve.port}`);
+        expect(await isPortClosed(serve.port)).toBe(false);
+        expect(await isPortClosed(serve.lrport)).toBe(false);
+        if (networkAddress) {
+            expect(await isPortClosed(serve.port, networkAddress)).toBe(true);
+            expect(await isPortClosed(serve.lrport, networkAddress)).toBe(true);
+        }
     });
 });

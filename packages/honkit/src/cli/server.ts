@@ -56,7 +56,7 @@ class Server extends events.EventEmitter {
 
      @return {Promise}
      */
-    start(dir, port) {
+    start(dir, port, host?: string) {
         const that = this;
 
         let pre = Promise.resolve();
@@ -108,7 +108,8 @@ class Server extends events.EventEmitter {
                 });
             });
 
-            that.running.listen(port, () => {
+            // Without a host, Node.js listens on all network interfaces
+            that.running.listen(port, host || undefined, () => {
                 that.port = port;
                 that.dir = dir;
                 that.emit("state", true);

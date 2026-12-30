@@ -44,6 +44,16 @@ Preview and serve your book using:
 $ npx honkit serve
 ```
 
+`honkit serve` is a server for preview. It listens on all network interfaces, so other machines on the same network can open the book.
+Use `--host` to listen only on your machine:
+
+```
+$ npx honkit serve --host 127.0.0.1
+```
+
+The next major version of HonKit will listen only on your machine by default.
+To keep serving to other machines, such as from a Docker container, pass `--host 0.0.0.0`.
+
 Or build the static website using:
 
 ```

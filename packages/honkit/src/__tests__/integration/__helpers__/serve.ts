@@ -336,9 +336,9 @@ export async function connectLivereload(lrport: number): Promise<LivereloadClien
 /**
  * Resolves true when nothing listens on the port
  */
-export function isPortClosed(port: number): Promise<boolean> {
+export function isPortClosed(port: number, host = "127.0.0.1"): Promise<boolean> {
     return new Promise((resolve) => {
-        const socket = net.connect(port, "127.0.0.1");
+        const socket = net.connect(port, host);
         socket.once("connect", () => {
             socket.destroy();
             resolve(false);

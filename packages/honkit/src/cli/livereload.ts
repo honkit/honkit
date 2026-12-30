@@ -101,10 +101,13 @@ export class LivereloadServer {
         this.server.on("upgrade", (req, socket) => this.onUpgrade(req, socket));
     }
 
-    listen(port: number): Promise<void> {
+    /**
+     * @param host the address to listen on. All network interfaces when it is not given
+     */
+    listen(port: number, host?: string): Promise<void> {
         return new Promise((resolve, reject) => {
             this.server.once("error", reject);
-            this.server.listen(port, () => {
+            this.server.listen(port, host || undefined, () => {
                 this.server.off("error", reject);
                 resolve();
             });

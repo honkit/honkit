@@ -202,6 +202,11 @@ exports[`exports of honkit > when the commands are exported, their names and opt
         "values": undefined,
       },
       {
+        "defaults": "",
+        "name": "host",
+        "values": undefined,
+      },
+      {
         "defaults": 35729,
         "name": "lrport",
         "values": undefined,
