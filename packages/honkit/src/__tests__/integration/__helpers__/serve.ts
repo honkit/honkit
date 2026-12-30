@@ -2,6 +2,7 @@ import fs from "fs";
 import net from "net";
 import path from "path";
 import { ChildProcess, spawn } from "child_process";
+import { once } from "events";
 import WebSocket from "ws";
 import { createTmpDirWithRealPath } from "../../../fs/tmpdir";
 import { getFixtureDir } from "./integration";
@@ -23,18 +24,23 @@ const LOG_TIMEOUT_MS = 30 * 1000;
 const stripAnsi = (text: string) => text.replace(/\u001b\[[0-9;]*m/g, "");
 
 /**
- * Ask the OS for a port that is not in use.
+ * Ask the OS for ports that are not in use.
  * `--port 0` can not be used, because `honkit serve` does not print the port that the OS assigned.
+ *
+ * All ports are open at the same time before they are closed:
+ * the OS can assign a port again as soon as it is closed, so two calls in a row can return the same one.
  */
-function getFreePort(): Promise<number> {
-    return new Promise((resolve, reject) => {
-        const server = net.createServer();
-        server.on("error", reject);
-        server.listen(0, () => {
-            const { port } = server.address() as net.AddressInfo;
-            server.close(() => resolve(port));
-        });
-    });
+async function getFreePorts(count: number): Promise<number[]> {
+    const servers = await Promise.all(
+        Array.from({ length: count }, async () => {
+            const server = net.createServer().listen(0);
+            await once(server, "listening");
+            return server;
+        })
+    );
+    const ports = servers.map((server) => (server.address() as net.AddressInfo).port);
+    await Promise.all(servers.map((server) => once(server.close(), "close")));
+    return ports;
 }
 
 export type ServeOptions = {
@@ -120,8 +126,7 @@ export async function startServe(fixtureName: string, options: ServeOptions = {}
     fs.cpSync(getFixtureDir(fixtureName), bookDir, { recursive: true });
     options.prepare?.(bookDir);
     const outputDir = path.join(bookDir, options.output ?? "_book");
-    const port = await getFreePort();
-    const lrport = await getFreePort();
+    const [port, lrport] = await getFreePorts(2);
 
     const lines: string[] = [];
     const listeners = new Set<() => void>();

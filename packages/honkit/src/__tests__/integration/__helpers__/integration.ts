@@ -59,7 +59,9 @@ async function buildBookDir(bookDir: string, tmpDir: string, options: { args?: s
     try {
         await run([process.argv[0], "honkit", ...args]);
     } catch (error) {
-        fs.rmSync(tmpDir, { recursive: true, force: true });
+        // Pages are generated at the same time. The build fails with the first error, while other pages are still written,
+        // so the directory can get a new file while it is removed (ENOTEMPTY).
+        await fs.promises.rm(tmpDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
         throw error;
     }
     return {
