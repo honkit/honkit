@@ -46,7 +46,11 @@ function inlineSvg(rootFolder, currentFile, $) {
             }
             // @ts-expect-error
             const $ = cheerio.load(svgContext, { _useHtmlParser2: true, xmlMode: true });
-            const $svg = $("svg");
+            // Only the outer one: an <svg> can have other <svg> elements in it
+            const $svg = $("svg").first();
+            if ($svg.length === 0) {
+                return;
+            }
             if ($svg.attr("style")) {
                 return;
             }

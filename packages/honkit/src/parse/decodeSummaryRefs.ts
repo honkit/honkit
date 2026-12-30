@@ -27,7 +27,7 @@ const UNSAFE_DECODED_CHARACTERS = /[#?:()<>]/;
  * or when the decoded file is not a page (a PDF keeps its escapes, like a link in a page).
  */
 function decodeRef(book, ref: string | undefined): Promise<string | undefined> {
-    if (!ref || location.isExternal(ref)) {
+    if (!ref || location.isExternal(ref) || location.isProtocolRelative(ref)) {
         return Promise.resolve(ref);
     }
 

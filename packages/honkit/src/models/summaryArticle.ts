@@ -144,7 +144,7 @@ class SummaryArticle extends Immutable.Record(
      * @return {boolean}
      */
     isExternal() {
-        return location.isExternal(this.getRef());
+        return location.isExternal(this.getRef()) || location.isProtocolRelative(this.getRef());
     }
 
     /**

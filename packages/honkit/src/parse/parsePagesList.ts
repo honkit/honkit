@@ -1,3 +1,4 @@
+import path from "path";
 import Immutable from "immutable";
 import timing from "../utils/timing";
 import Page from "../models/page";
@@ -40,6 +41,16 @@ function parseFilePage(book, filePath) {
 }
 
 /**
+ * Return true when the output of the page is in the output directory of the whole book.
+ * "../notes.md" is not: the page would be written over a file that is next to the output directory.
+ * A book of a language is written in the folder of the language, so it can use a page of the main book.
+ */
+function isInOutput(book, filePath: string): boolean {
+    const outputPath = path.join(book.getLanguage() || "", filePath);
+    return outputPath !== ".." && !outputPath.startsWith(`..${path.sep}`);
+}
+
+/**
  Parse all pages from a book as an OrderedMap
 
  @param {Book} book
@@ -59,6 +70,8 @@ function parsePagesList(book) {
                     if (!article.isPage()) return;
 
                     const filepath = article.getPath();
+
+                    if (!isInOutput(book, filepath)) return;
 
                     // Is the page ignored?
                     if (book.isContentFileIgnored(filepath)) return;

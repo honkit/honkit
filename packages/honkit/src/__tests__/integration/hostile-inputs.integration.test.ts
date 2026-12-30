@@ -13,14 +13,39 @@ const DEFAULT_FILES = {
     "page.md": "Page\n"
 };
 
-/** Build a book and return page.html, or undefined when the output does not have it. */
-async function buildPage(files: Record<string, string>, format: string): Promise<string | undefined> {
-    const result = await buildBook({ ...DEFAULT_FILES, ...files }, { args: ["--format", format, "--log=disabled"] });
+type BuiltPage = {
+    /** The HTML of the page. Undefined when the output does not have it. */
+    html: string | undefined;
+};
+
+async function buildPage(bookFiles: Record<string, string>, format: string): Promise<BuiltPage> {
+    const files = { ...DEFAULT_FILES, ...bookFiles };
+    const result = await buildBook(files, { args: ["--format", format, "--log=disabled"] });
     try {
-        const pagePath = path.join(result.outputDir, "page.html");
-        return fs.existsSync(pagePath) ? fs.readFileSync(pagePath, "utf8") : undefined;
+        expectNothingOutsideOfOutput(result.outputDir, files);
+        const pagePath = path.join(result.outputDir, format === "json" ? "page.json" : "page.html");
+        if (!fs.existsSync(pagePath)) {
+            return { html: undefined };
+        }
+        const content = fs.readFileSync(pagePath, "utf8");
+        return { html: format === "json" ? JSON.parse(content).page.content : content };
     } finally {
         result.cleanup();
+    }
+}
+
+/** A page of the book must not be written outside of the output directory, where it can replace a file of the author. */
+function expectNothingOutsideOfOutput(outputDir: string, files: Record<string, string>) {
+    const tmpDir = path.dirname(outputDir);
+    const actual = fs
+        .readdirSync(tmpDir, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => path.join(entry.parentPath, entry.name))
+        .filter((filePath) => !filePath.startsWith(outputDir + path.sep));
+    const expected = Object.keys(files).map((filePath) => path.join(tmpDir, "book", filePath));
+    expect(actual.sort()).toEqual(expected.sort());
+    for (const [filePath, content] of Object.entries(files)) {
+        expect(fs.readFileSync(path.join(tmpDir, "book", filePath), "utf8")).toBe(Buffer.from(content).toString());
     }
 }
 
@@ -34,6 +59,11 @@ describe("hostile inputs", () => {
         vi.restoreAllMocks();
     });
 
+    it("the names of the entries are unique", () => {
+        const names = Object.values(hostileInputs).flatMap((inputs) => inputs.map((input) => input.name));
+        expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
+    });
+
     // Every case is an entry of __fixtures__/hostile-inputs.ts
     describe.each(Object.entries(hostileInputs))("%s", (_, inputs) => {
         it.each(inputs.map((input) => [input.name, input.result, input] as const))(
@@ -44,10 +74,8 @@ describe("hostile inputs", () => {
                         await expect(buildPage(input.files, format), format).rejects.toThrow(input.message);
                         continue;
                     }
-                    const html = await buildPage(input.files, format);
-                    if (format === "json") {
-                        continue;
-                    }
+                    const { html } = await buildPage(input.files, format);
+                    expect(html === undefined, `${format}: the output has no page`).toBe(input.withoutPage ?? false);
                     for (const expected of input.contains ?? []) {
                         expect(html, format).toContain(expected);
                     }

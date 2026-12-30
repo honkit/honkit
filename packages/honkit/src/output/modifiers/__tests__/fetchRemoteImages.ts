@@ -19,7 +19,7 @@ describe("fetchRemoteImages", () => {
     let baseUrl: string;
     beforeAll(async () => {
         server = http.createServer((req, res) => {
-            if (req.url.split("?")[0] === "/image.png") {
+            if (["/image.png", "/image.php"].includes(req.url.split("?")[0])) {
                 res.writeHead(200, { "Content-Type": "image/png" });
                 res.end(PNG);
             } else if (req.url === "/redirect.png") {
@@ -74,6 +74,14 @@ describe("fetchRemoteImages", () => {
 
         assert.match(src, /^[0-9a-f]+\.png$/);
         assert.deepStrictEqual(await fs.readFile(path.join(dir, src)), PNG);
+    });
+
+    it("should use the extension of the file in the query string, because the path has no image extension", async () => {
+        const $ = loadHtml(`<img src="${baseUrl}/image.php?file=logo.png&v=1" />`);
+
+        await fetchRemoteImages(dir, "index.html", $);
+
+        assert.match($("img").attr("src"), /^[0-9a-f]+\.png$/);
     });
 
     it("should keep the other attributes of the image", async () => {

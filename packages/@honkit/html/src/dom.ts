@@ -15,15 +15,16 @@ export function loadHtml(html: string): cheerio.CheerioAPI {
 }
 /**
  Parse an HTML string and return its content.
- The content of a whole document ("<html><head>...</head><body>...</body></html>") is the content of its body.
+ The content of a whole document is the content of its body: "<html><head>...</head><body>...</body></html>".
+ A <head> that is not in <html> is left as it is: it can be a word of the text, and then it has the rest of the page in it.
 
  @param html
  @return {cheerio.Root}
  */
 export function parse(html: string): cheerio.CheerioAPI {
     const $ = loadHtml(html);
-    $("head").remove();
-    $("html, body").each((_, el) => {
+    $("html > head").children("title, meta, link, base, style, script").remove();
+    $("html > head, html, body").each((_, el) => {
         $(el).replaceWith($(el).contents());
     });
 

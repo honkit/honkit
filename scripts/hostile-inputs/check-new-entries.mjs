@@ -11,6 +11,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const TEST_DIR = "packages/honkit/src/__tests__/integration";
@@ -19,6 +20,19 @@ const LIST = `${TEST_DIR}/__fixtures__/hostile-inputs.ts`;
 const { values } = parseArgs({ options: { base: { type: "string" }, head: { type: "string" } } });
 const base = path.resolve(values.base);
 const head = path.resolve(values.head);
+
+/** Every entry of the list: its content without the name, so that a renamed entry is not a new one -> the name of its test */
+async function readList(checkout) {
+    // The list has only types and data, so Node.js can import it as it is
+    const { hostileInputs } = await import(pathToFileURL(path.join(checkout, LIST)).href);
+    const entries = Object.entries(hostileInputs).flatMap(([group, inputs]) =>
+        inputs.map(({ name, ...content }) => [
+            JSON.stringify(content, (_, value) => (value instanceof RegExp ? String(value) : value)),
+            `hostile inputs ${group} ${name}: ${content.result}`
+        ])
+    );
+    return new Map(entries);
+}
 
 /** Run the tests of the list in a checkout: the name of each test -> whether it passed */
 function runList(checkout) {
@@ -29,9 +43,6 @@ function runList(checkout) {
     // The exit code is not checked: a failed test is a normal result here
     spawnSync(process.execPath, [vitest, ...args], { cwd: packageDir, stdio: "ignore" });
     const tests = JSON.parse(fs.readFileSync(outputFile, "utf8")).testResults.flatMap((file) => file.assertionResults);
-    if (tests.length === 0) {
-        throw new Error(`The tests of the list did not run in ${checkout}`);
-    }
     return new Map(tests.map((test) => [test.fullName, test.status === "passed"]));
 }
 
@@ -45,24 +56,29 @@ function report(lines) {
 
 if (!fs.existsSync(path.join(base, LIST))) {
     report(["The base branch does not have the list yet, so there is nothing to compare."]);
-} else if (fs.readFileSync(path.join(base, LIST), "utf8") === fs.readFileSync(path.join(head, LIST), "utf8")) {
-    report(["This pull request does not change the list."]);
 } else {
-    const known = runList(base);
-    fs.cpSync(path.join(head, TEST_DIR), path.join(base, TEST_DIR), { recursive: true });
-    const result = runList(base);
-    const added = [...result].filter(([name]) => !known.has(name));
-    const notBugs = added.filter(([, passed]) => passed);
-    report([
-        `${added.length} new entries.`,
-        "",
-        ...added.map(
-            ([name, passed]) =>
-                `- ${passed ? "❌ already works without this pull request" : "✅ fails without this pull request"}: ${name}`
-        )
-    ]);
-    if (notBugs.length > 0) {
-        console.error(`An entry has to fail without the fix. See "Hostile inputs" in ${TEST_DIR}/README.md`);
-        process.exitCode = 1;
+    const known = await readList(base);
+    const added = [...(await readList(head))].filter(([content]) => !known.has(content)).map(([, name]) => name);
+    if (added.length === 0) {
+        report(["This pull request adds no entry."]);
+    } else {
+        fs.cpSync(path.join(head, TEST_DIR), path.join(base, TEST_DIR), { recursive: true });
+        const passed = runList(base);
+        const missing = added.filter((name) => !passed.has(name));
+        if (missing.length > 0) {
+            throw new Error(`These tests did not run:\n${missing.join("\n")}`);
+        }
+        report([
+            `${added.length} new or changed entries.`,
+            "",
+            ...added.map(
+                (name) =>
+                    `- ${passed.get(name) ? "❌ already works without this pull request" : "✅ fails without this pull request"}: ${name}`
+            )
+        ]);
+        if (added.some((name) => passed.get(name))) {
+            console.error(`An entry has to fail without the fix. See "Hostile inputs" in ${TEST_DIR}/README.md`);
+            process.exitCode = 1;
+        }
     }
 }

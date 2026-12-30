@@ -11,16 +11,19 @@ export type HostileInput = {
     /**
      * The files of the book. `page.md` is in SUMMARY.md.
      * README.md, SUMMARY.md and page.md have a default content, so write only the files that matter.
+     * A path with "../" is a file next to the book.
      */
     files: Record<string, string>;
 } & (
     | {
           /** The build succeeds in every format. */
           result: "builds";
-          /** HTML that page.html has in the website and in the ebook */
+          /** HTML that the page has in every format */
           contains?: string[];
-          /** HTML that page.html does not have in the website and in the ebook */
+          /** HTML that the page does not have in any format */
           notContains?: string[];
+          /** The output has no page, because the summary does not list it. */
+          withoutPage?: true;
       }
     | {
           /** The build fails in every format, with a message that tells the author what to fix. */
@@ -84,8 +87,18 @@ const images: HostileInput[] = [
     { name: "an SVG outside of the book", files: page("![a](../../../missing.svg)"), result: "builds" },
     { name: "an SVG with a malformed escape in its name", files: page("![a](%E0%A4%A.svg)"), result: "builds" },
     { name: "an SVG with a null character in its name", files: page(`<img src="%00.svg">`), result: "builds" },
+    {
+        name: "an SVG file without an svg element",
+        files: { ...page("![alt text](a.svg)"), "a.svg": "" },
+        result: "builds",
+        contains: [`alt="alt text"`]
+    },
+    {
+        name: "an SVG file with an svg element in the svg element",
+        files: { ...page("![a](a.svg)"), "a.svg": `<svg id="outer"><svg id="inner"></svg></svg>` },
+        result: "builds"
+    },
     { name: "a directory with the name of an SVG", files: { ...page("![a](a.svg)"), "a.svg/x.txt": "" }, result: "builds" },
-    { name: "an empty SVG file", files: { ...page("![a](a.svg)"), "a.svg": "" }, result: "builds" },
     { name: "an SVG file that is not closed", files: { ...page("![a](a.svg)"), "a.svg": "<svg><g" }, result: "builds" },
     { name: "an SVG file with a query string", files: { ...page("![a](a.svg?v=1)"), "a.svg": SVG }, result: "builds" },
     {
@@ -160,8 +173,29 @@ const structure: HostileInput[] = [
     { name: "a summary entry with only an anchor", files: summary("* [a](#a)"), result: "builds" },
     { name: "a summary entry with a directory", files: summary("* [a](.)\n* [b](./)\n* [c](/)\n* [d](..)"), result: "builds" },
     { name: "a summary entry outside of the book", files: summary("* [a](../a.md)\n* [b](../../../b.md)"), result: "builds" },
+    {
+        name: "a summary entry with a file that exists outside of the book",
+        files: { ...summary("* [a](../notes.md)"), "../notes.md": "a", "../notes.html": "written by hand" },
+        result: "builds"
+    },
+    {
+        name: "a summary entry with a file outside of the root of book.json",
+        files: {
+            "book.json": `{"root": "docs"}`,
+            "notes.md": "a",
+            "docs/README.md": "a",
+            "docs/page.md": "a",
+            "docs/SUMMARY.md": "* [Readme](README.md)\n* [Page](page.md)\n* [a](../notes.md)"
+        },
+        result: "builds"
+    },
+    {
+        name: "a summary entry with another host without a scheme",
+        files: summary("* [a](//example.com/x)"),
+        result: "builds"
+    },
     { name: "a summary entry with a malformed escape", files: summary("* [a](%E0%A4%A.md)\n* [b](%00.md)"), result: "builds" },
-    { name: "an empty summary", files: { "SUMMARY.md": "" }, result: "builds" },
+    { name: "an empty summary", files: { "SUMMARY.md": "" }, result: "builds", withoutPage: true },
     { name: "a readme that is a whole HTML document", files: { "README.md": "<html><body><h1>a</h1></body></html>" }, result: "builds" },
     {
         name: "a summary that is a whole HTML document",
@@ -170,6 +204,12 @@ const structure: HostileInput[] = [
         contains: ["Page"]
     },
     { name: "a glossary that is a whole HTML document", files: glossary("<html><body><h2>term</h2></body></html>"), result: "builds" },
+    {
+        name: "a glossary with a head tag in the text",
+        files: glossary("## a\n\n<head> has the metadata.\n\n## term\n\nb"),
+        result: "builds",
+        contains: ["glossary-term"]
+    },
     { name: "an empty glossary", files: glossary(""), result: "builds" },
     {
         name: "a glossary term without text",

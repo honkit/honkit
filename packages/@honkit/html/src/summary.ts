@@ -43,7 +43,8 @@ function parseList($ul, $) {
             // "<a name="x">" has no href: it is an entry without a link
             const href = $a.attr("href");
             if (href !== undefined) {
-                article.ref = href.replace(/\\/g, "/").replace(/^\/+/, "");
+                // "/page.md" is a path from the root of the book, but "//example.com" is another host
+                article.ref = href.replace(/\\/g, "/").replace(/^\/(?!\/)/, "");
             }
         }
 
