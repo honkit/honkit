@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798630051237,
+  "lastUpdate": 1798630710261,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -15903,6 +15903,37 @@ window.BENCHMARK_DATA = {
             "range": "±4.63%",
             "unit": "ops/sec",
             "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fd8bff5383bfa6585f921bc893a04eec2ba63167",
+          "message": "fix(honkit): build books with broken or unusual input, and test it from one list (#661)\n\n<!-- claude-projects-attribution: {\"github_login\":\"azu\"} -->\n_Requested by **azu** · [project\nthread](https://claude.ai/code/project/chan_01FvVoMEtg1FrLMj68qGru4t?thread=cmsg_01FvVoMEtg1FrLMj68qGru4t7NBsiPhY1Ni2End2TzC9me)_\n\nBuilds no longer stop on broken or unusual input such as an `<img>`\nwithout a `src`, and every bug of this kind now has one place and one\nway to be handled.\n\nCloses #658\nCloses #659\n\n#658 and #659 each fixed one crash of this kind. Instead of taking them\none by one, I built about 130 hostile books by hand and a few thousand\nrandom ones, and fixed what failed. This PR includes both of those\ncases; thanks to XMbht for reporting them.\n\n## How such bugs are handled from now on\n\n- `__fixtures__/hostile-inputs.ts` is a list of 72 inputs. One entry is\none test, built as website, ebook and JSON. Each build also checks that\nnothing is written outside of the output directory.\n- [Hostile\ninputs](https://github.com/honkit/honkit/blob/claude/project-thread-gpm51e/packages/honkit/src/__tests__/integration/README.md#hostile-inputs)\nhas a table that decides what HonKit does with an input: what a browser\nwould show in some way builds, and an instruction to HonKit that cannot\nbe followed (template syntax, invalid YAML, a missing `include`) fails\nwith a message. Thousands of nested elements are out of scope.\n- One more test builds random books from hostile parts with\n[fast-check](https://github.com/dubzzz/fast-check) (new devDependency).\nThe seed is fixed in CI, so an older bug does not fail an unrelated PR.\n- AGENTS.md and CONTRIBUTING.md point to these rules. CONTRIBUTING.md\nsays that a PR of this kind without an entry that fails on `master` can\nbe closed without a review.\n\n## What is fixed\n\n32 of the 72 entries fail on `master` (53fdadb), and so does the random\ntest.\n\n| Input | Before |\n|---|---|\n| `<img>` without a `src` (#658); JPEG, SVG or non-base64 PNG in a\n`data:` URI (#659) | ebook build fails |\n| Image whose `.svg` file is missing, or is a directory | ebook build\nfails |\n| README, SUMMARY or GLOSSARY written as a whole `<html>` document |\nbuild fails (`$ is not a function`) |\n| SUMMARY entry with `<a>` without `href`, only an anchor, a directory,\nor a path outside of the book | build fails |\n| Text or a number between two `---` at the top of a page | build fails\n|\n| A list between two `---` at the top of a page | the list disappears |\n| SUMMARY entry like `../notes.md` with `root` in book.json | the page\nis written outside of the output directory and can replace a file there\n|\n| `//example.com/a.png` in an image, a link or SUMMARY | rewritten to\nthe path `example.com/a.png` in the book |\n| Image whose `.svg` file has no `<svg>` in it | the image and its `alt`\ndisappear from the ebook |\n| Glossary term without text | an empty link between all words |\n\nTwo more fixes in the ebook output have unit tests: a remote image with\na query string was saved as `<hash>.png?v=1` and could not be opened,\nand a downloaded remote image lost its `alt`, `width` and other\nattributes.\n\n## Please check\n\n- The ebook output puts the content of a `.svg` file into the page, with\nits scripts if it has any. This is not new, and stays as it is: the\nauthor of the book chooses the images. A remote SVG with a query string\n(`logo.svg?v=1`) was broken before, and is now handled like one without\nit.\n- A missing `.svg` no longer stops the ebook build. It is now silent, as\na missing PNG already was.\n- A page above `root` (`../notes.md`) is no longer built. Its link stays\nas written.\n- `//page.md` was read as a file of the book. It is now another host, as\nin browsers.\n- Because `width` and `height` of downloaded remote images are kept,\nsuch images can change size in a PDF.\n\n## Verification\n\n- Unit (609 in `honkit`) and integration (172) tests pass, and no file\nunder `__snapshots__/` changed.\n- To check that the tests catch the bugs, I ran the same list on\n`master`: 32 entries and the random test fail there.\n- The new test file takes about 15 seconds.\n- An independent review (another Claude) found 7 problems in the first\nversion, and they are fixed. The most serious one: a SUMMARY entry like\n`../notes.md` was written outside of the output directory.\n- I did not convert the books with calibre. The checks stop at the HTML\nthat is given to it.\n\nhttps://claude.ai/code/session_01TSdrAHncjVt8UydNjZqDqV\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T11:37:06Z",
+          "tree_id": "91896acb1f4321e3e2520cbe4e256cd547670cdf",
+          "url": "https://github.com/honkit/honkit/commit/fd8bff5383bfa6585f921bc893a04eec2ba63167"
+        },
+        "date": 1798630708697,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.41,
+            "range": "±1.00%",
+            "unit": "ops/sec",
+            "extra": "6 samples"
           }
         ]
       }
