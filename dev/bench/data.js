@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798630710261,
+  "lastUpdate": 1798630954902,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -15932,6 +15932,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.41,
             "range": "±1.00%",
+            "unit": "ops/sec",
+            "extra": "6 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "w10776e8w@yahoo.co.jp",
+            "name": "haruna",
+            "username": "eggplants"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "89fb3ba85f6dec7b82b5f266ebdacfd71538c3e3",
+          "message": "Fix broken links (#652)\n\nThis revives some links in the documentation.",
+          "timestamp": "2026-12-30T11:41:28Z",
+          "tree_id": "d4754341b0bb601c2462f4cbf567a2c90253021d",
+          "url": "https://github.com/honkit/honkit/commit/89fb3ba85f6dec7b82b5f266ebdacfd71538c3e3"
+        },
+        "date": 1798630953833,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.42,
+            "range": "±2.23%",
             "unit": "ops/sec",
             "extra": "6 samples"
           }
