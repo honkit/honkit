@@ -18,4 +18,19 @@ describe("inlinePng", () => {
             expect(dir).toHaveFile(src);
         });
     });
+
+    test("should leave non-PNG and non-base64 data URIs unchanged", () => {
+        const svgDataUri = "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=";
+        const jpegDataUri = "data:image/jpeg;base64,/9j/4AAQ";
+        const plainPngDataUri = "data:image/png,not-base64";
+        const $ = loadHtml(
+            `<img id="svg" src="${svgDataUri}" /><img id="jpeg" src="${jpegDataUri}" /><img id="plain" src="${plainPngDataUri}" />`
+        );
+
+        return inlinePng(dir, "index.html", $).then(() => {
+            expect($("#svg").attr("src")).toBe(svgDataUri);
+            expect($("#jpeg").attr("src")).toBe(jpegDataUri);
+            expect($("#plain").attr("src")).toBe(plainPngDataUri);
+        });
+    });
 });

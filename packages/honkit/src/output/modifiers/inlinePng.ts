@@ -22,8 +22,13 @@ function inlinePng(rootFolder, currentFile, $) {
             return;
         }
 
+        const normalizedSrc = LocationUtils.trimSpaces(src);
+        if (!/^data:image\/png;base64,/i.test(normalizedSrc)) {
+            return;
+        }
+
         // We avoid generating twice the same PNG
-        const hash = crc.crc32(src).toString(16);
+        const hash = crc.crc32(normalizedSrc).toString(16);
         let fileName = `${hash}.png`;
 
         // Result file path
@@ -31,7 +36,7 @@ function inlinePng(rootFolder, currentFile, $) {
 
         return fs
             .assertFile(filePath, () => {
-                return imagesUtil.convertInlinePNG(src, filePath);
+                return imagesUtil.convertInlinePNG(normalizedSrc, filePath);
             })
             .then(() => {
                 // Convert filename to a relative filename
