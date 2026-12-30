@@ -68,7 +68,7 @@ PDF Output can be customized using a set of options in the `book.json`:
 | `pdf.margin.left` | Left margin (default is `62`) |
 | `pdf.embedFonts` | Embed all fonts into the PDF (default is `false`) |
 
-For other settings of the PDF, use [`ebookConvert`](#ebook-convert-options).
+For other settings of the PDF, use [`ebookConvert`](#ebook-convert-options). When `pdf` and `ebookConvert` set the same option of `ebook-convert`, `ebookConvert` wins.
 
 ### ebook-convert Options {#ebook-convert-options}
 
@@ -106,7 +106,14 @@ Write the name of the option with `--`. The value decides how HonKit passes it:
 | `true` | `--name`, for an option that takes no value |
 | `false` or `null` | The option is not passed. Use it to turn off an option that HonKit sets by default |
 
-When an option is set in several places, the later one in this list wins: the defaults of HonKit, `pdf.*` and the other fields of `book.json`, `ebookConvert.options`, and the options of the format.
+When the same option is set in several places, the later one in this list wins:
+
+1. The defaults of HonKit
+2. `pdf.*` and the other fields of `book.json`, such as `title`
+3. `ebookConvert.options`
+4. `ebookConvert.pdf`, `ebookConvert.epub` or `ebookConvert.mobi`
+
+For example, the paper size is A5 when `pdf.paperSize` is `a4` and `--paper-size` in `ebookConvert.pdf` is `a5`.
 
 HonKit does not check the options. The available options depend on the version of calibre, so see the [manual of ebook-convert](https://manual.calibre-ebook.com/generated/en/ebook-convert.html) or run `ebook-convert input.html output.pdf --help`. `honkit pdf --log=debug` shows the output of `ebook-convert`.
 
