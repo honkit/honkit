@@ -8,7 +8,7 @@ LABEL Description="Docker Container for HonKit"
 # .github/workflows/update-calibre.yml updates these two lines
 # Checksums: https://calibre-ebook.com/signatures
 ARG CALIBRE_VERSION=9.21.0
-ARG CALIBRE_SHA512=__CALIBRE_SHA512__
+ARG CALIBRE_SHA512=392525a7a29c96c58e81ba427fe005f92ed31d43012f98ea2005d6b9f963e2d99c88543300ae1cfb48b33bcdc0fbd080fa9fa3c0205f8c7f9dd3de060b318ffe
 # Libraries that calibre and its Qt WebEngine, which makes the PDF, load from the system
 # https://calibre-ebook.com/download_linux
 RUN apt-get update \
@@ -22,6 +22,7 @@ RUN apt-get update \
     libxcb-cursor0 \
     libxcomposite1 \
     libxdamage1 \
+    libxfixes3 \
     libxkbcommon0 \
     libxkbfile1 \
     libxrandr2 \
