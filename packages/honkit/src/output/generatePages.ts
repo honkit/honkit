@@ -1,6 +1,6 @@
 import path from "path";
 import generatePage from "./generatePage";
-import { getCache } from "./page-cache";
+import { getCache, saveCache } from "./page-cache";
 import { isProfileEnabled } from "../utils/profile";
 
 /**
@@ -53,7 +53,7 @@ function generatePages(generator, output) {
         : Promise.all(pages.valueSeq().map(generate).toArray());
     return generated.then(() => {
         // update caches
-        cache.save();
+        saveCache(cache, logger);
         return output;
     });
 }
