@@ -68,6 +68,48 @@ PDF Output can be customized using a set of options in the `book.json`:
 | `pdf.margin.left` | Left margin (default is `62`) |
 | `pdf.embedFonts` | Embed all fonts into the PDF (default is `false`) |
 
+For other settings of the PDF, use [`ebookConvert`](#ebook-convert-options).
+
+### ebook-convert Options {#ebook-convert-options}
+
+HonKit makes PDF, ePub and Mobi files with `ebook-convert` of [calibre](https://calibre-ebook.com). `ebookConvert` passes any option of `ebook-convert` to it as it is:
+
+```json
+{
+    "ebookConvert": {
+        "options": {
+            "--toc-title": "Contents"
+        },
+        "pdf": {
+            "--pdf-hyphenate": true,
+            "--pdf-footer-template": null
+        },
+        "epub": {
+            "--epub-version": "3"
+        }
+    }
+}
+```
+
+| Variable | Description |
+| -------- | ----------- |
+| `ebookConvert.options` | Options for every format |
+| `ebookConvert.pdf` | Options for `honkit pdf` only |
+| `ebookConvert.epub` | Options for `honkit epub` only |
+| `ebookConvert.mobi` | Options for `honkit mobi` only |
+
+Write the name of the option with `--`. The value decides how HonKit passes it:
+
+| Value | Result |
+| ----- | ------ |
+| a string or a number | `--name=value` |
+| `true` | `--name`, for an option that takes no value |
+| `false` or `null` | The option is not passed. Use it to turn off an option that HonKit sets by default |
+
+When an option is set in several places, the later one in this list wins: the defaults of HonKit, `pdf.*` and the other fields of `book.json`, `ebookConvert.options`, and the options of the format.
+
+HonKit does not check the options. The available options depend on the version of calibre, so see the [manual of ebook-convert](https://manual.calibre-ebook.com/generated/en/ebook-convert.html) or run `ebook-convert input.html output.pdf --help`. `honkit pdf --log=debug` shows the output of `ebook-convert`.
+
 ### Styles
 
 The default theme allows additional stylesheets to be specified in the `book.json`. The file paths should be specified relative to the `root` path if provided. When provided, `ebook` applies to `epub`, `mobi`, and `pdf` output unless those are provided individually as well.
