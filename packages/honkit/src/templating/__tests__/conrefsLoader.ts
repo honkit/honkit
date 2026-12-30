@@ -91,6 +91,24 @@ describe("ConrefsLoader", () => {
                 );
             });
         });
+
+        test.each([
+            ["if", '{% if yes %}[{% include "include.md" %}]{% endif %}!', "[Hello World]!"],
+            ["else", '{% if no %}a{% else %}{% include "include.md" %}{% endif %}!', "Hello World!"],
+            ["elif", '{% if no %}a{% elif yes %}{% include "include.md" %}{% endif %}!', "Hello World!"],
+            ["nested if", '{% if yes %}{% if yes %}{% include "include.md" %}{% endif %}{% endif %}!', "Hello World!"],
+            ["for", '{% for i in list %}{{ i }}{% include "include.md" %};{% endfor %}', "1Hello World;2Hello World;"],
+            [
+                "for of an object",
+                '{% for k, v in map %}{{ k }}{{ v }}{% include "include.md" %}{% else %}none{% endfor %}!',
+                "a1Hello World!"
+            ],
+            ["for of an undefined value", '{% for i in nothing %}{% include "include.md" %}{% else %}none{% endfor %}', "none"],
+            ["raw", '{% raw %}{% include "include.md" %}{% endraw %}', '{% include "include.md" %}']
+        ])("should wait for an include in: %s", async (_name, source, expected) => {
+            const out = await renderTemplate(engine, fileName, source, { yes: true, list: [1, 2], map: { a: 1 } });
+            expect(out.getContent()).toBe(expected);
+        });
     });
 
     describe("transform", () => {
