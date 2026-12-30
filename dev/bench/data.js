@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798629377852,
+  "lastUpdate": 1798629646548,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -15810,6 +15810,37 @@ window.BENCHMARK_DATA = {
             "range": "±3.71%",
             "unit": "ops/sec",
             "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "70451200+Ali-Karaki@users.noreply.github.com",
+            "name": "Ali Karaki",
+            "username": "Ali-Karaki"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c1bfdd76500c83d741eb7312ea91cc84058bea1b",
+          "message": "fix(theme-default): add glossary to the ebook TOC (#654)\n\nRef #439\n\n## Summary\n\nA PDF/epub/mobi built from a book with a `GLOSSARY.md` does not contain\nthe glossary.\n\nHonKit runs `ebook-convert` on `SUMMARY.html` with `--max-levels 1`, so\nonly the pages linked from that file go into the ebook.\n`ebook/summary.html` adds the glossary link under `{% if glossary.path\n%}`, but the template context only has `glossary.file.path` (see\n`encodeGlossary`). The condition was never true, and `GLOSSARY.html` was\nwritten but not linked.\n\nThis PR uses `glossary.file.path` in the condition and in the link. It\nalso drops the leading `/`, because `contentURL` keeps it and the link\nwould be `/GLOSSARY.html`.\n\n## Compatibility\n\n- Website output does not use this template. Ebooks without a glossary\ndo not change. No snapshot changes.\n- Ebooks with a glossary get one more entry at the end of the table of\ncontents.\n- A book that already lists `GLOSSARY.md` in `SUMMARY.md` now gets two\nglossary entries in the ebook table of contents. I did not add a guard,\nto keep the change small. I can add one if you want it.\n\n`website/header.html` also tests `glossary.path`, which\n`docs/templating/variables.md` documents but nothing sets. I left it\nalone: setting it would add a new header button to every website with a\nglossary.\n\n## Test\n\nNew integration test: it builds the existing `glossary` fixture with\n`--format ebook` and checks the links in `SUMMARY.html`.\n\n`vitest run --project integration` with `glossary.integration.test.ts`\nand `formats.integration.test.ts`: 5 passed.\n\nI broke the code on purpose to check the new test:\n\n- old template: it fails, `GLOSSARY.html` is missing from the links\n- new condition, but with the leading `/` kept: it fails, the link is\n`/GLOSSARY.html`\n\n`oxlint` passes. I ran only these two test files locally, not the full\nunit and integration suites.\n\n**Not tested:** the final PDF/epub/mobi, because Calibre is not\ninstalled here. The check stops at the HTML that `ebook-convert` reads.\nThe issue also says that the term links go nowhere. They point to\n`GLOSSARY.html#<id>`, so they should work once that page is in the\nebook, but I have not confirmed it. The missing tooltip is not\naddressed. That is why this is `Ref` and not `Closes`.\n\n## Performance\n\n`generate-book.mjs --pages 200` plus a `GLOSSARY.md`, built with\n`--reload --format ebook --profile`. Median of 14 runs each,\nalternating, on a busy machine:\n\n| | before | after |\n| --- | ---: | ---: |\n| total | 10.54s | 10.68s |\n| CPU (user + system) | 9.22s | 9.26s |\n| `generator.finish` (renders this template) | 25.7ms | 23.0ms |\n\nTotal time is noisy (single runs from 8s to 25s). An earlier set of 6\nruns each had 7.2s before and 8.9s after, with `generator.finish` at\n22ms in both. This template is rendered only in that phase.\n\n---\nPrepared with Claude Code (AI-assisted).",
+          "timestamp": "2026-12-30T11:19:37Z",
+          "tree_id": "81c4e3ae7c07ab56f08ac96f6f2340a1942f0296",
+          "url": "https://github.com/honkit/honkit/commit/c1bfdd76500c83d741eb7312ea91cc84058bea1b"
+        },
+        "date": 1798629645042,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.46,
+            "range": "±1.28%",
+            "unit": "ops/sec",
+            "extra": "6 samples"
           }
         ]
       }
