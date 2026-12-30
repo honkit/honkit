@@ -11,10 +11,38 @@ vi.mock("../getConvertOptions", () => ({
         })
 }));
 
-const createOutput = (root = "/book/_book") => {
+const createOutput = ({
+    root = "/book/_book",
+    summaryExists = true,
+    glossaryExists = false,
+    articles = ["README.md"],
+    readmePath = "README.md"
+} = {}) => {
     const logger = { debug: vi.fn() };
+    const readmeFile = {
+        exists: () => Boolean(readmePath),
+        getPath: () => readmePath
+    };
+    const summaryFile = {
+        exists: () => summaryExists
+    };
+    const glossaryFile = {
+        exists: () => glossaryExists
+    };
+    const articleRecords = articles.map((articlePath) => ({
+        getPath: () => articlePath
+    }));
+    const book = {
+        getReadme: () => ({ getFile: () => readmeFile }),
+        getSummary: () => ({
+            getFile: () => summaryFile,
+            getArticlesAsList: () => Immutable.List(articleRecords)
+        }),
+        getGlossary: () => ({ getFile: () => glossaryFile })
+    };
     return {
         logger,
+        getBook: () => book,
         getLogger: () => logger,
         getOptions: () => Immutable.Map({ format: "pdf" }),
         getRoot: () => root
@@ -31,7 +59,7 @@ describe("runEbookConvert", () => {
             options?.onData?.("converting");
             return Promise.resolve();
         });
-        const output = createOutput("/path with space/_book");
+        const output = createOutput({ root: "/path with space/_book" });
         await expect(runEbookConvert(output)).resolves.toBe(output);
         const [file, args] = execFile.mock.calls[0];
         expect(file).toBe("ebook-convert");
@@ -43,6 +71,32 @@ describe("runEbookConvert", () => {
             "--no-default-epub-cover"
         ]);
         expect(output.logger.debug).toHaveBeenCalledWith("converting");
+    });
+
+    it("passes index.html directly to ebook-convert for a single-document book without SUMMARY.md or GLOSSARY.md", async () => {
+        const execFile = vi.spyOn(command, "execFile").mockResolvedValue(undefined);
+        const output = createOutput({
+            root: "/book/_book",
+            summaryExists: false,
+            glossaryExists: false,
+            articles: ["README.md"]
+        });
+        await expect(runEbookConvert(output)).resolves.toBe(output);
+        const [, args] = execFile.mock.calls[0];
+        expect(args[0]).toMatch(/[/\\]_book[/\\]index\.html$/);
+        expect(args[1]).toMatch(/[/\\]_book[/\\]index\.pdf$/);
+    });
+
+    it("keeps SUMMARY.html when GLOSSARY.md exists even without SUMMARY.md", async () => {
+        const execFile = vi.spyOn(command, "execFile").mockResolvedValue(undefined);
+        const output = createOutput({
+            summaryExists: false,
+            glossaryExists: true,
+            articles: ["README.md"]
+        });
+        await expect(runEbookConvert(output)).resolves.toBe(output);
+        const [, args] = execFile.mock.calls[0];
+        expect(args[0]).toMatch(/[/\\]_book[/\\]SUMMARY\.html$/);
     });
 
     it("when ebook-convert is not installed, it rejects with RequireInstallError", async () => {
