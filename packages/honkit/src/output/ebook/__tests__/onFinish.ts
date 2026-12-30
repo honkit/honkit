@@ -85,6 +85,8 @@ describe("runEbookConvert", () => {
         const [, args] = execFile.mock.calls[0];
         expect(args[0]).toMatch(/[/\\]_book[/\\]index\.html$/);
         expect(args[1]).toMatch(/[/\\]_book[/\\]index\.pdf$/);
+        // A linked HTML file must not become a part of the book
+        expect(args).toContain("--max-levels=0");
     });
 
     it("keeps SUMMARY.html when GLOSSARY.md exists even without SUMMARY.md", async () => {
@@ -97,6 +99,7 @@ describe("runEbookConvert", () => {
         await expect(runEbookConvert(output)).resolves.toBe(output);
         const [, args] = execFile.mock.calls[0];
         expect(args[0]).toMatch(/[/\\]_book[/\\]SUMMARY\.html$/);
+        expect(args).not.toContain("--max-levels=0");
     });
 
     it("when ebook-convert is not installed, it rejects with RequireInstallError", async () => {

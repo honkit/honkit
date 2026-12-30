@@ -86,10 +86,13 @@ function runEbookConvert(output) {
 
     return getConvertOptions(output)
         .then((options) => {
+            const inputFile = getEbookInputFile(output);
+            // The document is the input itself: do not follow its links, or a linked HTML file becomes a part of the book
+            const convertOptions = inputFile === SUMMARY_FILE ? options : { ...options, "--max-levels": "0" };
             const args = [
-                path.resolve(outputFolder, getEbookInputFile(output)),
+                path.resolve(outputFolder, inputFile),
                 path.resolve(outputFolder, `index.${format}`),
-                ...command.optionsToArgs(options)
+                ...command.optionsToArgs(convertOptions)
             ];
 
             return command
