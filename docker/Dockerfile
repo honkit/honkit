@@ -6,7 +6,7 @@ LABEL maintainer="azu <azuciao@gmail.com>"
 LABEL Description="Docker Container for HonKit"
 
 # .github/workflows/update-calibre.yml updates these two lines
-# The checksum is the one that the installer of calibre checks: https://code.calibre-ebook.com/tarball-info/x86_64
+# Checksums: https://calibre-ebook.com/signatures
 ARG CALIBRE_VERSION=9.21.0
 ARG CALIBRE_SHA512=__CALIBRE_SHA512__
 # Libraries that calibre and its Qt WebEngine, which makes the PDF, load from the system
@@ -41,7 +41,7 @@ RUN wget -nv -O /tmp/calibre.txz "https://download.calibre-ebook.com/${CALIBRE_V
 # The commands in the container run as root, and the sandbox of Qt WebEngine does not start as root
 ENV QTWEBENGINE_DISABLE_SANDBOX=1
 ARG PACKAGE_VERSION
-ENV PACKAGE_VERSION ${PACKAGE_VERSION:-latest}
+ENV PACKAGE_VERSION=${PACKAGE_VERSION:-latest}
 RUN npm install -g honkit@${PACKAGE_VERSION}
 
 ENV PATH=/usr/lib/node_modules/.bin:$PATH

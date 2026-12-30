@@ -142,10 +142,27 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - name: TEMPORARY show the checksum of calibre
+      - name: TEMPORARY run the step of update-calibre.yml
         run: |
-          curl -fsSL https://code.calibre-ebook.com/tarball-info/x86_64 | tee /tmp/info; echo
-          sed -i "s/__CALIBRE_SHA512__/$(cut -d@ -f1 /tmp/info)/" docker/Dockerfile
+          version=$(git ls-remote --tags --refs https://github.com/kovidgoyal/calibre 'v*' \
+            | sed -nE 's#.*refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$#\1#p' | sort -V | tail -n 1)
+          # The file has only the checksum
+          sha512=$(curl -fsSL --retry 3 "https://calibre-ebook.com/signatures/calibre-${version}-x86_64.txz.sha512")
+          if ! [[ "$sha512" =~ ^[0-9a-f]{128}$ ]]; then
+            echo "Unexpected checksum of calibre ${version}: ${sha512}"
+            exit 1
+          fi
+          sed -i \
+            -e "s/^ARG CALIBRE_VERSION=.*/ARG CALIBRE_VERSION=${version}/" \
+            -e "s/^ARG CALIBRE_SHA512=.*/ARG CALIBRE_SHA512=${sha512}/" \
+            docker/Dockerfile
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          if git diff --quiet -- docker/Dockerfile; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          git diff docker/Dockerfile
       - name: Build docker image
         run: docker buildx build -t testing --build-arg NODE_VERSION=${NODE_VERSION} ./docker
       - name: Generate pdf
