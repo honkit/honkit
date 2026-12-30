@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798632466976,
+  "lastUpdate": 1798633108527,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -16058,6 +16058,37 @@ window.BENCHMARK_DATA = {
             "range": "±3.03%",
             "unit": "ops/sec",
             "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "53bda6d47a2b0cd90b55585399503301909b094e",
+          "message": "Release v8.2.0 (#670)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## Highlights\n\n- **Broken or unusual input no longer stops a build** (#661). An `<img>`\nwithout a `src`, a missing SVG in an ebook, a README, SUMMARY or\nGLOSSARY written as a whole HTML document, and other cases now build.\n- **A book with a glossary builds faster** (#649).\n[misp-book](https://github.com/MISP/misp-book) (37 pages, 41 glossary\nentries) builds in about 4 seconds instead of 30.\n- **An ebook includes the glossary** (#654, #664). A PDF, EPUB or MOBI\nof a book with a `GLOSSARY.md` did not have it.\n- **`honkit serve --host <host>`** (#665). `npx honkit serve --host\n127.0.0.1` serves the book only to your machine.\n\n## Breaking Changes\n\nNone.\n\nThe next major version will change the default of `honkit serve` to\nlisten only on your machine. In this version it still listens on all\nnetwork interfaces. If other machines or a Docker container need the\nserver, you can pass `--host 0.0.0.0` from now on.\n\n## Bug fixes that can change the output\n\nMost books have the same output as with 8.1.0. These cases differ (#661,\n#665):\n\n| Input | 8.1.0 | 8.2.0 |\n| --- | --- | --- |\n| A SUMMARY entry above the `root` of the book, such as `../notes.md` |\nthe page is written outside of the output directory | the page is not\nbuilt, and the link stays as written |\n| `//example.com/a.png` or `//page.md` | read as a file of the book |\nread as another host, as in browsers |\n| A downloaded remote image in an ebook | loses its `alt`, `width` and\nother attributes | keeps them, so the size of the image in a PDF can\nchange |\n| A missing `.svg` file in an ebook | the build fails | the build goes\non, as with a missing PNG |\n| `{% include \"git+https://.../repo.git/../../file\" %}` | reads a file\noutside of the cloned repository | the build fails with an error |\n\n## Other fixes\n\n- `honkit serve` waits until a changed file is written. It could read a\nhalf-written `book.json` and keep the failed state (#646).\n- `honkit build` warns and goes on when it cannot save its page cache,\nfor example when `node_modules` is read-only (#666).\n- Transitive dependencies with known vulnerabilities are updated in the\nlockfile of this repository, and the Docker image verifies its apt\npackages (#668).\n\n## Performance\n\nTime of `honkit build` for misp-book, median of 3 builds that alternate\nbetween the two versions on the same machine (Node.js 22, 4 vCPU):\n\n| Book | HonKit 8.1.0 | HonKit 8.2.0 | Diff |\n| --- | ---: | ---: | ---: |\n| misp-book | 29.7s | 4.0s | -87% |\n\nHonKit searched the whole page again for each glossary entry. It now\nfinds the text to annotate once for a page (#649). A book without a\n`GLOSSARY.md` does not gain from this change.\n\n## Closed issues\n\n- #439 PDF Export Missing Glossary\n- #452 docs(docker): fails loading plug-ins installed in local\n`node_modules` (documentation, #648)\n- #144 nunjucks include does not work in if (documentation, #660)\n\n## What's Changed\n### Security Fixes\n* feat(serve): add --host, add a security policy, and keep git includes\ninside the cloned repository by @azu in\nhttps://github.com/honkit/honkit/pull/665\n* chore(deps): update transitive dependencies with known\nvulnerabilities, and verify apt packages in the Docker image by @azu in\nhttps://github.com/honkit/honkit/pull/668\n### Bug Fixes\n* fix(serve): wait until a changed file is written before building by\n@azu in https://github.com/honkit/honkit/pull/646\n* fix(theme-default): add glossary to the ebook TOC by @Ali-Karaki in\nhttps://github.com/honkit/honkit/pull/654\n* fix(theme-default): do not repeat the glossary in the ebook TOC by\n@azu in https://github.com/honkit/honkit/pull/664\n* fix(honkit): build books with broken or unusual input, and test it\nfrom one list by @azu in https://github.com/honkit/honkit/pull/661\n* fix(honkit): do not fail the build when the page cache cannot be\nsaved, and fix flaky tests by @azu in\nhttps://github.com/honkit/honkit/pull/666\n### Documentation\n* docs(docker): install plugins from package.json of the book by @azu in\nhttps://github.com/honkit/honkit/pull/648\n* docs: correct structure.langs configuration property by @noritaka1166\nin https://github.com/honkit/honkit/pull/655\n* docs(templating): describe include inside of a condition or a loop,\nand run macOS tests only on master by @azu in\nhttps://github.com/honkit/honkit/pull/660\n### CI\n* ci: remove macOS from the test matrix by @azu in\nhttps://github.com/honkit/honkit/pull/662\n### Dependency Updates\n* chore(deps-dev): bump ws from 8.18.0 to 8.23.0 by @dependabot[bot] in\nhttps://github.com/honkit/honkit/pull/650\n### Other Changes\n* perf(honkit): annotate glossary terms without a scan of the page for\neach term by @azu in https://github.com/honkit/honkit/pull/649\n* Fix broken links by @eggplants in\nhttps://github.com/honkit/honkit/pull/652\n\n## New Contributors\n* @Ali-Karaki made their first contribution in\nhttps://github.com/honkit/honkit/pull/654\n* @eggplants made their first contribution in\nhttps://github.com/honkit/honkit/pull/652\n\n**Full Changelog**:\nhttps://github.com/honkit/honkit/compare/v8.1.0...v8.2.0\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\nCo-authored-by: azu <19714+azu@users.noreply.github.com>",
+          "timestamp": "2026-12-30T12:17:32Z",
+          "tree_id": "11a53fbec9c6e96fd98421a9f5337f8ea1333720",
+          "url": "https://github.com/honkit/honkit/commit/53bda6d47a2b0cd90b55585399503301909b094e"
+        },
+        "date": 1798633107349,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.46,
+            "range": "±0.81%",
+            "unit": "ops/sec",
+            "extra": "6 samples"
           }
         ]
       }
