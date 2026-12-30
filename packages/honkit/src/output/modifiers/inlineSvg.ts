@@ -18,7 +18,7 @@ function inlineSvg(rootFolder, currentFile, $) {
 
     return editHTMLElement($, "img", ($img) => {
         let src = $img.attr("src");
-        if (path.extname(src) !== ".svg") {
+        if (!src || path.extname(src) !== ".svg") {
             return;
         }
         // A remote SVG stays external when fetchRemoteImages could not download it

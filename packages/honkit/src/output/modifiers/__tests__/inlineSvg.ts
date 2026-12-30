@@ -47,4 +47,10 @@ describe("inlineSvg", () => {
         await inlineSvg(dir, "index.html", $);
         expect($("img").attr("src")).toBe(url);
     });
+
+    test("should ignore img tags without a src attribute", async () => {
+        const $ = loadHtml('<img alt="placeholder" />');
+        await inlineSvg(dir, "index.html", $);
+        expect($("img").attr("src")).toBe(undefined);
+    });
 });

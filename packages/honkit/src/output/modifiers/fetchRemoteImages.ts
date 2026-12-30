@@ -14,11 +14,11 @@ function fetchRemoteImages(rootFolder: string, currentFile: string, $: cheerio.C
 
     return editHTMLElement($, "img", ($img) => {
         let src = $img.attr("src");
-        const extension = path.extname(src);
-
-        if (!LocationUtils.isExternal(src)) {
+        if (!src || !LocationUtils.isExternal(src)) {
             return;
         }
+
+        const extension = path.extname(src);
 
         // We avoid generating twice the same PNG
         const hash = crc.crc32(src).toString(16);

@@ -87,4 +87,14 @@ describe("fetchRemoteImages", () => {
         const files = await fs.readdir(dir).catch(() => []);
         assert.strictEqual(files.length, 0, files.join(","));
     });
+
+    it("should ignore img tags without a src attribute", async () => {
+        const $ = loadHtml('<img alt="placeholder" />');
+
+        await fetchRemoteImages(dir, "index.html", $);
+
+        assert.strictEqual($("img").attr("src"), undefined);
+        const files = await fs.readdir(dir).catch(() => []);
+        assert.strictEqual(files.length, 0, files.join(","));
+    });
 });
