@@ -38,14 +38,14 @@ jobs:
         run: pnpm run format:check
 
   # Unit tests are fast, so they run on every supported Node.js version.
-  # macOS runs only on pushes to master: its runners are often not available for a long time, which blocks the merge of PRs.
+  # macOS is not tested: its runners are often not available for a long time, which blocks the merge of PRs.
   unit:
     name: "Unit test on Node:${{ matrix.node-version }} OS: ${{ matrix.os }}"
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         node-version: [ 22, 24 ]
-        os: ${{ fromJSON(github.event_name == 'push' && '["macos-latest", "windows-latest", "ubuntu-latest"]' || '["windows-latest", "ubuntu-latest"]') }}
+        os: [windows-latest, ubuntu-latest]
     steps:
       - name: checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -65,15 +65,15 @@ jobs:
         run: pnpm run test:unit
 
   # Integration tests build books, so file path handling differs by OS.
-  # On pull requests, they run on Windows (Node.js 24) and Ubuntu (22 and 24) (3 jobs). Release PRs (release/* branches) add Windows with 22.
-  # Pushes to master run them on the full matrix with macOS (6 jobs).
+  # On pull requests, they run on Windows (Node.js 24) and Ubuntu (22 and 24) (3 jobs).
+  # Release PRs (release/* branches) and pushes to master run them on the full matrix (4 jobs).
   # When a job takes more than 3 minutes, split it with `shard` (vitest --shard=1/2).
   integration:
     name: "Integration test on Node:${{ matrix.node-version }} OS: ${{ matrix.os }}"
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: ${{ fromJSON(github.event_name == 'push' && '["macos-latest", "windows-latest", "ubuntu-latest"]' || '["windows-latest", "ubuntu-latest"]') }}
+        os: [windows-latest, ubuntu-latest]
         node-version: [22, 24]
         # Full run: exclude nothing. Pull request: exclude Windows with Node.js 22.
         exclude: ${{ fromJSON((github.event_name == 'push' || startsWith(github.head_ref, 'release/')) && '[]' || '[{"os":"windows-latest","node-version":22}]') }}
