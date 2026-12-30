@@ -119,6 +119,19 @@ export default {
             },
             additionalProperties: false
         },
+        ebookConvert: {
+            // `["object"]` instead of `"object"`: getSchemaDefaults reads only `type: "object"`, so book.json gets
+            // no empty `ebookConvert` by default, and the config that plugins and themes read stays the same
+            type: ["object"],
+            title: "Options passed as they are to ebook-convert of calibre, which makes the PDF, ePub and Mobi files",
+            properties: {
+                options: { $ref: "#/definitions/ebookConvertOptions" },
+                pdf: { $ref: "#/definitions/ebookConvertOptions" },
+                epub: { $ref: "#/definitions/ebookConvertOptions" },
+                mobi: { $ref: "#/definitions/ebookConvertOptions" }
+            },
+            additionalProperties: false
+        },
         pdf: {
             type: "object",
             title: "PDF specific configurations",
@@ -217,6 +230,16 @@ export default {
     },
     required: [],
     definitions: {
+        ebookConvertOptions: {
+            type: ["object"],
+            title: 'Options of ebook-convert, such as { "--max-levels": 2 }. true passes the option with no value, and false or null removes it',
+            patternProperties: {
+                "^--[a-z0-9][a-z0-9-]*$": {
+                    type: ["string", "number", "boolean", "null"]
+                }
+            },
+            additionalProperties: false
+        },
         pluginsArray: {
             type: "array",
             items: {

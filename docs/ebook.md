@@ -39,3 +39,7 @@ A good cover should respect the following guidelines:
 * No border
 * Clearly visible book title
 * Any important text should be visible in the small version
+
+### Options
+
+`pdf` in `book.json` has the common settings of a PDF, such as the paper size and the margins. `ebookConvert` passes any other option to `ebook-convert`. See [Configuration](config.md#ebook-convert-options).

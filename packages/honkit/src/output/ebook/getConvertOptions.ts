@@ -1,6 +1,34 @@
 import getPDFTemplate from "./getPDFTemplate";
 import getCoverPath from "./getCoverPath";
 
+type ConvertOptions = Record<string, unknown>;
+
+const toPlainObject = (value: unknown): ConvertOptions => {
+    if (value && typeof (value as { toJS?: unknown }).toJS === "function") {
+        return (value as { toJS: () => ConvertOptions }).toJS();
+    }
+    return (value as ConvertOptions) || {};
+};
+
+/**
+ Put the options of "ebookConvert" in book.json over the options that HonKit made.
+ "ebookConvert.options" applies to every format, and "ebookConvert.pdf", "ebookConvert.epub" and
+ "ebookConvert.mobi" apply to one format and win over "ebookConvert.options".
+ A value of false or null removes the option, so a default of HonKit can be turned off.
+ HonKit does not check the values: ebook-convert gets them as they are.
+
+ @param {Object} options
+ @param {Config} config
+ @param {string} format
+ @return {Object}
+ */
+export function applyUserOptions(options: ConvertOptions, config, format: string): ConvertOptions {
+    const ebookConvert = toPlainObject(config.getValue("ebookConvert"));
+    const common = toPlainObject(ebookConvert.options);
+    const forFormat = toPlainObject(ebookConvert[format]);
+    return Object.assign({}, options, common, forFormat);
+}
+
 /**
  Generate options for ebook-convert
 
@@ -44,14 +72,14 @@ function getConvertOptions(output) {
         };
 
         if (format !== "pdf") {
-            return options;
+            return applyUserOptions(options, config, format);
         }
 
         return Promise.all([getPDFTemplate(output, "header"), getPDFTemplate(output, "footer")]).then(
             ([headerTpl, footerTpl]) => {
                 const pdfOptions = config.getValue("pdf").toJS();
 
-                return (options = Object.assign(options, {
+                options = Object.assign(options, {
                     "--chapter-mark": String(pdfOptions.chapterMark),
                     "--page-breaks-before": String(pdfOptions.pageBreaksBefore),
                     "--pdf-page-margin-left": String(pdfOptions.margin.left),
@@ -66,7 +94,8 @@ function getConvertOptions(output) {
                     "--pdf-header-template": headerTpl,
                     "--pdf-footer-template": footerTpl,
                     "--embed-all-fonts": Boolean(pdfOptions.embedFonts)
-                }));
+                });
+                return applyUserOptions(options, config, format);
             }
         );
     });
