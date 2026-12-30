@@ -4,6 +4,7 @@ import LocationUtils from "../../utils/location";
 import editHTMLElement from "./editHTMLElement";
 import * as cheerio from "cheerio";
 import { decodePathname } from "../../utils/decodePathname";
+import { removeSvgScripts } from "../../utils/removeSvgScripts";
 
 /**
  Inline SVG images as needed
@@ -54,6 +55,7 @@ function inlineSvg(rootFolder, currentFile, $) {
             if ($svg.attr("style")) {
                 return;
             }
+            removeSvgScripts($svg);
             $svg.attr("fill", "currentColor");
             $img.replaceWith($svg);
         });
