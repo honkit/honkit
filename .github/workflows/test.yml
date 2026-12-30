@@ -142,6 +142,10 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+      - name: TEMPORARY show the checksum of calibre
+        run: |
+          curl -fsSL https://code.calibre-ebook.com/tarball-info/x86_64 | tee /tmp/info; echo
+          sed -i "s/__CALIBRE_SHA512__/$(cut -d@ -f1 /tmp/info)/" docker/Dockerfile
       - name: Build docker image
         run: docker buildx build -t testing --build-arg NODE_VERSION=${NODE_VERSION} ./docker
       - name: Generate pdf
