@@ -1,0 +1,79 @@
+# Update calibre in docker/Dockerfile to the latest version.
+#
+# The new version is tested here before the pull request is made: when a test fails, there is no pull request
+# and this workflow fails. CI of the pull request starts with "Approve and run", as for the release pull request,
+# because GitHub does not start workflows for a pull request made with GITHUB_TOKEN.
+name: Update calibre
+on:
+  workflow_dispatch:
+  schedule:
+    # calibre is released almost every week, so check it once a month
+    - cron: "0 0 1 * *"
+permissions:
+  contents: read
+env:
+  NODE_VERSION: 24
+jobs:
+  update-calibre:
+    if: github.repository == 'honkit/honkit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Update docker/Dockerfile
+        id: calibre
+        run: |
+          # The same information as the installer of calibre uses: "<sha512>@<version>"
+          info=$(curl -fsSL --retry 3 https://code.calibre-ebook.com/tarball-info/x86_64)
+          if ! [[ "$info" =~ ^([0-9a-f]{128})@([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Unexpected response: $info"
+            exit 1
+          fi
+          sed -i \
+            -e "s/^ARG CALIBRE_VERSION=.*/ARG CALIBRE_VERSION=${BASH_REMATCH[2]}/" \
+            -e "s/^ARG CALIBRE_SHA512=.*/ARG CALIBRE_SHA512=${BASH_REMATCH[1]}/" \
+            docker/Dockerfile
+          echo "version=${BASH_REMATCH[2]}" >> "$GITHUB_OUTPUT"
+          if git diff --quiet -- docker/Dockerfile; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.calibre.outputs.changed == 'true'
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - name: setup Node.js ${{ env.NODE_VERSION }}
+        if: steps.calibre.outputs.changed == 'true'
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Test the new version
+        if: steps.calibre.outputs.changed == 'true'
+        run: |
+          pnpm install
+          pnpm run build
+          docker buildx build -t testing --build-arg NODE_VERSION=${NODE_VERSION} ./docker
+          docker run -v `pwd`:`pwd` -w `pwd`/e2e --rm testing node --test pdf/pdf.test.mjs
+      - name: Create Pull Request
+        if: steps.calibre.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@5e914681df9dc83aa4e4905692ca88beb2f9e91f # v7.0.5
+        with:
+          branch: update-calibre
+          delete-branch: true
+          add-paths: docker/Dockerfile
+          title: "chore(docker): update calibre to ${{ steps.calibre.outputs.version }}"
+          commit-message: "chore(docker): update calibre to ${{ steps.calibre.outputs.version }}"
+          body: |
+            Updates calibre in the Docker image to ${{ steps.calibre.outputs.version }}.
+
+            The PDF tests in `e2e/pdf` passed with this version. Click "Approve and run" to start CI.
+
+            - https://calibre-ebook.com/whats-new
+          labels: |
+            Type: Dependencies
+            Type: Docker

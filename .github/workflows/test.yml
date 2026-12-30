@@ -146,3 +146,25 @@ jobs:
         run: docker buildx build -t testing --build-arg NODE_VERSION=${NODE_VERSION} ./docker
       - name: Generate pdf
         run: docker run -v `pwd`/examples/book:/work -w /work --rm testing honkit pdf
+      # The image has the published HonKit, so test the HonKit of this commit with calibre of the image too
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - name: setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          cache: 'pnpm'
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install
+        run: pnpm install
+      - name: Build
+        run: pnpm run build
+      - name: Test the content of the PDF
+        run: |
+          mkdir -p e2e/pdf/output
+          docker run -v `pwd`:`pwd` -w `pwd`/e2e -e PDF_TEST_OUTPUT=`pwd`/e2e/pdf/output --rm testing node --test pdf/pdf.test.mjs
+      - name: Upload the PDF
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: pdf-test-output
+          path: e2e/pdf/output
+          retention-days: 7

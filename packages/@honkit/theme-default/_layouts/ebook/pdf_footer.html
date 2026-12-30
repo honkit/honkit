@@ -1,8 +1,11 @@
 {% extends "./page.html" %}
 
+{### calibre 4 and later use only the first element of the body, and make it a flex container ###}
 {% block body %}
-<div class="pdf-footer">
-    <span>{{ page.section }}</span>
-    <span class="footer-pages-count">{{ page.num }}</span>
+<div>
+    <div class="pdf-footer">
+        <span>{{ page.section }}</span>
+        <span class="footer-pages-count">{{ page.num }}</span>
+    </div>
 </div>
 {% endblock %}

@@ -43,3 +43,23 @@ A good cover should respect the following guidelines:
 ### Options
 
 `pdf` in `book.json` has the common settings of a PDF, such as the paper size and the margins. `ebookConvert` passes any other option to `ebook-convert`. See [Configuration](config.md#ebook-convert-options).
+
+### Header and footer of the PDF {#header-and-footer}
+
+To change the header and the footer, put `_layouts/ebook/pdf_header.html` and `_layouts/ebook/pdf_footer.html` in your book:
+
+{% raw %}
+
+```html
+{% extends template.self %}
+
+{% block body %}
+<div>
+    <div class="pdf-header">{{ page.title }}</div>
+</div>
+{% endblock %}
+```
+
+{% endraw %}
+
+calibre 4 and later use only the first element of the body, and make it a flex container that has the height of the page margin. Put everything in one element, as in this example.
