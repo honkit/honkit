@@ -91,6 +91,63 @@ describe("ConrefsLoader", () => {
                 );
             });
         });
+
+        describe("Control flow", () => {
+            test("should render include inside if branch", () => {
+                return renderTemplate(
+                    engine,
+                    fileName,
+                    'before {% if show %}{% include "include.md" %}{% else %}fallback{% endif %} after',
+                    { show: true }
+                ).then((out) => {
+                    expect(out.getContent()).toBe("before Hello World after");
+                });
+            });
+
+            test("should render include inside else branch", () => {
+                return renderTemplate(
+                    engine,
+                    fileName,
+                    'before {% if show %}primary{% else %}{% include "include.md" %}{% endif %} after',
+                    { show: false }
+                ).then((out) => {
+                    expect(out.getContent()).toBe("before Hello World after");
+                });
+            });
+
+            test("should render include inside elif branch", () => {
+                return renderTemplate(
+                    engine,
+                    fileName,
+                    '{% if mode === "a" %}A{% elif mode === "b" %}{% include "include.md" %}{% else %}C{% endif %}!',
+                    { mode: "b" }
+                ).then((out) => {
+                    expect(out.getContent()).toBe("Hello World!");
+                });
+            });
+
+            test("should render include inside nested if", () => {
+                return renderTemplate(
+                    engine,
+                    fileName,
+                    '{% if outer %}{% if inner %}[{% include "include.md" %}]{% endif %}{% endif %}!',
+                    { outer: true, inner: true }
+                ).then((out) => {
+                    expect(out.getContent()).toBe("[Hello World]!");
+                });
+            });
+
+            test("should render include inside for loop", () => {
+                return renderTemplate(
+                    engine,
+                    fileName,
+                    '{% for item in items %}{{ item }}:{% include "include.md" %};{% endfor %}',
+                    { items: [1, 2] }
+                ).then((out) => {
+                    expect(out.getContent()).toBe("1:Hello World;2:Hello World;");
+                });
+            });
+        });
     });
 
     describe("transform", () => {

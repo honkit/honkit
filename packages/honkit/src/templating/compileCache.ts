@@ -24,9 +24,85 @@ type CompiledTemplate = Record<string, unknown>;
 // of its function, so two loads of the same layout in one render must not share them.
 const cache = new Map<string, Map<string, { src: string; factory: () => CompiledTemplate }>>();
 
-// nunjucks does not export the compiler in its type definitions
+// nunjucks does not export its compiler internals in its type definitions
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const compiler: { compile: (...args: unknown[]) => string } = require("nunjucks/src/compiler");
+const compiler: { Compiler: new (name: string, throwOnUndefined?: boolean) => any } = require("nunjucks/src/compiler");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const nodes: Record<string, any> = require("nunjucks/src/nodes");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const parser: { parse: (src: string, extensions: any[], opts: any) => any } = require("nunjucks/src/parser");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const transformer: {
+    transform: (ast: any, asyncFilters: any[], name?: string) => any;
+} = require("nunjucks/src/transformer");
+
+/**
+ * Returns true if an AST subtree contains an async node or an `Include` node.
+ *
+ * Nunjucks's built-in `transformer.convertStatements` does not treat `nodes.Include` as async,
+ * so `{% include %}` inside `{% if %}` / `{% for %}` races with async loaders (like ConrefsLoader)
+ * and renders nothing. See https://github.com/honkit/honkit/issues/144.
+ */
+function hasAsyncInclude(node: any): boolean {
+    if (!node || typeof node !== "object") {
+        return false;
+    }
+    if (
+        node instanceof nodes.Include ||
+        node instanceof nodes.IfAsync ||
+        node instanceof nodes.AsyncEach ||
+        node instanceof nodes.AsyncAll
+    ) {
+        return true;
+    }
+    if (Array.isArray(node)) {
+        return node.some(hasAsyncInclude);
+    }
+    if (node instanceof nodes.Node && Array.isArray(node.fields)) {
+        return node.fields.some((field: string) => hasAsyncInclude(node[field]));
+    }
+    return false;
+}
+
+function convertAsyncIncludes(node: any): any {
+    if (!node || typeof node !== "object") {
+        return node;
+    }
+    if (Array.isArray(node)) {
+        return node.map(convertAsyncIncludes);
+    }
+    if (node instanceof nodes.Node) {
+        if (Array.isArray(node.fields)) {
+            for (const field of node.fields) {
+                if (node[field] !== undefined) {
+                    node[field] = convertAsyncIncludes(node[field]);
+                }
+            }
+        }
+        if (node instanceof nodes.If && hasAsyncInclude(node)) {
+            return new nodes.IfAsync(node.lineno, node.colno, node.cond, node.body, node.else_);
+        }
+        if (node instanceof nodes.For && !(node instanceof nodes.AsyncAll) && hasAsyncInclude(node)) {
+            return new nodes.AsyncEach(node.lineno, node.colno, node.arr, node.name, node.body, node.else_);
+        }
+    }
+    return node;
+}
+
+function compileSource(
+    src: string,
+    asyncFilters: any[],
+    extensions: any[],
+    name: string,
+    opts: { throwOnUndefined?: boolean } = {}
+): string {
+    const preprocessors = (extensions || []).map((ext) => ext.preprocess).filter(Boolean);
+    const processedSrc = preprocessors.reduce((s, processor) => processor(s), src);
+    const ast = transformer.transform(parser.parse(processedSrc, extensions, opts), asyncFilters, name);
+    const c = new compiler.Compiler(name, opts.throwOnUndefined);
+    c.compile(processedSrc.includes("include") ? convertAsyncIncludes(ast) : ast);
+    return c.getCode();
+}
 
 const extensionIds = new WeakMap<object, number>();
 let nextExtensionId = 0;
@@ -95,13 +171,32 @@ function getCompiled(env: nunjucks.Environment, signature: string, src: string, 
     let factory: () => CompiledTemplate;
     try {
         const anyEnv = env as any;
-        const source = compiler.compile(src, anyEnv.asyncFilters, anyEnv.extensionsList, path, anyEnv.opts);
+        const source = compileSource(src, anyEnv.asyncFilters, anyEnv.extensionsList, path, anyEnv.opts);
         factory = new Function(source) as () => CompiledTemplate;
     } catch {
         return undefined;
     }
     byPath.set(path, { src, factory });
     return factory();
+}
+
+/**
+ * Compile a template string without adding it to the file cache.
+ * Used for page templates containing `include` so control flow wrapping an include runs asynchronously.
+ * Return the original source when it can not be compiled, so that nunjucks compiles it and reports the error as usual.
+ */
+export function toCompiledIncludeSource(env: nunjucks.Environment, src: unknown, path: string | undefined): unknown {
+    if (typeof src !== "string" || !path || !src.includes("include")) {
+        return src;
+    }
+    try {
+        const anyEnv = env as any;
+        const source = compileSource(src, anyEnv.asyncFilters, anyEnv.extensionsList, path, anyEnv.opts);
+        const factory = new Function(source) as () => CompiledTemplate;
+        return { type: "code", obj: factory() };
+    } catch {
+        return src;
+    }
 }
 
 /**

@@ -2,7 +2,7 @@ import timing from "../utils/timing";
 import TemplateOutput from "../models/templateOutput";
 import replaceShortcuts from "./replaceShortcuts";
 import { fromCallback } from "../utils/async";
-import { toCompiledSource } from "./compileCache";
+import { toCompiledIncludeSource, toCompiledSource } from "./compileCache";
 
 /**
  * Render a template
@@ -31,7 +31,7 @@ function renderTemplate(engine, filePath, content, context, fromFile = false) {
 
         fromCallback(
             env.renderString.bind(env),
-            fromFile ? toCompiledSource(env, content, filePath) : content,
+            fromFile ? toCompiledSource(env, content, filePath) : toCompiledIncludeSource(env, content, filePath),
             context,
             {
                 path: filePath
