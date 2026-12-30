@@ -19,7 +19,7 @@ describe("fetchRemoteImages", () => {
     let baseUrl: string;
     beforeAll(async () => {
         server = http.createServer((req, res) => {
-            if (["/image.png", "/image.php"].includes(req.url.split("?")[0])) {
+            if (["/image.png", "/image.php", "/logo.png&alternate.svg"].includes(req.url.split("?")[0])) {
                 res.writeHead(200, { "Content-Type": "image/png" });
                 res.end(PNG);
             } else if (req.url === "/redirect.png") {
@@ -84,13 +84,23 @@ describe("fetchRemoteImages", () => {
         assert.match($("img").attr("src"), /^[0-9a-f]+\.png$/);
     });
 
+    it("should use the extension at the end of the path, because & is a character of a file name there", async () => {
+        const $ = loadHtml(`<img src="${baseUrl}/logo.png&alternate.svg" />`);
+
+        await fetchRemoteImages(dir, "index.html", $);
+
+        assert.match($("img").attr("src"), /^[0-9a-f]+\.svg$/);
+    });
+
     it("should keep the other attributes of the image", async () => {
-        const $ = loadHtml(`<img src="${baseUrl}/image.png" alt="Logo" width="10" />`);
+        const $ = loadHtml(`<img src="${baseUrl}/image.png" alt="Logo" width="10" srcset="${baseUrl}/large.png 800w" />`);
 
         await fetchRemoteImages(dir, "index.html", $);
 
         assert.strictEqual($("img").attr("alt"), "Logo");
         assert.strictEqual($("img").attr("width"), "10");
+        // The srcset has remote images, which would be used instead of the downloaded one
+        assert.strictEqual($("img").attr("srcset"), undefined);
     });
 
     it("should not follow redirects and keep the remote URL", async () => {

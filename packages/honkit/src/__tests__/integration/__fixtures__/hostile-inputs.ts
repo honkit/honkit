@@ -169,6 +169,11 @@ const frontMatter: HostileInput[] = [
 
 const structure: HostileInput[] = [
     { name: "a summary entry with a link without a href", files: summary(`* <a name="x">T</a>`), result: "builds" },
+    {
+        name: "a summary entry with a named anchor before its text",
+        files: { "SUMMARY.md": `<ul><li><a name="x"></a>Guide<ul><li><a href="page.md">Page</a></li></ul></li></ul>` },
+        result: "builds"
+    },
     { name: "a summary entry with an empty link", files: summary("* [a]()\n* []()"), result: "builds" },
     { name: "a summary entry with only an anchor", files: summary("* [a](#a)"), result: "builds" },
     { name: "a summary entry with a directory", files: summary("* [a](.)\n* [b](./)\n* [c](/)\n* [d](..)"), result: "builds" },

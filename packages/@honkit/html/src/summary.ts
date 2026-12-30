@@ -37,9 +37,11 @@ function parseList($ul, $) {
         article.title = ($p.text() || dom.textNode($li.get(0))).trim();
 
         // Parse link
-        const $a = $li.find(SELECTOR_LINK);
+        const $links = $li.find(SELECTOR_LINK);
+        // "<a name="x"></a>" can be next to the link or the text of the entry
+        const $a = $links.filter("[href]").length > 0 ? $links.filter("[href]") : $links;
         if ($a.length > 0) {
-            article.title = $a.first().text();
+            article.title = $a.attr("href") === undefined ? $a.first().text() || article.title : $a.first().text();
             // "<a name="x">" has no href: it is an entry without a link
             const href = $a.attr("href");
             if (href !== undefined) {

@@ -9,11 +9,16 @@ function isInlinePNG(source: unknown): source is string {
     return typeof source === "string" && INLINE_PNG.test(source);
 }
 
+// A data URI is a URL, so its base64 can have escapes: "%2B" is "+"
+function decodeEscapes(data: string): string {
+    return data.replace(/%[0-9a-f]{2}/gi, (escape) => String.fromCharCode(parseInt(escape.slice(1), 16)));
+}
+
 // Converts a inline data: to png file
 function convertInlinePNG(source, dest) {
     if (!isInlinePNG(source)) return Promise.reject(new Error("Source is not a PNG data-uri"));
 
-    const buf = Buffer.from(source.slice(source.indexOf(",") + 1), "base64");
+    const buf = Buffer.from(decodeEscapes(source.slice(source.indexOf(",") + 1)), "base64");
 
     return fs.writeFile(dest, buf).then(() => {
         if (fs.existsSync(dest)) return;

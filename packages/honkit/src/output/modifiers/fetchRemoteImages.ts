@@ -16,7 +16,9 @@ const IMAGE_EXTENSION = /\.(?:apng|avif|bmp|gif|ico|jpe?g|png|svg|tiff?|webp)$/i
  * the page would link to "<hash>.png?v=1", which is read as the file "<hash>.png".
  */
 function getExtension(src: string): string {
-    const [pathname, ...parameters] = src.split(/[?#&]/);
+    // "&" separates the parameters of the query string, but it is a character of a file name in the path
+    const [pathname, query = ""] = src.split("#")[0].split(/\?(.*)/s);
+    const parameters = query.split("&");
     const name = [pathname, ...parameters].find((part) => IMAGE_EXTENSION.test(part));
     if (name) {
         return path.extname(name);
@@ -52,8 +54,10 @@ function fetchRemoteImages(rootFolder: string, currentFile: string, $: cheerio.C
             .then(
                 () => {
                     // Convert to relative
-                    // Only the src changes: the alt, the size and the other attributes are kept
+                    // The alt, the size and the other attributes are kept
                     $img.attr("src", LocationUtils.relative(currentDirectory, fileName));
+                    // These choose another remote image instead of the downloaded one
+                    $img.removeAttr("srcset").removeAttr("sizes");
                 },
                 () => {
                     // Keep the remote URL when the image can not be downloaded (e.g. 404).

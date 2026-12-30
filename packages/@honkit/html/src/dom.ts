@@ -23,7 +23,7 @@ export function loadHtml(html: string): cheerio.CheerioAPI {
  */
 export function parse(html: string): cheerio.CheerioAPI {
     const $ = loadHtml(html);
-    $("html > head").children("title, meta, link, base, style, script").remove();
+    $("html > head").children("title, meta, link, base, style, script, noscript, template").remove();
     $("html > head, html, body").each((_, el) => {
         $(el).replaceWith($(el).contents());
     });

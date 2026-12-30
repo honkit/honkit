@@ -1,6 +1,9 @@
 import { loadHtml } from '@honkit/html';
 import { createTmpDirWithRealPath } from "../../../fs/tmpdir";
 import inlinePng from "../inlinePng";
+import fs from "fs";
+import path from "path";
+
 describe("inlinePng", () => {
     let dir: string;
 
@@ -17,5 +20,14 @@ describe("inlinePng", () => {
 
             expect(dir).toHaveFile(src);
         });
+    });
+
+    test("should decode the escapes of the data URI", async () => {
+        const $ = loadHtml('<img src="data:image/png;base64,%69VBORw0KGgo%3D" />');
+
+        await inlinePng(dir, "index.html", $);
+
+        const png = fs.readFileSync(path.join(dir, $("img").attr("src")));
+        expect(png.toString("base64")).toBe("iVBORw0KGgo=");
     });
 });
