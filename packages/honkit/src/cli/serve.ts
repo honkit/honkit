@@ -158,10 +158,11 @@ function startServer(args, kwargs) {
 
 /**
  * The host of the URL to open for a server that listens on `host`.
- * "0.0.0.0" and "::" mean all network interfaces and are not addresses to open, and an IPv6 address needs brackets.
+ * "0.0.0.0", its short form "0" and "::" mean all network interfaces and are not addresses to open,
+ * and an IPv6 address needs brackets.
  */
 function toURLHost(host: string): string {
-    if (host === "" || host === "0.0.0.0" || host === "::") {
+    if (host === "" || host === "0.0.0.0" || host === "0" || host === "::") {
         return "localhost";
     }
     return host.includes(":") ? `[${host}]` : host;
