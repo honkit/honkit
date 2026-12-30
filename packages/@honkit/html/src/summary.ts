@@ -37,10 +37,18 @@ function parseList($ul, $) {
         article.title = ($p.text() || dom.textNode($li.get(0))).trim();
 
         // Parse link
-        const $a = $li.find(SELECTOR_LINK);
+        const $links = $li.find(SELECTOR_LINK);
+        // "<a name="x"></a>" can be next to the link or the text of the entry
+        const $a = $links.filter("[href]").length > 0 ? $links.filter("[href]") : $links;
         if ($a.length > 0) {
-            article.title = $a.first().text();
-            article.ref = $a.attr("href").replace(/\\/g, "/").replace(/^\/+/, "");
+            // An anchor can have no text, such as a link of an icon: the entry has the next text then
+            article.title = $a.first().text() || $links.text().trim() || article.title;
+            // "<a name="x">" has no href: it is an entry without a link
+            const href = $a.attr("href");
+            if (href !== undefined) {
+                // "/page.md" is a path from the root of the book, but "//example.com" is another host
+                article.ref = href.replace(/\\/g, "/").replace(/^\/(?!\/)/, "");
+            }
         }
 
         // Sub articles

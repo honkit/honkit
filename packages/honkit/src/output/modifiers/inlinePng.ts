@@ -18,7 +18,8 @@ function inlinePng(rootFolder, currentFile, $) {
 
     return editHTMLElement($, "img", ($img) => {
         const src = $img.attr("src");
-        if (!LocationUtils.isDataURI(src)) {
+        // Other data URIs (JPEG, SVG, a PNG that is not base64) are kept as they are
+        if (!imagesUtil.isInlinePNG(src)) {
             return;
         }
 

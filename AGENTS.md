@@ -32,6 +32,11 @@ it keeps working when an internal module or a dependency is replaced.
   that an integration test cannot cover well.
 - E2E test: `e2e/` (Playwright). Use it for behavior that needs a browser (theme, search).
 
+A crash or a wrong output for an unusual or broken input (an `<img>` without a `src`, a broken link in SUMMARY.md, ...)
+is not a new kind of test: add an entry to `packages/honkit/src/__tests__/integration/__fixtures__/hostile-inputs.ts`.
+The rules for what HonKit does with such an input, and the steps, are in
+[Hostile inputs](./packages/honkit/src/__tests__/integration/README.md#hostile-inputs).
+
 The file name decides the CI job: `*.integration.test.ts` runs in the `integration` job, everything else in the `unit` job.
 
 Rules:

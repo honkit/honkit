@@ -18,11 +18,11 @@ function inlineSvg(rootFolder, currentFile, $) {
 
     return editHTMLElement($, "img", ($img) => {
         let src = $img.attr("src");
-        if (path.extname(src) !== ".svg") {
+        if (!src || path.extname(src) !== ".svg") {
             return;
         }
         // A remote SVG stays external when fetchRemoteImages could not download it
-        if (LocationUtils.isExternal(src)) {
+        if (LocationUtils.isExternal(src) || LocationUtils.isProtocolRelative(src)) {
             return;
         }
 
@@ -34,10 +34,23 @@ function inlineSvg(rootFolder, currentFile, $) {
         const decodedPath = path.join(rootFolder, decodePathname(src));
         const inputPath = decodedPath !== writtenPath && !fs.existsSync(writtenPath) ? decodedPath : writtenPath;
 
-        return fs.readFile(inputPath).then((svgContext) => {
+        // The image is kept as it is when the file can not be read (a link to a missing file, a directory):
+        // a broken image does not stop the build, as a missing PNG does not.
+        const readSvg = Promise.resolve()
+            .then(() => fs.readFile(inputPath))
+            .catch(() => undefined);
+
+        return readSvg.then((svgContext) => {
+            if (svgContext === undefined) {
+                return;
+            }
             // @ts-expect-error
             const $ = cheerio.load(svgContext, { _useHtmlParser2: true, xmlMode: true });
-            const $svg = $("svg");
+            // Only the outer one: an <svg> can have other <svg> elements in it
+            const $svg = $("svg").first();
+            if ($svg.length === 0) {
+                return;
+            }
             if ($svg.attr("style")) {
                 return;
             }

@@ -351,6 +351,9 @@ importers:
       '@vitest/utils':
         specifier: ^5.1.2
         version: 5.1.2
+      fast-check:
+        specifier: ^4.11.1
+        version: 4.11.1
       honkit-plugin-promise-a:
         specifier: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-a
         version: link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-a
@@ -1578,6 +1581,10 @@ packages:
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
 
+  fast-check@4.11.1:
+    resolution: {integrity: sha512-Kj5b8mS4aSm19XLX0jMewF+uixh57G8Uw2kE5vhjXETUuJzAQ6r3j3c3intUplKjbw4q8nq9UkBHeSHw4gw5tA==}
+    engines: {node: '>=12.17.0'}
+
   fault@1.0.4:
     resolution: {integrity: sha512-CJ0HCB5tL5fYTEA7ToAq5+kTwd++Borf1/bifxd9iT70QcXr4MRrO3Llf8Ifs70q+SJcGHFtnIE/Nw6giCtECA==}
 
@@ -2526,6 +2533,9 @@ packages:
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
+
+  pure-rand@8.4.2:
+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
 
   querystringify@2.2.0:
     resolution: {integrity: sha512-FIqgj2EUvTa7R50u0rGsyTftzjYmv/a3hO345bZNrqabNqjtgiDMgmo4mkUjd+nzU5oF3dClKqFIPUKybUyqoQ==}
@@ -3495,7 +3505,7 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.1.1
 
-  '@vitest/mocker@5.1.2(vite@8.4.0(@types/node@22.7.4)(esbuild@0.28.2)(yaml@2.8.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.0(esbuild@0.28.2)(yaml@2.8.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
@@ -4202,6 +4212,10 @@ snapshots:
   expect-type@1.4.0: {}
 
   extend@3.0.2: {}
+
+  fast-check@4.11.1:
+    dependencies:
+      pure-rand: 8.4.2
 
   fault@1.0.4:
     dependencies:
@@ -5187,6 +5201,8 @@ snapshots:
   punycode@2.3.1:
     optional: true
 
+  pure-rand@8.4.2: {}
+
   querystringify@2.2.0:
     optional: true
 
@@ -5718,7 +5734,7 @@ snapshots:
   vitest@5.1.2(@types/node@22.7.4)(@vitest/coverage-v8@5.1.2)(jsdom@20.0.3)(vite@8.4.0(@types/node@22.7.4)(esbuild@0.28.2)(yaml@2.8.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.0(@types/node@22.7.4)(esbuild@0.28.2)(yaml@2.8.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.0(esbuild@0.28.2)(yaml@2.8.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0

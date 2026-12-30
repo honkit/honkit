@@ -73,6 +73,8 @@ function annotateText(entries, glossaryFilePath, $) {
     entries.forEach((entry) => {
         const entryId = entry.getID();
         const name = entry.getName();
+        // An empty heading in the glossary ("## ") has no term to look for: an empty text matches everywhere
+        if (`${name}`.trim() === "") return;
         const nameLowerCase = `${name}`.toLowerCase();
         const quotedName = pregQuote(nameLowerCase);
         // Without word boundaries, this matches wherever the regexp below matches in a text node.

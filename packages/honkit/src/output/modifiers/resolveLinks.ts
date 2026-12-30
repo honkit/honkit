@@ -21,7 +21,7 @@ function resolveLinks(currentFile, resolveFile, $) {
             return;
         }
 
-        if (LocationUtils.isExternal(href)) {
+        if (LocationUtils.isExternal(href) || LocationUtils.isProtocolRelative(href)) {
             $a.attr("target", "_blank");
             return;
         }

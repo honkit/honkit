@@ -16,7 +16,12 @@ function resolveImages(currentFile, $) {
     return editHTMLElement($, "img", ($img) => {
         let src = $img.attr("src");
 
-        if (src === null || src === undefined || LocationUtils.isExternal(src) || LocationUtils.isDataURI(src)) {
+        // An <img> without a src, or with an empty one, has no image to resolve
+        if (!src || LocationUtils.trimSpaces(src) === "") {
+            return;
+        }
+
+        if (LocationUtils.isExternal(src) || LocationUtils.isProtocolRelative(src) || LocationUtils.isDataURI(src)) {
             return;
         }
 

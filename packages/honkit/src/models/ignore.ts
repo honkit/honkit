@@ -21,6 +21,10 @@ class Ignore extends Immutable.Record(
      * @param filename
      */
     isFileIgnored(filename: string) {
+        // "." and "../page.md" are not files of the book, so no rule can match them. `ignore` throws for such a path.
+        if (!createIgnore.isPathValid(filename)) {
+            return false;
+        }
         const ignore = this.getIgnore();
         return ignore.filter([filename]).length == 0;
     }

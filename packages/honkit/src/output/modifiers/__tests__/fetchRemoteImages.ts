@@ -19,7 +19,7 @@ describe("fetchRemoteImages", () => {
     let baseUrl: string;
     beforeAll(async () => {
         server = http.createServer((req, res) => {
-            if (req.url === "/image.png") {
+            if (["/image.png", "/image.php", "/logo.png&alternate.svg"].includes(req.url.split("?")[0])) {
                 res.writeHead(200, { "Content-Type": "image/png" });
                 res.end(PNG);
             } else if (req.url === "/redirect.png") {
@@ -64,6 +64,43 @@ describe("fetchRemoteImages", () => {
 
         assert.ok(src.startsWith("../"), src);
         assert.deepStrictEqual(await fs.readFile(path.join(dir, "test", src)), PNG);
+    });
+
+    it("should not have the query string in the file name, because it would be read as a query string", async () => {
+        const $ = loadHtml(`<img src="${baseUrl}/image.png?v=1&path=/a.b/c" />`);
+
+        await fetchRemoteImages(dir, "index.html", $);
+        const src = $("img").attr("src");
+
+        assert.match(src, /^[0-9a-f]+\.png$/);
+        assert.deepStrictEqual(await fs.readFile(path.join(dir, src)), PNG);
+    });
+
+    it("should use the extension of the file in the query string, because the path has no image extension", async () => {
+        const $ = loadHtml(`<img src="${baseUrl}/image.php?file=logo.png&v=1" />`);
+
+        await fetchRemoteImages(dir, "index.html", $);
+
+        assert.match($("img").attr("src"), /^[0-9a-f]+\.png$/);
+    });
+
+    it("should use the extension at the end of the path, because & is a character of a file name there", async () => {
+        const $ = loadHtml(`<img src="${baseUrl}/logo.png&alternate.svg" />`);
+
+        await fetchRemoteImages(dir, "index.html", $);
+
+        assert.match($("img").attr("src"), /^[0-9a-f]+\.svg$/);
+    });
+
+    it("should keep the other attributes of the image", async () => {
+        const $ = loadHtml(`<img src="${baseUrl}/image.png" alt="Logo" width="10" srcset="${baseUrl}/large.png 800w" />`);
+
+        await fetchRemoteImages(dir, "index.html", $);
+
+        assert.strictEqual($("img").attr("alt"), "Logo");
+        assert.strictEqual($("img").attr("width"), "10");
+        // The srcset has remote images, which would be used instead of the downloaded one
+        assert.strictEqual($("img").attr("srcset"), undefined);
     });
 
     it("should not follow redirects and keep the remote URL", async () => {

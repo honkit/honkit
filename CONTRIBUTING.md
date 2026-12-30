@@ -176,6 +176,10 @@ $ pnpm run test:integration   # tests that build a book and check the output
 An integration test is a file named `*.integration.test.ts`.
 See [packages/honkit/src/\_\_tests\_\_/integration/README.md](./packages/honkit/src/__tests__/integration/README.md) for how to write one.
 
+To fix a crash or a wrong output for an unusual or broken input, such as an `<img>` without a `src`, follow
+[Hostile inputs](./packages/honkit/src/__tests__/integration/README.md#hostile-inputs): one entry in a list, and the fix.
+A pull request of this kind without an entry that fails on `master` can be closed without a review.
+
 While developing, it would be good to run package level unit test since it will run faster:
 
 ```sh
