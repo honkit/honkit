@@ -12,6 +12,7 @@
         "test:e2e:server": "node scripts/serve-static.mjs",
         "test:e2e:setup": "playwright install --with-deps chromium",
         "typecheck": "tsc -p .",
+        "test:pdf": "node --test pdf/pdf.test.mjs",
         "test:real-world": "node real-world/run.mjs",
         "test:markdown-compat": "node markdown-compat/compare.mjs"
     },
@@ -24,6 +25,7 @@
         "front-matter": "^2.3.0",
         "honkit": "workspace:*",
         "marked": "18.3.0",
+        "pdfjs-dist": "6.5.438",
         "typescript": "^5.6.2"
     }
 }

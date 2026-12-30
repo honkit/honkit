@@ -1,6 +1,29 @@
 /* Stylesheet of the PDF output */
 @import "./ebook.css";
 
+/*
+ * The title of the page for the bookmarks and the header of the PDF.
+ * It must have a box: calibre 4 and later cannot find the position of an element with `display: none`,
+ * and then all the bookmarks go to page 1.
+ */
+.page .book-chapter {
+    display: block;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+/*
+ * The header and the footer.
+ * calibre 4 and later make the parent of these elements a flex container that has the height of the page margin.
+ */
+.pdf-header,
+.pdf-footer {
+    width: 100%;
+}
+
 .pdf-footer {
     margin-top: 20px;
     padding-top: 10px;

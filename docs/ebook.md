@@ -43,3 +43,38 @@ A good cover should respect the following guidelines:
 ### Options
 
 `pdf` in `book.json` has the common settings of a PDF, such as the paper size and the margins. `ebookConvert` passes any other option to `ebook-convert`. See [Configuration](config.md#ebook-convert-options).
+
+### Header and footer of the PDF {#header-and-footer}
+
+To change the header and the footer, put `_layouts/ebook/pdf_header.html` and `_layouts/ebook/pdf_footer.html` in your book:
+
+{% raw %}
+
+```html
+{% extends template.self %}
+
+{% block body %}
+<div>
+    <div class="pdf-header">{{ page.title }}</div>
+</div>
+{% endblock %}
+```
+
+{% endraw %}
+
+calibre 4 and later use only the first element of the body, and make it a flex container that has the height of the page margin. Put everything in one element, as in this example.
+
+### Stylesheet of your own for the PDF {#print-stylesheet}
+
+A stylesheet at `styles/print.css` (`styles.print` in `book.json`) replaces the default stylesheet of the PDF. The bookmarks and the header use the position of the `.book-chapter` element at the top of each page. calibre 4 and later cannot find the position of an element with `display: none`, and then all the bookmarks go to the first page. To hide this element, use these styles:
+
+```css
+.page .book-chapter {
+    display: block;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+```
