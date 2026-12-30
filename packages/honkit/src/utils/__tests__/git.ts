@@ -88,6 +88,13 @@ describe("Git", () => {
                 expect(fs.readFileSync(filename, "utf8")).toBe("v1");
             }, 60 * 1000);
 
+            test("should reject a file outside of the repository", async () => {
+                // "root/outside.md" is next to "root/dir with space", two folders above the clone
+                fs.writeFileSync(path.join(root, "outside.md"), "outside");
+                const outsideUrl = repoUrl.replace(/README\.md$/, "../../../outside.md");
+                await expect(new Git().resolve(outsideUrl)).rejects.toThrow(/outside\.md" not in "/);
+            }, 60 * 1000);
+
             test("should reject a reference that looks like an option of git", async () => {
                 await expect(new Git().resolve(`${repoUrl}#--orphan=x`)).rejects.toThrow(/Invalid git reference/);
             }, 60 * 1000);

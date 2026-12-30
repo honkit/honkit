@@ -80,7 +80,10 @@ Git.prototype.resolve = function (giturl) {
 
     // Clone or get from cache
     return this.clone(giturl.host, giturl.ref).then((repo) => {
-        return path.resolve(repo, giturl.filepath);
+        // The file is in the cloned repository: "repo.git/../../file" must not read a file of the machine.
+        // An include between files of the repository has the same limit (see ConrefsLoader.resolve)
+        // @ts-expect-error ts-migrate(2554) FIXME: Expected 1 arguments, but got 2.
+        return pathUtil.resolveInRoot(repo, giturl.filepath);
     });
 };
 
