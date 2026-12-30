@@ -40,4 +40,39 @@ describe("glossary book", () => {
         },
         60 * 1000
     );
+
+    it(
+        "when the book is built with --format ebook, the table of contents has a link to the glossary",
+        async () => {
+            const { outputDir, cleanup } = await buildFixture("glossary", { args: ["--format", "ebook"] });
+            try {
+                const $summary = loadHtml(fs.readFileSync(path.join(outputDir, "SUMMARY.html"), "utf8"));
+                const hrefs = $summary(".toc a")
+                    .toArray()
+                    .map((link) => $summary(link).attr("href"));
+                expect(hrefs).toEqual(["index.html", "terms.html", "chapter/nested.html", "GLOSSARY.html"]);
+                expect(fs.existsSync(path.join(outputDir, "GLOSSARY.html"))).toBe(true);
+            } finally {
+                cleanup();
+            }
+        },
+        60 * 1000
+    );
+
+    it(
+        "when SUMMARY.md has a link to the glossary, the table of contents of an ebook has the link only once",
+        async () => {
+            const { outputDir, cleanup } = await buildFixture("glossary-in-summary", { args: ["--format", "ebook"] });
+            try {
+                const $summary = loadHtml(fs.readFileSync(path.join(outputDir, "SUMMARY.html"), "utf8"));
+                const hrefs = $summary(".toc a")
+                    .toArray()
+                    .map((link) => $summary(link).attr("href"));
+                expect(hrefs).toEqual(["index.html", "GLOSSARY.html"]);
+            } finally {
+                cleanup();
+            }
+        },
+        60 * 1000
+    );
 });
