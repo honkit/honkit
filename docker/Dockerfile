@@ -7,7 +7,7 @@ LABEL Description="Docker Container for HonKit"
 COPY calibre-tarball.3.48.0.txz calibre-tarball.txz
 # Calibre dependencies
 RUN apt-get update \
- && apt-get install --no-install-recommends --allow-unauthenticated -y \
+ && apt-get install --no-install-recommends -y \
     ca-certificates \
     libgl1 \
     libxcomposite1 \
