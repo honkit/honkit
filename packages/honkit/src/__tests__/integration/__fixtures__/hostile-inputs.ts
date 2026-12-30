@@ -174,6 +174,13 @@ const structure: HostileInput[] = [
         files: { "SUMMARY.md": `<ul><li><a name="x"></a>Guide<ul><li><a href="page.md">Page</a></li></ul></li></ul>` },
         result: "builds"
     },
+    {
+        name: "a summary entry with a link that has only an image",
+        files: {
+            "SUMMARY.md": `<ul><li><a name="x">Guide</a><a href="#x"><img src="a.png"></a><ul><li><a href="page.md">Page</a></li></ul></li></ul>`
+        },
+        result: "builds"
+    },
     { name: "a summary entry with an empty link", files: summary("* [a]()\n* []()"), result: "builds" },
     { name: "a summary entry with only an anchor", files: summary("* [a](#a)"), result: "builds" },
     { name: "a summary entry with a directory", files: summary("* [a](.)\n* [b](./)\n* [c](/)\n* [d](..)"), result: "builds" },
