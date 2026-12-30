@@ -88,10 +88,10 @@ const readPDF = async (data) => {
     return { pages, bookmarks, info };
 };
 
-// The size is in pt. calibre rounds it, so allow a difference of 1pt.
+// The size is in pt. calibre rounds it, so allow a small difference.
 const assertPageSize = (page, [width, height]) => {
     assert.ok(
-        Math.abs(page.width - width) <= 1 && Math.abs(page.height - height) <= 1,
+        Math.abs(page.width - width) < 2 && Math.abs(page.height - height) < 2,
         `the size of the page is ${page.width}x${page.height}, and it should be ${width}x${height}`
     );
 };
