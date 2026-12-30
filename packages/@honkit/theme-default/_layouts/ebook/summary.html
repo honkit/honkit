@@ -45,10 +45,10 @@
             {% endif %}
         {% endfor %}
 
-        {% if glossary.path %}
+        {% if glossary.file.path %}
         <li>
             <span class="inner">
-                <a href="{{ ('/' + glossary.path)|contentURL }}">{{ "GLOSSARY"|t }}</a>
+                <a href="{{ glossary.file.path|contentURL }}">{{ "GLOSSARY"|t }}</a>
             </span>
         </li>
         {% endif %}
