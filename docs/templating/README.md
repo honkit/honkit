@@ -61,6 +61,8 @@ You can specify alternate conditions with `elif` and `else`:
 {% endif %}
 ```
 
+An `include` inside of `if` or `for` needs [another tag](conrefs.md#include-inside-of-a-condition-or-a-loop).
+
 ##### for
 
 `for` iterates over arrays and dictionaries.
