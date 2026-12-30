@@ -2,6 +2,7 @@ import path from "path";
 import crc from "crc";
 import pathUtil from "./path";
 import command from "./command";
+import error from "./error";
 import fs from "./fs";
 
 const GIT_PREFIX = "git+";
@@ -82,8 +83,12 @@ Git.prototype.resolve = function (giturl) {
     return this.clone(giturl.host, giturl.ref).then((repo) => {
         // The file is in the cloned repository: "repo.git/../../file" must not read a file of the machine.
         // An include between files of the repository has the same limit (see ConrefsLoader.resolve)
-        // @ts-expect-error ts-migrate(2554) FIXME: Expected 1 arguments, but got 2.
-        return pathUtil.resolveInRoot(repo, giturl.filepath);
+        // path.resolve() keeps the name as written: resolveInRoot() would read "\\note.md" as "note.md"
+        const filepath = path.resolve(repo, giturl.filepath);
+        if (!pathUtil.isInRoot(repo, filepath)) {
+            throw error.FileOutOfScopeError({ filename: filepath, root: repo });
+        }
+        return filepath;
     });
 };
 

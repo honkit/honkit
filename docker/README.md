@@ -22,7 +22,9 @@ PDF build
 
 Serve on port 4000
 
-    $ docker run -it --init -p 4000:4000  -v `pwd`:`pwd` -w `pwd` --rm  ghcr.io/honkit/honkit honkit serve
+    $ docker run -it --init -p 4000:4000  -v `pwd`:`pwd` -w `pwd` --rm  ghcr.io/honkit/honkit honkit serve --host 0.0.0.0
+
+`--host 0.0.0.0` lets the browser outside of the container reach the server. It needs HonKit 8.2.0 or later.
 
 ## Tips
 

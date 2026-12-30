@@ -51,5 +51,8 @@ The followings are how HonKit works, and are not vulnerabilities:
 
 ### `honkit serve`
 
-`honkit serve` is a preview server for development. It listens on all network interfaces, and serves the built book
-to anyone who can reach the port. Do not use it to publish a book, and do not use it on a network that you do not trust.
+`honkit serve` is a preview server for development. By default it listens on all network interfaces, and serves the built book
+to anyone who can reach the port. Use `honkit serve --host 127.0.0.1` to listen only on your machine.
+The next major version will do so by default.
+
+Do not use `honkit serve` to publish a book.

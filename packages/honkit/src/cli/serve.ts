@@ -37,6 +37,7 @@ function waitForCtrlC() {
 function startServer(args, kwargs) {
     const outputFolder = getOutputFolder(args);
     const port = kwargs.port;
+    const host: string = kwargs.host || "";
     // The port that the server listens on: `--lrport 0` lets the OS choose a free port
     const lrport = lrServer ? lrServer.port : Number(kwargs.lrport);
     const browser = kwargs["browser"];
@@ -51,7 +52,7 @@ function startServer(args, kwargs) {
     logger.info.ok("Starting server ...");
     let lastOutput = null;
     return Promise.all([
-        server.start(outputFolder, port),
+        server.start(outputFolder, port, host),
         generateBook({
             book,
             outputFolder,
@@ -65,9 +66,10 @@ function startServer(args, kwargs) {
         })
     ])
         .then(() => {
-            console.log(`Serving book on http://localhost:${port}`);
+            const url = `http://${toURLHost(host)}:${port}`;
+            console.log(`Serving book on ${url}`);
             if (hasOpen) {
-                open(`http://localhost:${port}`, { app: browser });
+                open(url, { app: browser });
             }
         })
         .then(() => {
@@ -155,6 +157,17 @@ function startServer(args, kwargs) {
 }
 
 /**
+ * The host of the URL to open for a server that listens on `host`.
+ * "0.0.0.0" and "::" mean all network interfaces and are not addresses to open, and an IPv6 address needs brackets.
+ */
+function toURLHost(host: string): string {
+    if (host === "" || host === "0.0.0.0" || host === "::") {
+        return "localhost";
+    }
+    return host.includes(":") ? `[${host}]` : host;
+}
+
+/**
  * Tell the script of the livereload plugin the port of the livereload server.
  *
  * The script connects to the default port when the option is not set.
@@ -212,6 +225,13 @@ export default {
             defaults: 4000
         },
         {
+            name: "host",
+            valueName: "host",
+            description:
+                'Address for the server and the livereload server to listen on, such as "127.0.0.1". All network interfaces when it is not set',
+            defaults: ""
+        },
+        {
             name: "lrport",
             description: "Port for livereload server to listen on",
             defaults: 35729
@@ -253,7 +273,7 @@ export default {
 
                 lrServer = new LivereloadServer();
 
-                return Promise.resolve(lrServer.listen(Number(kwargs.lrport))).then(() => {
+                return Promise.resolve(lrServer.listen(Number(kwargs.lrport), kwargs.host || "")).then(() => {
                     console.log("Live reload server started on port:", lrServer.port);
                     console.log("Press CTRL+C to quit ...");
                     console.log("");
