@@ -47,8 +47,6 @@ Every bug report or pull request of this kind ("the build crashes when a page ha
 2. Add one entry to `__fixtures__/hostile-inputs.ts`, and check that it fails without a fix
 3. Fix the code. Look for the same mistake in the code next to it, and add an entry for each one that you find
 
-The `hostile-inputs` workflow runs the new entries of a pull request with the code of the base branch, and fails when one of them already works there.
-
 | Input | What HonKit does | `result` |
 |---|---|---|
 | HTML, Markdown or AsciiDoc that a browser would show in some way, such as an `<img>` without a `src`, or a link or an image that goes nowhere | Builds, and keeps the element as the author wrote it. The website, the ebook and the JSON behave in the same way | `builds` |
