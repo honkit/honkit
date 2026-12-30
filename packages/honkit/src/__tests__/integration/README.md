@@ -38,6 +38,33 @@ It uses the built CLI (`bin/honkit.js`), so run `pnpm run build` before the test
 - Check the output of a rebuild in `eventually()`, because a file watcher may report one change twice
 - The reload in a browser is tested in `e2e/tests/serve/`
 
+## Hostile inputs
+
+`hostile-inputs.integration.test.ts` builds books that are unusual, broken or made to break the build, in every format.
+Every bug report or pull request of this kind ("the build crashes when a page has ...") is handled in the same way:
+
+1. Find the row of the table below that the input belongs to. It decides what HonKit does. Do not decide it again for each bug
+2. Add one entry to `__fixtures__/hostile-inputs.ts`, and check that it fails without a fix
+3. Fix the code. Look for the same mistake in the code next to it, and add an entry for each one that you find
+
+| Input | What HonKit does | `result` |
+|---|---|---|
+| HTML, Markdown or AsciiDoc that a browser would show in some way, such as an `<img>` without a `src`, or a link or an image that goes nowhere | Builds, and keeps the element as the author wrote it. The website, the ebook and the JSON behave in the same way | `builds` |
+| An entry of SUMMARY.md or GLOSSARY.md that has no page or no text | Builds without the page or the term | `builds` |
+| An instruction to HonKit that cannot be followed: template syntax, a front matter that is not valid YAML, an `include` or a language that does not exist | Fails, with a message about what to fix | `fails` |
+| Input that is only possible on purpose and has no reader, such as thousands of nested elements | Not supported. No entry and no fix | |
+
+The last test builds random books from the parts in `__helpers__/randomBook.ts`.
+Its seed is fixed, so that it does not fail in a pull request because of an older bug.
+Before you send a fix, look for other bugs with a random seed and more books:
+
+```sh
+cd packages/honkit
+HOSTILE_INPUTS_SEED=random HOSTILE_INPUTS_RUNS=300 pnpm run test:integration hostile-inputs
+```
+
+When it fails, it prints the smallest book that it found. Add that book to `__fixtures__/hostile-inputs.ts`.
+
 ## Add a test
 
 1. Create a book in `__fixtures__/<name>/`

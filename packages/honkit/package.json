@@ -84,6 +84,7 @@
     "@types/ws": "^8.5.12",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/utils": "^5.1.2",
+    "fast-check": "^4.11.1",
     "honkit-plugin-promise-a": "link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-a",
     "honkit-plugin-promise-b": "link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-b",
     "honkit-plugin-promise-fail": "link:src/__tests__/integration/__fixtures__/_plugins/honkit-plugin-promise-fail",

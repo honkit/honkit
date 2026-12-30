@@ -40,7 +40,11 @@ function parseList($ul, $) {
         const $a = $li.find(SELECTOR_LINK);
         if ($a.length > 0) {
             article.title = $a.first().text();
-            article.ref = $a.attr("href").replace(/\\/g, "/").replace(/^\/+/, "");
+            // "<a name="x">" has no href: it is an entry without a link
+            const href = $a.attr("href");
+            if (href !== undefined) {
+                article.ref = href.replace(/\\/g, "/").replace(/^\/+/, "");
+            }
         }
 
         // Sub articles

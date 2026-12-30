@@ -1,11 +1,19 @@
 import fs from "./fs";
 
+// The scheme, the media type and "base64" are case-insensitive, and the media type can have parameters.
+// Spaces around the URL are ignored, as browsers do.
+const INLINE_PNG = /^\s*data:image\/png(?:;[^;,]*)*;base64,/i;
+
+// Is it a PNG in a data URI that can be written as a file
+function isInlinePNG(source: unknown): source is string {
+    return typeof source === "string" && INLINE_PNG.test(source);
+}
+
 // Converts a inline data: to png file
 function convertInlinePNG(source, dest) {
-    if (!source.startsWith("data:image/png")) return Promise.reject(new Error("Source is not a PNG data-uri"));
+    if (!isInlinePNG(source)) return Promise.reject(new Error("Source is not a PNG data-uri"));
 
-    const base64data = source.split("data:image/png;base64,")[1];
-    const buf = Buffer.from(base64data, "base64");
+    const buf = Buffer.from(source.slice(source.indexOf(",") + 1), "base64");
 
     return fs.writeFile(dest, buf).then(() => {
         if (fs.existsSync(dest)) return;
@@ -15,5 +23,6 @@ function convertInlinePNG(source, dest) {
 }
 
 export default {
+    isInlinePNG: isInlinePNG,
     convertInlinePNG: convertInlinePNG
 };

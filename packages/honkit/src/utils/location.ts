@@ -32,6 +32,14 @@ function isExternal(href) {
     return scheme !== undefined && scheme !== "data";
 }
 
+/**
+ * Is the url a "protocol-relative" url: "//example.com/logo.png"
+ * Browsers read it as a URL of another host, not as a path from the root of the book.
+ */
+function isProtocolRelative(href: unknown): boolean {
+    return typeof href === "string" && trimSpaces(href).startsWith("//");
+}
+
 // Is the url an iniline data-uri
 function isDataURI(href) {
     return getScheme(href) === "data";
@@ -143,6 +151,7 @@ export default {
     areIdenticalPaths: areIdenticalPaths,
     isDataURI: isDataURI,
     isExternal: isExternal,
+    isProtocolRelative: isProtocolRelative,
     isRelative: isRelative,
     isAnchor: isAnchor,
     trimSpaces: trimSpaces,

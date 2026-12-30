@@ -32,12 +32,30 @@ export type BuildResult = {
  * An integration test checks only the input (the book) and the output (the files),
  * so that it keeps working when the implementation or a dependency is replaced.
  */
-export async function buildFixture(fixtureName: string, options: { args?: string[] } = {}): Promise<BuildResult> {
+export function buildFixture(fixtureName: string, options: { args?: string[] } = {}): Promise<BuildResult> {
+    return buildBookDir(getFixtureDir(fixtureName), createTmpDirWithRealPath("honkit-integration-"), options);
+}
+
+/**
+ * Build a book that is written in the test: the keys are the paths of the files, the values are their content.
+ * Use it for many small books that differ in a few characters. Use a fixture for the other books.
+ */
+export function buildBook(files: Record<string, string>, options: { args?: string[] } = {}): Promise<BuildResult> {
     const tmpDir = createTmpDirWithRealPath("honkit-integration-");
+    const bookDir = path.join(tmpDir, "book");
+    for (const [filePath, content] of Object.entries(files)) {
+        const absolutePath = path.join(bookDir, filePath);
+        fs.mkdirSync(path.dirname(absolutePath), { recursive: true });
+        fs.writeFileSync(absolutePath, content);
+    }
+    return buildBookDir(bookDir, tmpDir, options);
+}
+
+async function buildBookDir(bookDir: string, tmpDir: string, options: { args?: string[] }): Promise<BuildResult> {
     const outputDir = path.join(tmpDir, "_book");
     // --reload: do not reuse the page cache of another test
     // --log=warn: keep the test output small
-    const args = ["build", getFixtureDir(fixtureName), outputDir, "--reload", "--log=warn", ...(options.args ?? [])];
+    const args = ["build", bookDir, outputDir, "--reload", "--log=warn", ...(options.args ?? [])];
     try {
         await run([process.argv[0], "honkit", ...args]);
     } catch (error) {

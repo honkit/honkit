@@ -14,16 +14,20 @@ export function loadHtml(html: string): cheerio.CheerioAPI {
     return cheerio.load(html, { _useHtmlParser2: true } as CheerioOptions);
 }
 /**
- Parse an HTML string and return its content
+ Parse an HTML string and return its content.
+ The content of a whole document ("<html><head>...</head><body>...</body></html>") is the content of its body.
 
  @param html
  @return {cheerio.Root}
  */
 export function parse(html: string): cheerio.CheerioAPI {
-    const $ = cheerio.load(html, { _useHtmlParser2: true } as CheerioOptions);
-    const $el = $("html, body").first();
+    const $ = loadHtml(html);
+    $("head").remove();
+    $("html, body").each((_, el) => {
+        $(el).replaceWith($(el).contents());
+    });
 
-    return ($el.length > 0 ? $el : $) as cheerio.CheerioAPI;
+    return $;
 }
 
 /**
