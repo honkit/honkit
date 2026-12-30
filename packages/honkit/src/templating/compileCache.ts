@@ -24,65 +24,9 @@ type CompiledTemplate = Record<string, unknown>;
 // of its function, so two loads of the same layout in one render must not share them.
 const cache = new Map<string, Map<string, { src: string; factory: () => CompiledTemplate }>>();
 
-// nunjucks does not export its compiler in its type definitions
-/* eslint-disable @typescript-eslint/no-require-imports */
-const { Compiler } = require("nunjucks/src/compiler");
-const nodes = require("nunjucks/src/nodes");
-const parser = require("nunjucks/src/parser");
-const transformer = require("nunjucks/src/transformer");
-/* eslint-enable @typescript-eslint/no-require-imports */
-
-/**
- * Make the "if" and "for" tags that contain an "include" asynchronous.
- *
- * nunjucks does this for async filters and async extensions, but not for "include". The loader of HonKit is
- * asynchronous, so the page was written before the included file was loaded, and the content was lost (#144).
- */
-function waitForIncludes(node: any): any {
-    if (node instanceof nodes.NodeList) {
-        node.children = node.children.map(waitForIncludes);
-        return node;
-    }
-    // A macro returns its text synchronously, so it can not wait
-    if (!(node instanceof nodes.Node) || node instanceof nodes.Macro) {
-        return node;
-    }
-    for (const field of node.fields) {
-        node[field] = waitForIncludes(node[field]);
-    }
-    if (node.findAll(nodes.Include).length === 0) {
-        return node;
-    }
-    const { lineno, colno } = node;
-    if (node.typename === "If") {
-        return new nodes.IfAsync(lineno, colno, node.cond, node.body, node.else_);
-    }
-    if (node.typename === "For") {
-        const loop = new nodes.AsyncEach(lineno, colno, node.arr, node.name, node.body);
-        if (!node.else_) {
-            return loop;
-        }
-        // The "else" of an async loop reads `.length` of the value: it throws for undefined,
-        // and is rendered for an object that has values. So test the length before the loop instead.
-        const length = new nodes.Filter(
-            lineno,
-            colno,
-            new nodes.Symbol(lineno, colno, "length"),
-            new nodes.NodeList(lineno, colno, [node.arr])
-        );
-        return new nodes.IfAsync(lineno, colno, length, loop, node.else_);
-    }
-    return node;
-}
-
-// Same as compile() of nunjucks, with waitForIncludes()
-function compile(env: any, src: string, path: string): () => CompiledTemplate {
-    const source = env.extensionsList.reduce((text, ext) => (ext.preprocess ? ext.preprocess(text) : text), src);
-    const ast = waitForIncludes(parser.parse(source, env.extensionsList, env.opts));
-    const compiler = new Compiler(path, env.opts.throwOnUndefined);
-    compiler.compile(transformer.transform(ast, env.asyncFilters, path));
-    return new Function(compiler.getCode()) as () => CompiledTemplate;
-}
+// nunjucks does not export the compiler in its type definitions
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const compiler: { compile: (...args: unknown[]) => string } = require("nunjucks/src/compiler");
 
 const extensionIds = new WeakMap<object, number>();
 let nextExtensionId = 0;
@@ -150,7 +94,9 @@ function getCompiled(env: nunjucks.Environment, signature: string, src: string, 
     }
     let factory: () => CompiledTemplate;
     try {
-        factory = compile(env, src, path);
+        const anyEnv = env as any;
+        const source = compiler.compile(src, anyEnv.asyncFilters, anyEnv.extensionsList, path, anyEnv.opts);
+        factory = new Function(source) as () => CompiledTemplate;
     } catch {
         return undefined;
     }
@@ -172,22 +118,6 @@ export function toCompiledSource(env: nunjucks.Environment, src: unknown, path: 
     }
     const props = getCompiled(env, signature, src, path);
     return props ? { type: "code", obj: props } : src;
-}
-
-/**
- * Return the source to give to nunjucks for the content of a page. It is not cached, because each page is different.
- * Only a page with an "include" needs to be compiled here (see waitForIncludes).
- */
-export function toPageSource(env: nunjucks.Environment, src: unknown, path: string): unknown {
-    if (typeof src !== "string" || !src.includes("include")) {
-        return src;
-    }
-    try {
-        return { type: "code", obj: compile(env, src, path)() };
-    } catch {
-        // nunjucks compiles it again and reports the error as usual
-        return src;
-    }
 }
 
 /**
