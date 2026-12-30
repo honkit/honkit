@@ -60,7 +60,7 @@ jobs:
           pnpm install
           pnpm run build
           docker buildx build -t testing --build-arg NODE_VERSION=${NODE_VERSION} ./docker
-          docker run -v `pwd`:`pwd` -w `pwd`/e2e --rm testing node --test pdf/pdf.test.mjs
+          ./e2e/pdf/run-in-docker.sh testing
       - name: Create Pull Request
         if: steps.calibre.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@5e914681df9dc83aa4e4905692ca88beb2f9e91f # v7.0.5

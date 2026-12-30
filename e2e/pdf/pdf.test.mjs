@@ -88,6 +88,14 @@ const readPDF = async (data) => {
     return { pages, bookmarks, info };
 };
 
+// The size is in pt. calibre rounds it, so allow a difference of 1pt.
+const assertPageSize = (page, [width, height]) => {
+    assert.ok(
+        Math.abs(page.width - width) <= 1 && Math.abs(page.height - height) <= 1,
+        `the size of the page is ${page.width}x${page.height}, and it should be ${width}x${height}`
+    );
+};
+
 describe("honkit pdf", () => {
     let pdf;
     // Page number of the page that has the text in its body
@@ -104,7 +112,7 @@ describe("honkit pdf", () => {
     it("has the title and the author of book.json, and pages of A4", () => {
         assert.equal(pdf.info.Title, "PDF Test Book");
         assert.equal(pdf.info.Author, "HonKit");
-        assert.deepEqual([Math.round(pdf.pages[0].width), Math.round(pdf.pages[0].height)], [595, 842]);
+        assertPageSize(pdf.pages[0], [595, 842]);
     });
 
     it("has the text of every page in the order of SUMMARY.md, and the glossary at the end", () => {
@@ -197,8 +205,8 @@ describe("ebookConvert in book.json", () => {
             })
         );
         assert.equal(pdf.info.Title, "Title From Options");
-        // A5 is 148mm (419.5pt) wide
-        assert.ok(Math.abs(pdf.pages[0].width - 420) <= 1);
+        // A5
+        assertPageSize(pdf.pages[0], [420, 595]);
         assert.ok(pdf.pages.every((page) => page.header.length === 0 && page.footer.length === 1));
     });
 });

@@ -144,9 +144,6 @@ jobs:
           persist-credentials: false
       - name: Build docker image
         run: docker buildx build -t testing --build-arg NODE_VERSION=${NODE_VERSION} ./docker
-      - name: TEMPORARY show missing libraries
-        run: |
-          docker run --rm testing sh -c 'cd /usr/local/calibre/lib && ls; for f in $(find /usr/local/calibre -name "*.so*"); do LD_LIBRARY_PATH=/usr/local/calibre/lib ldd $f 2>/dev/null | grep "not found" | sed "s#^#$(basename $f)#"; done; fc-list | wc -l; du -sh /usr/local/calibre'; docker images testing
       - name: Generate pdf
         run: docker run -v `pwd`/examples/book:/work -w /work --rm testing honkit pdf
       # The image has the published HonKit, so test the HonKit of this commit with calibre of the image too
@@ -161,9 +158,7 @@ jobs:
       - name: Build
         run: pnpm run build
       - name: Test the content of the PDF
-        run: |
-          mkdir -p e2e/pdf/output
-          docker run -v `pwd`:`pwd` -w `pwd`/e2e -e PDF_TEST_OUTPUT=`pwd`/e2e/pdf/output --rm testing node --test pdf/pdf.test.mjs
+        run: ./e2e/pdf/run-in-docker.sh testing
       - name: Upload the PDF
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0

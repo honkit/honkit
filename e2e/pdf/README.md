@@ -18,5 +18,12 @@ pnpm run build
 pnpm --filter @honkit/e2e run test:pdf
 ```
 
+To run them with calibre of the Docker image:
+
+```sh
+docker build -t testing --build-arg NODE_VERSION=24 ./docker
+./e2e/pdf/run-in-docker.sh testing
+```
+
 - `PDF_TEST_OUTPUT=<directory>` keeps the generated files.
 - As root on Linux, set `QTWEBENGINE_DISABLE_SANDBOX=1`.
