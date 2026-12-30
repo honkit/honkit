@@ -69,11 +69,12 @@ function clean(node: any): any[] {
         }
     }
     const children = node.children.flatMap(clean);
-    // The text of a <style> in HTML is written as it is, and CSS does not need "<": it could close the <style>
-    if (elementName === "style" && children.some((child) => child.data?.includes("<"))) {
-        return [];
-    }
     children.forEach((child, index) => {
+        // The text of a <style> in HTML is written as it is, so "</style>" in it would close the <style>.
+        // A space after "<" makes it text in HTML, and means the same in CSS: "@media (400px < width)"
+        if (elementName === "style" && child.type === "text") {
+            child.data = child.data.replaceAll("<!--", "").replace(/<(?![\s=])/g, "< ");
+        }
         child.parent = node;
         child.prev = children[index - 1] ?? null;
         child.next = children[index + 1] ?? null;

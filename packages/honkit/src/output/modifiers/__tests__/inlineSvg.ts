@@ -70,8 +70,16 @@ describe("inlineSvg", () => {
             ["an animation of a link", `<a><set attributeName="xlink:href" to="javascript:alert(1)"/>a</a>`, "<a>a</a>"],
             ["an iframe", `<foreignObject><iframe src="a.html"></iframe></foreignObject>`, "<foreignObject></foreignObject>"],
             ["a comment that ends early in HTML", "<!-- --!><script>alert(1)</script> -->", ""],
-            ["an element in the CDATA of a style", "<style><![CDATA[<img src=x onerror=alert(1)>]]></style>", ""],
-            ["an element in the text of a style", "<style>&lt;/style>&lt;img src=x onerror=alert(1)></style>", ""]
+            [
+                "an element in the CDATA of a style",
+                "<style><![CDATA[</style><img src=x>]]></style>",
+                "<style>&lt; /style&gt;&lt; img src=x&gt;</style>"
+            ],
+            [
+                "an element in a style that is HTML",
+                "<foreignObject><div><style>&lt;/style>&lt;img src=x></style></div></foreignObject>",
+                "<foreignObject><div><style>< /style>< img src=x></style></div></foreignObject>"
+            ]
         ])("removes %s", async (_, content, expected) => {
             expect(await inline(content)).toBe(expected);
         });
@@ -92,6 +100,13 @@ describe("inlineSvg", () => {
             [`<foreignObject><div xmlns="http://www.w3.org/1999/xhtml" style="color: red">label</div></foreignObject>`]
         ])("keeps %s", async (content) => {
             expect(await inline(content)).toBe(content);
+        });
+
+        test("keeps a style with < in it", async () => {
+            const css = "@media (400px<width) and (width <= 600px) { a { fill: red } }";
+            expect(await inline(`<style><![CDATA[<!-- ${css} -->]]></style>`)).toBe(
+                "<style> @media (400px&lt; width) and (width &lt;= 600px) { a { fill: red } } --&gt;</style>"
+            );
         });
 
         test("keeps the text of a style in CDATA", async () => {
