@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796543424371,
+  "lastUpdate": 1798588925008,
   "repoUrl": "https://github.com/honkit/honkit",
   "entries": {
     "HonKit benchmark": [
@@ -15746,6 +15746,37 @@ window.BENCHMARK_DATA = {
             "name": "run honkit build",
             "value": 0.34,
             "range": "±1.41%",
+            "unit": "ops/sec",
+            "extra": "5 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "arukimedesu1166777@gmail.com",
+            "name": "Noritaka Kobayashi",
+            "username": "noritaka1166"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5fa03325543f449e1c06658190bdb76b483b7213",
+          "message": "docs: correct structure.langs configuration property (#655)\n\n## Summary\n\n- Correct the multilingual configuration property in `docs/config.md`\nfrom `structure.languages` to `structure.langs`.\n- The configuration schema accepts `structure.langs`; using the\ndocumented `structure.languages` property causes a validation error.",
+          "timestamp": "2026-12-30T00:00:58Z",
+          "tree_id": "ad4835da69d574c31ec2ed2cba0d8b85ef735fa3",
+          "url": "https://github.com/honkit/honkit/commit/5fa03325543f449e1c06658190bdb76b483b7213"
+        },
+        "date": 1798588923697,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "run honkit build",
+            "value": 0.31,
+            "range": "±1.28%",
             "unit": "ops/sec",
             "extra": "5 samples"
           }
