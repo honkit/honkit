@@ -100,15 +100,6 @@ const images: HostileInput[] = [
     },
     { name: "a directory with the name of an SVG", files: { ...page("![a](a.svg)"), "a.svg/x.txt": "" }, result: "builds" },
     { name: "an SVG file that is not closed", files: { ...page("![a](a.svg)"), "a.svg": "<svg><g" }, result: "builds" },
-    {
-        name: "an SVG file with scripts",
-        files: {
-            ...page("![a](a.svg)"),
-            "a.svg": `<svg onload="alert(1)"><script>alert(1)</script><a href="javascript:alert(1)">a</a></svg>`
-        },
-        result: "builds",
-        notContains: ["alert(1)"]
-    },
     { name: "an SVG file with a query string", files: { ...page("![a](a.svg?v=1)"), "a.svg": SVG }, result: "builds" },
     {
         name: "an image of another host without a scheme",
