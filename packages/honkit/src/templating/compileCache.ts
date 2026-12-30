@@ -43,8 +43,8 @@ function waitForIncludes(node: any): any {
         node.children = node.children.map(waitForIncludes);
         return node;
     }
-    // A macro returns its text synchronously, so it can not wait
-    if (!(node instanceof nodes.Node) || node instanceof nodes.Macro) {
+    // The body of a macro, a "filter" or a block "set" returns its text synchronously, so it can not wait
+    if (!(node instanceof nodes.Node) || node instanceof nodes.Macro || node instanceof nodes.Capture) {
         return node;
     }
     for (const field of node.fields) {
@@ -75,10 +75,17 @@ function waitForIncludes(node: any): any {
     return node;
 }
 
-// Same as compile() of nunjucks, with waitForIncludes()
+// The theme loader is synchronous: its includes need no wait, and an async loop is not equal to a sync loop
+// in all cases (for example, it overflows the stack with many items).
+function hasAsyncLoader(env: any): boolean {
+    return env.loaders.some((loader) => loader.async);
+}
+
+// Same as compile() of nunjucks, with waitForIncludes() when a loader is asynchronous
 function compile(env: any, src: string, path: string): () => CompiledTemplate {
     const source = env.extensionsList.reduce((text, ext) => (ext.preprocess ? ext.preprocess(text) : text), src);
-    const ast = waitForIncludes(parser.parse(source, env.extensionsList, env.opts));
+    const parsed = parser.parse(source, env.extensionsList, env.opts);
+    const ast = hasAsyncLoader(env) ? waitForIncludes(parsed) : parsed;
     const compiler = new Compiler(path, env.opts.throwOnUndefined);
     compiler.compile(transformer.transform(ast, env.asyncFilters, path));
     return new Function(compiler.getCode()) as () => CompiledTemplate;
@@ -126,6 +133,7 @@ function getEnvironmentSignature(env: any): string | undefined {
     try {
         return JSON.stringify([
             env.opts,
+            hasAsyncLoader(env),
             env.asyncFilters,
             (env.extensionsList || []).map((ext) => [ext.__name, getExtensionSignature(ext)])
         ]);

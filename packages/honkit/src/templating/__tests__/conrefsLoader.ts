@@ -104,6 +104,7 @@ describe("ConrefsLoader", () => {
                 "a1Hello World!"
             ],
             ["for of an undefined value", '{% for i in nothing %}{% include "include.md" %}{% else %}none{% endfor %}', "none"],
+            ["filter", '{% filter upper %}a{% if yes %}b{% include "include.md" %}{% endif %}c{% endfilter %}', "ABC"],
             ["raw", '{% raw %}{% include "include.md" %}{% endraw %}', '{% include "include.md" %}']
         ])("should wait for an include in: %s", async (_name, source, expected) => {
             const out = await renderTemplate(engine, fileName, source, { yes: true, list: [1, 2], map: { a: 1 } });
