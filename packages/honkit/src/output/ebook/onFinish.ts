@@ -4,6 +4,7 @@ import JSONUtils from "../../json";
 import Templating from "../../templating";
 import error from "../../utils/error";
 import command from "../../utils/command";
+import fileToOutput from "../helper/fileToOutput";
 import writeFile from "../helper/writeFile";
 import getConvertOptions from "./getConvertOptions";
 
@@ -35,6 +36,39 @@ function writeSummary(output) {
 }
 
 /**
+ Return the HTML input file to pass to ebook-convert.
+ For single-document books without SUMMARY.md or GLOSSARY.md, pass the document
+ directly so Calibre does not prepend a single-entry Table of Contents page.
+
+ @param {Output} output
+ @return {string}
+ */
+function getEbookInputFile(output) {
+    const book = output.getBook();
+    const summary = book.getSummary();
+    if (summary.getFile().exists()) {
+        return SUMMARY_FILE;
+    }
+
+    const glossary = book.getGlossary();
+    if (glossary.getFile().exists()) {
+        return SUMMARY_FILE;
+    }
+
+    const articles = summary.getArticlesAsList();
+    if (articles.size !== 1) {
+        return SUMMARY_FILE;
+    }
+
+    const articlePath = articles.get(0).getPath();
+    if (!articlePath) {
+        return SUMMARY_FILE;
+    }
+
+    return fileToOutput(output, articlePath);
+}
+
+/**
  Generate the ebook file as "index.pdf"
 
  @param {Output}
@@ -53,7 +87,7 @@ function runEbookConvert(output) {
     return getConvertOptions(output)
         .then((options) => {
             const args = [
-                path.resolve(outputFolder, SUMMARY_FILE),
+                path.resolve(outputFolder, getEbookInputFile(output)),
                 path.resolve(outputFolder, `index.${format}`),
                 ...command.optionsToArgs(options)
             ];
