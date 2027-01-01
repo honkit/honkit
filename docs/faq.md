@@ -4,7 +4,7 @@ This page gathers common questions and answers concerning the HonKit format and 
 
 #### How can I host/publish my book?
 
-Publish to [GitHub Pages](https://pages.github.com/) or [Netlify](https://www.netlify.com/), and more.
+See [Publishing your book](publishing.md) for GitHub Pages, Netlify, and other static hosting instructions.
 
 #### Does not reload plugins?
 
