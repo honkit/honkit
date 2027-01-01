@@ -51,12 +51,38 @@ export function runCommandInFixtureCopy(command: string, fixtureName: string, ar
     return runCommand([command, ".", ...args], { cwd: bookDir, outputDir: bookDir, tmpDir });
 }
 
-function runCommand(args: string[], options: { cwd: string; outputDir: string; tmpDir: string }): Promise<CliResult> {
-    const { cwd, outputDir, tmpDir } = options;
+/**
+ * Run `honkit <format> <fixture> <tmpDir>/_book/book.<format> ...args` as a child process.
+ * `format` is pdf, epub or mobi. `env` is added to the environment of the command, for example a `PATH`
+ * that finds a fake `ebook-convert`. `outputDir` is the directory of the ebook file.
+ */
+export function runEbookCommand(
+    format: "pdf" | "epub" | "mobi",
+    fixtureName: string,
+    options: { args?: string[]; env?: NodeJS.ProcessEnv } = {}
+): Promise<CliResult> {
+    const tmpDir = createTmpDirWithRealPath("honkit-integration-cli-");
+    const outputDir = path.join(tmpDir, "_book");
+    fs.mkdirSync(outputDir);
+    const outputFile = path.join(outputDir, `book.${format}`);
+    return runCommand([format, getFixtureDir(fixtureName), outputFile, "--log=warn", ...(options.args ?? [])], {
+        cwd: tmpDir,
+        outputDir,
+        tmpDir,
+        env: options.env
+    });
+}
+
+function runCommand(
+    args: string[],
+    options: { cwd: string; outputDir: string; tmpDir: string; env?: NodeJS.ProcessEnv }
+): Promise<CliResult> {
+    const { cwd, outputDir, tmpDir, env } = options;
     const cleanup = () => fs.rmSync(tmpDir, { recursive: true, force: true });
     return new Promise((resolve, reject) => {
         const child = spawn(process.execPath, [binPath, ...args], {
             cwd,
+            env: { ...process.env, ...env },
             stdio: ["ignore", "pipe", "pipe"]
         });
         let stdout = "";

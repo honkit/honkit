@@ -38,6 +38,13 @@ It uses the built CLI (`bin/honkit.js`), so run `pnpm run build` before the test
 - Check the output of a rebuild in `eventually()`, because a file watcher may report one change twice
 - The reload in a browser is tested in `e2e/tests/serve/`
 
+## Tests of `honkit pdf`
+
+`pdf.integration.test.ts` runs `honkit pdf` as a child process with a fake `ebook-convert` first in PATH, so it does not need calibre.
+The fake (`__helpers__/ebookConvert.ts`) records its arguments, and the test checks the HTML of `--pdf-header-template` and `--pdf-footer-template`: the CSS of the theme and of the book is inlined into `style` attributes, and each template is one line.
+The fake is a Node.js script, and HonKit runs ebook-convert without a shell, so the test is skipped on Windows.
+It uses the built CLI (`bin/honkit.js`), so run `pnpm run build` before the test.
+
 ## Hostile inputs
 
 `hostile-inputs.integration.test.ts` builds books that are unusual, broken or made to break the build, in every format.

@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pdf > inlines the CSS of the theme and of the book into style attributes 1`] = `
+{
+  "footer": {
+    ".pdf-footer": "margin-top: 20px; padding-top: 10px; border-top: 1px solid #eee; color: #aaa;",
+    ".pdf-footer > .footer-pages-count": "float: right; font-weight: bold;",
+    ".pdf-footer > span": undefined,
+    "body": "margin: 0; font-family: sans-serif; color: #000; text-size-adjust: 100%; -ms-text-size-adjust: 100%; -webkit-text-size-adjust: 100%;",
+    "html": "font-family: sans-serif; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;",
+  },
+  "header": {
+    ".pdf-header": "margin-top: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; color: #c00; font-size: 10px;",
+    ".pdf-header > span": undefined,
+    "body": "margin: 0; font-family: sans-serif; color: #000; text-size-adjust: 100%; -ms-text-size-adjust: 100%; -webkit-text-size-adjust: 100%;",
+    "html": "font-family: sans-serif; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;",
+  },
+}
+`;
