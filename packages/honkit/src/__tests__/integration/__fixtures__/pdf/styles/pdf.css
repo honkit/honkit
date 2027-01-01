@@ -1,0 +1,10 @@
+/* The header and footer templates of the PDF: their CSS is inlined into the style attributes */
+.pdf-header {
+    color: #c00;
+    font-size: 10px;
+}
+
+.pdf-footer .footer-pages-count {
+    float: right;
+    font-weight: bold;
+}

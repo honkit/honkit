@@ -1,0 +1,9 @@
+{
+    "title": "PDF Fixture",
+    "description": "A small book to build as pdf",
+    "author": "HonKit",
+    "language": "en",
+    "styles": {
+        "pdf": "styles/pdf.css"
+    }
+}
